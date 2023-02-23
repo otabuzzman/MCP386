@@ -12,8 +12,8 @@ final class DataTypeUnits: XCTestCase {
 
     func testDWordUnits() throws {
         [
-            (dword: DWord(0x76543210), swap: DWord(0x32107654)),
-            (dword: DWord(0xFEDCBA98), swap: DWord(0xBA98FEDC)),
+            (dword: DWord(0x76543210), expect: DWord(0x32107654)),
+            (dword: DWord(0xFEDCBA98), expect: DWord(0xBA98FEDC)),
         ].forEach { testCase in
             tearDown()
             setUp()
@@ -24,16 +24,16 @@ final class DataTypeUnits: XCTestCase {
             dword.lowWord = h
             dword.highWord = l
 
-            XCTAssertEqual(dword, testCase.swap)
+            XCTAssertEqual(dword, testCase.expect)
         }
     }
 
     func testWordUnits() throws {
         [
-            (word: Word(0x3210), swap: Word(0x1032)),
-            (word: Word(0x7654), swap: Word(0x5476)),
-            (word: Word(0xBA98), swap: Word(0x98BA)),
-            (word: Word(0xFEDC), swap: Word(0xDCFE)),
+            (word: Word(0x3210), expect: Word(0x1032)),
+            (word: Word(0x7654), expect: Word(0x5476)),
+            (word: Word(0xBA98), expect: Word(0x98BA)),
+            (word: Word(0xFEDC), expect: Word(0xDCFE)),
         ].forEach { testCase in
             tearDown()
             setUp()
@@ -44,14 +44,14 @@ final class DataTypeUnits: XCTestCase {
             word.lowByte = h
             word.highByte = l
 
-            XCTAssertEqual(word, testCase.swap)
+            XCTAssertEqual(word, testCase.expect)
         }
     }
 
     func testDWordWordUnits() throws {
         [
-            (dword: DWord(0x76543210), swap: DWord(0x10325476)),
-            (dword: DWord(0xFDCBA987), swap: DWord(0x87A9CBFD)),
+            (dword: DWord(0x76543210), expect: DWord(0x10325476)),
+            (dword: DWord(0xFDCBA987), expect: DWord(0x87A9CBFD)),
         ].forEach { testCase in
             tearDown()
             setUp()
@@ -66,7 +66,7 @@ final class DataTypeUnits: XCTestCase {
             dword.highWord.lowByte = b1
             dword.highWord.highByte = b0
 
-            XCTAssertEqual(dword, testCase.swap)
+            XCTAssertEqual(dword, testCase.expect)
         }
     }
 }
