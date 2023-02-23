@@ -34,9 +34,20 @@ extension DWord {
     mutating func check(_ flag: Flag) -> Bool { self & flag.rawValue > 0 }
     mutating func raise(_ flag: Flag) { self |= flag.rawValue }
     mutating func clear(_ flag: Flag) { self &= ~flag.rawValue }
+    mutating func set(_ flag: Flag, toCorrespondingBitValueIn: DWord) {
+        self = self & ~flag.rawValue | toCorrespondingBitValueIn
+    }
     var IOPL: DWord {
         get { (self & Flag.IOPL.rawValue) >> 12 }
         set(level) { self = self & ~Flag.IOPL.rawValue | (level & 3) << 12 }
+    }
+    var parity: DWord {
+        // http://www.graphics.stanford.edu/~seander/bithacks.html#ParityParallel
+        var pf = self ^ self >> 16
+        pf ^= pf >> 8
+        pf ^= pf >> 4
+        pf &= 0xF
+        return (0x6996 >> pf & 1) > 0 ? 0 : 4
     }
 }
 

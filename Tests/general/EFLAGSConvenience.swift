@@ -10,7 +10,7 @@ final class EFLAGSConvenience: XCTestCase {
         super.tearDown()
     }
 
-    func testFlags() throws {
+    func testRaiseClearFlags() throws {
         [
             (eflags: DWord(0x00000000), flag: Flag.CF, raise: true,  expect: DWord(0b00000000_00000000_00000000_00000001)),
             (eflags: DWord(0xFFFFFFFF), flag: Flag.CF, raise: false, expect: DWord(0b11111111_11111111_11111111_11111110)),
@@ -48,8 +48,36 @@ final class EFLAGSConvenience: XCTestCase {
                 eflags.clear(testCase.flag)
             }
 
-            XCTAssertEqual(eflags, testCase.expect)
-            XCTAssertEqual(eflags.check(testCase.flag), testCase.raise)
+            let msg = "\(testCase.raise ? "raise" : "clear") Flag.\(testCase.flag)"
+            XCTAssertEqual(eflags, testCase.expect, msg)
+            XCTAssertEqual(eflags.check(testCase.flag), testCase.raise, msg)
+        }
+    }
+
+    func testSetFlags() throws {
+        [
+            (eflags: DWord(0xAA55AA55), flag: Flag.CF, set: true,  expect: DWord(0b10101010_01010101_10101010_01010101)),
+            (eflags: DWord(0xAA55AA55), flag: Flag.CF, set: false, expect: DWord(0b10101010_01010101_10101010_01010100)),
+            (eflags: DWord(0xAA55AA55), flag: Flag.PF, set: true,  expect: DWord(0b10101010_01010101_10101010_01010101)),
+            (eflags: DWord(0xAA55AA55), flag: Flag.PF, set: false, expect: DWord(0b10101010_01010101_10101010_01010001)),
+            (eflags: DWord(0xAA55AA55), flag: Flag.RF, set: true,  expect: DWord(0b10101010_01010101_10101010_01010101)),
+            (eflags: DWord(0xAA55AA55), flag: Flag.RF, set: false, expect: DWord(0b10101010_01010100_10101010_01010101)),
+            (eflags: DWord(0xAA55AA55), flag: Flag.VM, set: true,  expect: DWord(0b10101010_01010111_10101010_01010101)),
+            (eflags: DWord(0xAA55AA55), flag: Flag.VM, set: false, expect: DWord(0b10101010_01010101_10101010_01010101)),
+        ].forEach { testCase in
+            tearDown()
+            setUp()
+
+            var eflags = testCase.eflags
+
+            if testCase.set {
+                eflags.set(testCase.flag, toCorrespondingBitValueIn: testCase.flag.rawValue)
+            } else {
+                eflags.set(testCase.flag, toCorrespondingBitValueIn: 0)
+            }
+
+            let msg = "set Flag.\(testCase.flag) to \(testCase.set)"
+            XCTAssertEqual(eflags, testCase.expect, msg)
         }
     }
 
@@ -85,5 +113,38 @@ final class EFLAGSConvenience: XCTestCase {
 
             XCTAssertEqual(eflags.IOPL, testCase.expect)
         }
+    }
+
+    func testParityGeneration() throws {
+            tearDown()
+            setUp()
+
+            let referenceParityLUT: [DWord] = [
+                4, 0, 0, 4, 0, 4, 4, 0, 0, 4, 4, 0, 4, 0, 0, 4,
+                0, 4, 4, 0, 4, 0, 0, 4, 4, 0, 0, 4, 0, 4, 4, 0,
+                0, 4, 4, 0, 4, 0, 0, 4, 4, 0, 0, 4, 0, 4, 4, 0,
+                4, 0, 0, 4, 0, 4, 4, 0, 0, 4, 4, 0, 4, 0, 0, 4,
+                0, 4, 4, 0, 4, 0, 0, 4, 4, 0, 0, 4, 0, 4, 4, 0,
+                4, 0, 0, 4, 0, 4, 4, 0, 0, 4, 4, 0, 4, 0, 0, 4,
+                4, 0, 0, 4, 0, 4, 4, 0, 0, 4, 4, 0, 4, 0, 0, 4,
+                0, 4, 4, 0, 4, 0, 0, 4, 4, 0, 0, 4, 0, 4, 4, 0,
+                0, 4, 4, 0, 4, 0, 0, 4, 4, 0, 0, 4, 0, 4, 4, 0,
+                4, 0, 0, 4, 0, 4, 4, 0, 0, 4, 4, 0, 4, 0, 0, 4,
+                4, 0, 0, 4, 0, 4, 4, 0, 0, 4, 4, 0, 4, 0, 0, 4,
+                0, 4, 4, 0, 4, 0, 0, 4, 4, 0, 0, 4, 0, 4, 4, 0,
+                4, 0, 0, 4, 0, 4, 4, 0, 0, 4, 4, 0, 4, 0, 0, 4,
+                0, 4, 4, 0, 4, 0, 0, 4, 4, 0, 0, 4, 0, 4, 4, 0,
+                0, 4, 4, 0, 4, 0, 0, 4, 4, 0, 0, 4, 0, 4, 4, 0,
+                4, 0, 0, 4, 0, 4, 4, 0, 0, 4, 4, 0, 4, 0, 0, 4
+            ]
+
+            var generatedParityLUT = [DWord]()
+            for dword: DWord in 0..<256 {
+                generatedParityLUT.append(dword.parity)
+            }
+
+            for i in 0..<generatedParityLUT.count {
+                XCTAssertEqual(referenceParityLUT[i], generatedParityLUT[i])
+            }
     }
 }
