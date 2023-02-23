@@ -30,7 +30,8 @@ extension DWord {
         get { Word((self & 0xFFFF0000) >> 16) }
         set(word) { self = (self & 0x0000FFFF) + DWord(word) << 16 }
     }
-    // EFLAGS convenience
+
+    // take ``this'' DWord as EFLAGS register
     mutating func check(_ flag: Flag) -> Bool { self & flag.rawValue > 0 }
     mutating func raise(_ flag: Flag) { self |= flag.rawValue }
     mutating func clear(_ flag: Flag) { self &= ~flag.rawValue }
@@ -41,6 +42,7 @@ extension DWord {
         get { (self & Flag.IOPL.rawValue) >> 12 }
         set(level) { self = self & ~Flag.IOPL.rawValue | (level & 3) << 12 }
     }
+	// return Flag.PF.rawValue for ``this'' DWord
     var parity: DWord {
         // http://www.graphics.stanford.edu/~seander/bithacks.html#ParityParallel
         var pf = self ^ self >> 16
