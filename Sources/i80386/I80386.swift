@@ -17,7 +17,7 @@ typealias QWord = UInt64
 typealias SQWord = Int64
 
 extension Byte {
-    // sign-extend ``this'' Byte (http://aggregate.org/MAGIC/#Sign%20Extension)
+    // get sign-extension of ``this'' Byte (http://aggregate.org/MAGIC/#Sign%20Extension)
     var sext: Word { let x = SWord(self) ; return Word(bitPattern: x ^ x & 0x80 - x & 0x80) }
 }
 
@@ -30,7 +30,7 @@ extension Word {
         get { Byte((self & 0xFF00) >> 8) }
         set(byte) { self = (self & 0x00FF) + Word(byte) << 8 }
     }
-    // sign-extend ``this'' Word
+    // get sign-extension of ``this'' Word
     var sext: DWord { let x = SDWord(self) ; return DWord(bitPattern: x ^ x & 0x8000 - x & 0x8000) }
 }
 
@@ -43,18 +43,24 @@ extension DWord {
         get { Word((self & 0xFFFF0000) >> 16) }
         set(word) { self = (self & 0x0000FFFF) + DWord(word) << 16 }
     }
-    // take ``this'' DWord as EFLAGS register
-    mutating func check(_ flag: Flag) -> Bool { self & flag.rawValue > 0 }
-    mutating func raise(_ flag: Flag) { self |= flag.rawValue }
-    mutating func clear(_ flag: Flag) { self &= ~flag.rawValue }
-    mutating func set(_ flag: Flag, toCorrespondingBitValueIn: DWord) {
+    // take ``this'' DWord as EFLAGS and CR0 register
+    mutating func check(_ flag: EFlag) -> Bool { self & flag.rawValue > 0 }
+    mutating func raise(_ flag: EFlag) { self |= flag.rawValue }
+    mutating func clear(_ flag: EFlag) { self &= ~flag.rawValue }
+    mutating func set(_ flag: EFlag, toCorrespondingBitValueIn: DWord) {
+        self = self & ~flag.rawValue | toCorrespondingBitValueIn
+    }
+    mutating func check(_ flag: CFlag) -> Bool { self & flag.rawValue > 0 }
+    mutating func raise(_ flag: CFlag) { self |= flag.rawValue }
+    mutating func clear(_ flag: CFlag) { self &= ~flag.rawValue }
+    mutating func set(_ flag: CFlag, toCorrespondingBitValueIn: DWord) {
         self = self & ~flag.rawValue | toCorrespondingBitValueIn
     }
     var IOPL: DWord {
-        get { (self & Flag.IOPL.rawValue) >> 12 }
-        set(level) { self = self & ~Flag.IOPL.rawValue | (level & 3) << 12 }
+        get { (self & EFlag.IOPL.rawValue) >> 12 }
+        set(level) { self = self & ~EFlag.IOPL.rawValue | (level & 3) << 12 }
     }
-	// return Flag.PF.rawValue for ``this'' DWord
+	// get Flag.PF.rawValue for ``this'' DWord
     var parity: DWord {
         // http://www.graphics.stanford.edu/~seander/bithacks.html#ParityParallel
         var pf = self ^ self >> 16
@@ -63,12 +69,12 @@ extension DWord {
         pf &= 0xF
         return (0x6996 >> pf & 1) > 0 ? 0 : 4
     }
-    // sign-extend ``this'' DWord
+    // get sign-extension of ``this'' DWord
     var sext: QWord { let x = SQWord(self) ; return QWord(bitPattern: x ^ x & 0x80000000 - x & 0x80000000) }
 }
 
 // RM, p. 34
-enum Flag: DWord {
+enum EFlag: DWord {
     case CF = 0x00000001
     case PF = 0x00000004
     case AF = 0x00000010
@@ -82,6 +88,16 @@ enum Flag: DWord {
     case NT = 0x00004000
     case RF = 0x00010000
     case VM = 0x00020000
+}
+
+// RM, p. 87
+enum CFlag: DWord {
+    case PE = 0x00000001
+    case MP = 0x00000002
+    case EM = 0x00000004
+    case TS = 0x00000008
+    case ET = 0x00000010
+    case PG = 0x80000000
 }
 
 // RM, p. 44
@@ -140,4 +156,14 @@ public struct I80386 {
     // separate register names (units)
     private var FLAGS: Word { get { EFLAGS.lowWord } set(flags) { EFLAGS.lowWord = flags } }
     private var IP: Word { get { EIP.lowWord } set(flags) { EIP.lowWord = flags } }
+    // RM, p. 87 ff.
+    // memory management registers
+    private var GDTR: DWord // global descriptor table register
+    private var LDTR: DWord // local descriptor table register
+    private var IDTR: DWord // interrupt descriptor table register
+    private var TR: DWord // task register
+    // control registers
+    private var CR0: DWord
+    private var CR2: DWord
+    private var CR3: DWord
 }

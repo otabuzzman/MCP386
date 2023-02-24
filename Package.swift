@@ -44,7 +44,7 @@ let package = Package(
             dependencies: ["i80386"],
             sources: [
                 "DataTypeUnits.swift",
-                "EFlagsRegister.swift",
+                "FlagsRegister.swift",
                 ],
             swiftSettings: [
                 .define("DEBUG", .when(configuration: .debug)),
