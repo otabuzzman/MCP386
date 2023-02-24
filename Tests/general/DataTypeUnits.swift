@@ -69,4 +69,46 @@ final class DataTypeUnits: XCTestCase {
             XCTAssertEqual(dword, testCase.expect)
         }
     }
+
+    func testSignExtensionByte() throws {
+        [
+            (byte: Byte(0x67), expect: Word(0x0067)),
+            (byte: Byte(0xA7), expect: Word(0xFFA7)),
+        ].forEach { testCase in
+            tearDown()
+            setUp()
+
+            let byte = testCase.byte.sext
+
+            XCTAssertEqual(byte, testCase.expect)
+        }
+    }
+
+    func testSignExtensionWord() throws {
+        [
+            (word: Word(0x0067), expect: DWord(0x00000067)),
+            (word: Word(0xA007), expect: DWord(0xFFFFA007)),
+        ].forEach { testCase in
+            tearDown()
+            setUp()
+
+            let word = testCase.word.sext
+
+            XCTAssertEqual(word, testCase.expect)
+        }
+    }
+
+    func testSignExtensionDWord() throws {
+        [
+            (dword: DWord(0x00000067), expect: QWord(0x0000000000000067)),
+            (dword: DWord(0xA0000007), expect: QWord(0xFFFFFFFFA0000007)),
+        ].forEach { testCase in
+            tearDown()
+            setUp()
+
+            let dword = testCase.dword.sext
+
+            XCTAssertEqual(dword, testCase.expect)
+        }
+    }
 }

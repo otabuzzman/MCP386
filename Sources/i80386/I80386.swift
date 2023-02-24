@@ -7,8 +7,19 @@ enum Mode {
 
 // RM, p. 24 ff.
 typealias Byte = UInt8
+typealias SByte = Int8
 typealias Word = UInt16
+typealias SWord = Int16
 typealias DWord = UInt32
+typealias SDWord = Int32
+// RM, p. 48
+typealias QWord = UInt64
+typealias SQWord = Int64
+
+extension Byte {
+    // sign-extend ``this'' Byte (http://aggregate.org/MAGIC/#Sign%20Extension)
+    var sext: Word { let x = SWord(self) ; return Word(bitPattern: x ^ x & 0x80 - x & 0x80) }
+}
 
 extension Word {
     var lowByte: Byte {
@@ -19,6 +30,8 @@ extension Word {
         get { Byte((self & 0xFF00) >> 8) }
         set(byte) { self = (self & 0x00FF) + Word(byte) << 8 }
     }
+    // sign-extend ``this'' Word
+    var sext: DWord { let x = SDWord(self) ; return DWord(bitPattern: x ^ x & 0x8000 - x & 0x8000) }
 }
 
 extension DWord {
@@ -30,7 +43,6 @@ extension DWord {
         get { Word((self & 0xFFFF0000) >> 16) }
         set(word) { self = (self & 0x0000FFFF) + DWord(word) << 16 }
     }
-
     // take ``this'' DWord as EFLAGS register
     mutating func check(_ flag: Flag) -> Bool { self & flag.rawValue > 0 }
     mutating func raise(_ flag: Flag) { self |= flag.rawValue }
@@ -51,12 +63,8 @@ extension DWord {
         pf &= 0xF
         return (0x6996 >> pf & 1) > 0 ? 0 : 4
     }
-}
-
-typealias NearPointer = DWord
-struct FarPointer {
-    var segment: Word
-    var offset: DWord
+    // sign-extend ``this'' DWord
+    var sext: QWord { let x = SQWord(self) ; return QWord(bitPattern: x ^ x & 0x80000000 - x & 0x80000000) }
 }
 
 // RM, p. 34
@@ -76,16 +84,36 @@ enum Flag: DWord {
     case VM = 0x00020000
 }
 
+// RM, p. 44
+enum Exception: Int {
+    case divideError
+    case debugExceptions
+    case NMIInterrupt
+    case breakpoint
+    case INTODetectedOverflow
+    case BOUNDRangeExceeded
+    case invalidOpcode
+    case coprocessorNotAvailable
+    case doubleException
+    case coprocessorSegmentOverrun
+    case invalidTaskStateSegment
+    case segmentNotPresent
+    case stackFault
+    case generalProtection
+    case pageFault
+    case coprocessorError = 16 // bit 15 reservered
+}
+
 public struct I80386 {
     // general registers, RM, p. 29 ff.
-    private var EAX: DWord
-    private var EBX: DWord
-    private var ECX: DWord
-    private var EDX: DWord
-    private var EBP: DWord
-    private var ESP: DWord
-    private var ESI: DWord
-    private var EDI: DWord
+    private var EAX: DWord // 0, PUSHA stack index, RM, p. 47
+    private var EBX: DWord // 3
+    private var ECX: DWord // 1
+    private var EDX: DWord // 2
+    private var EBP: DWord // 5
+    private var ESP: DWord // 4
+    private var ESI: DWord // 6
+    private var EDI: DWord // 7
     // separate register names (units)
     private var AX: Word { get { EAX.lowWord } set(word) { EAX.lowWord = word } }
     private var AL: Byte { get { AX.lowByte } set(byte) { AX.lowByte = byte } }
