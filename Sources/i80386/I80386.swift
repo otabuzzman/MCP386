@@ -7,60 +7,31 @@ enum Mode {
 
 // RM, p. 24 ff.
 typealias Byte = UInt8
-typealias SByte = Int8
 typealias Word = UInt16
-typealias SWord = Int16
 typealias DWord = UInt32
-typealias SDWord = Int32
-// RM, p. 48
-typealias QWord = UInt64
-typealias SQWord = Int64
-
-extension Byte {
-    // get sign-extension of ``this'' Byte (http://aggregate.org/MAGIC/#Sign%20Extension)
-    var sext: Word { let x = SWord(self) ; return Word(bitPattern: x ^ x & 0x80 - x & 0x80) }
-}
 
 extension Word {
-    var lowByte: Byte {
+    var lowOrderByte: Byte {
         get { Byte(self & 0x00FF) }
         set(byte) { self = (self & 0xFF00) + Word(byte) }
     }
-    var highByte: Byte {
+    var highOrderByte: Byte {
         get { Byte((self & 0xFF00) >> 8) }
         set(byte) { self = (self & 0x00FF) + Word(byte) << 8 }
     }
-    // get sign-extension of ``this'' Word
-    var sext: DWord { let x = SDWord(self) ; return DWord(bitPattern: x ^ x & 0x8000 - x & 0x8000) }
 }
 
 extension DWord {
-    var lowWord: Word {
+    var lowOrderWord: Word {
         get { Word(self & 0x0000FFFF) }
         set(word) { self = (self & 0xFFFF0000) + DWord(word) }
     }
-    var highWord: Word {
+    var highOrderWord: Word {
         get { Word((self & 0xFFFF0000) >> 16) }
         set(word) { self = (self & 0x0000FFFF) + DWord(word) << 16 }
     }
-    // take ``this'' DWord as EFLAGS and CR0 register
-    mutating func check(_ flag: EFlag) -> Bool { self & flag.rawValue > 0 }
-    mutating func raise(_ flag: EFlag) { self |= flag.rawValue }
-    mutating func clear(_ flag: EFlag) { self &= ~flag.rawValue }
-    mutating func set(_ flag: EFlag, toCorrespondingBitValueIn: DWord) {
-        self = self & ~flag.rawValue | toCorrespondingBitValueIn
-    }
-    mutating func check(_ flag: CFlag) -> Bool { self & flag.rawValue > 0 }
-    mutating func raise(_ flag: CFlag) { self |= flag.rawValue }
-    mutating func clear(_ flag: CFlag) { self &= ~flag.rawValue }
-    mutating func set(_ flag: CFlag, toCorrespondingBitValueIn: DWord) {
-        self = self & ~flag.rawValue | toCorrespondingBitValueIn
-    }
-    var IOPL: DWord {
-        get { (self & EFlag.IOPL.rawValue) >> 12 }
-        set(level) { self = self & ~EFlag.IOPL.rawValue | (level & 3) << 12 }
-    }
-	// get Flag.PF.rawValue for ``this'' DWord
+
+    // get Eflags.PF.rawValue for self
     var parity: DWord {
         // http://www.graphics.stanford.edu/~seander/bithacks.html#ParityParallel
         var pf = self ^ self >> 16
@@ -69,12 +40,10 @@ extension DWord {
         pf &= 0xF
         return (0x6996 >> pf & 1) > 0 ? 0 : 4
     }
-    // get sign-extension of ``this'' DWord
-    var sext: QWord { let x = SQWord(self) ; return QWord(bitPattern: x ^ x & 0x80000000 - x & 0x80000000) }
 }
 
 // RM, p. 34
-enum EFlag: DWord {
+enum Eflags: DWord {
     case CF = 0x00000001
     case PF = 0x00000004
     case AF = 0x00000010
@@ -90,20 +59,10 @@ enum EFlag: DWord {
     case VM = 0x00020000
 }
 
-// RM, p. 87
-enum CFlag: DWord {
-    case PE = 0x00000001
-    case MP = 0x00000002
-    case EM = 0x00000004
-    case TS = 0x00000008
-    case ET = 0x00000010
-    case PG = 0x80000000
-}
-
 // RM, p. 44
-enum Exception: Int {
+enum ExceptionsAndInterrupts: Int {
     case divideError
-    case debugExceptions
+    case debugException
     case NMIInterrupt
     case breakpoint
     case INTODetectedOverflow
@@ -120,6 +79,19 @@ enum Exception: Int {
     case coprocessorError = 16 // bit 15 reservered
 }
 
+// RM, p. 48
+typealias QWord = UInt64
+
+// RM, p. 87 ff.
+enum Cr3: DWord {
+    case PE = 0x00000001
+    case MP = 0x00000002
+    case EM = 0x00000004
+    case TS = 0x00000008
+    case ET = 0x00000010
+    case PG = 0x80000000
+}
+
 public struct I80386 {
     // general registers, RM, p. 29 ff.
     private var EAX: DWord // 0, PUSHA stack index, RM, p. 47
@@ -131,18 +103,18 @@ public struct I80386 {
     private var ESI: DWord // 6
     private var EDI: DWord // 7
     // separate register names (units)
-    private var AX: Word { get { EAX.lowWord } set(word) { EAX.lowWord = word } }
-    private var AL: Byte { get { AX.lowByte } set(byte) { AX.lowByte = byte } }
-    private var AH: Byte { get { AX.highByte } set(byte) { AX.highByte = byte } }
-    private var BX: Word { get { EBX.lowWord } set(word) { EBX.lowWord = word } }
-    private var BL: Byte { get { BX.lowByte } set(byte) { BX.lowByte = byte } }
-    private var BH: Byte { get { BX.highByte } set(byte) { BX.highByte = byte } }
-    private var CX: Word { get { ECX.lowWord } set(word) { ECX.lowWord = word } }
-    private var CL: Byte { get { CX.lowByte } set(byte) { CX.lowByte = byte } }
-    private var CH: Byte { get { CX.highByte } set(byte) { CX.highByte = byte } }
-    private var DX: Word { get { EDX.lowWord } set(word) { EDX.lowWord = word } }
-    private var DL: Byte { get { DX.lowByte } set(byte) { DX.lowByte = byte } }
-    private var DH: Byte { get { DX.highByte } set(byte) { DX.highByte = byte } }
+    private var AX: Word { get { EAX.lowOrderWord } set(word) { EAX.lowOrderWord = word } }
+    private var AL: Byte { get { AX.lowOrderByte  } set(byte) { AX.lowOrderByte  = byte } }
+    private var AH: Byte { get { AX.highOrderByte } set(byte) { AX.highOrderByte = byte } }
+    private var BX: Word { get { EBX.lowOrderWord } set(word) { EBX.lowOrderWord = word } }
+    private var BL: Byte { get { BX.lowOrderByte  } set(byte) { BX.lowOrderByte  = byte } }
+    private var BH: Byte { get { BX.highOrderByte } set(byte) { BX.highOrderByte = byte } }
+    private var CX: Word { get { ECX.lowOrderWord } set(word) { ECX.lowOrderWord = word } }
+    private var CL: Byte { get { CX.lowOrderByte  } set(byte) { CX.lowOrderByte  = byte } }
+    private var CH: Byte { get { CX.highOrderByte } set(byte) { CX.highOrderByte = byte } }
+    private var DX: Word { get { EDX.lowOrderWord } set(word) { EDX.lowOrderWord = word } }
+    private var DL: Byte { get { DX.lowOrderByte  } set(byte) { DX.lowOrderByte  = byte } }
+    private var DH: Byte { get { DX.highOrderByte } set(byte) { DX.highOrderByte = byte } }
     // segment registers
     private var CS: Word
     private var SS: Word
@@ -154,8 +126,8 @@ public struct I80386 {
     private var EFLAGS: DWord = 2 // 0b00000000_000000XX_0XXXXXXX_XX0X0X1X set by Intel
     private var EIP: DWord
     // separate register names (units)
-    private var FLAGS: Word { get { EFLAGS.lowWord } set(flags) { EFLAGS.lowWord = flags } }
-    private var IP: Word { get { EIP.lowWord } set(flags) { EIP.lowWord = flags } }
+    private var FLAGS: Word { get { EFLAGS.lowOrderWord } set(flags) { EFLAGS.lowOrderWord = flags } }
+    private var IP:    Word { get { EIP.lowOrderWord    } set(flags) { EIP.lowOrderWord    = flags } }
     // RM, p. 87 ff.
     // memory management registers
     private var GDTR: DWord // global descriptor table register

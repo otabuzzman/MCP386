@@ -40,11 +40,11 @@ let package = Package(
                 .define("DEBUG", .when(configuration: .debug)),
                 ]),
         .testTarget(
-            name: "general",
+            name: "all",
             dependencies: ["i80386"],
             sources: [
-                "DataTypeUnits.swift",
-                "FlagsRegister.swift",
+                "DataTypes.swift",
+                "Flags.swift",
                 ],
             swiftSettings: [
                 .define("DEBUG", .when(configuration: .debug)),
