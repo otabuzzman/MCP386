@@ -40,7 +40,7 @@ let package = Package(
                 .define("DEBUG", .when(configuration: .debug)),
                 ]),
         .testTarget(
-            name: "all",
+            name: "suite",
             dependencies: ["i80386"],
             sources: [
                 "DataTypes.swift",

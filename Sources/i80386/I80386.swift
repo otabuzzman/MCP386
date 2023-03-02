@@ -30,16 +30,6 @@ extension DWord {
         get { Word((self & 0xFFFF0000) >> 16) }
         set(word) { self = (self & 0x0000FFFF) + DWord(word) << 16 }
     }
-
-    // get Eflags.PF.rawValue for self
-    var parity: DWord {
-        // http://www.graphics.stanford.edu/~seander/bithacks.html#ParityParallel
-        var pf = self ^ self >> 16
-        pf ^= pf >> 8
-        pf ^= pf >> 4
-        pf &= 0xF
-        return (0x6996 >> pf & 1) > 0 ? 0 : 4
-    }
 }
 
 // RM, p. 34
@@ -49,14 +39,25 @@ enum Eflags: DWord {
     case AF = 0x00000010
     case ZF = 0x00000040
     case SF = 0x00000080
-    case TF = 0x00000100
-    case IF = 0x00000200
+    case TF = 0x00000100 // systems flag
+    case IF = 0x00000200 // systems flag
     case DF = 0x00000400
     case OF = 0x00000800
     case IOPL = 0x0003000 // mask
-    case NT = 0x00004000
-    case RF = 0x00010000
-    case VM = 0x00020000
+    case NT = 0x00004000 // systems flag
+    case RF = 0x00010000 // systems flag
+    case VM = 0x00020000 // systems flag
+}
+
+extension DWord {
+    var parity: DWord {
+        // http://www.graphics.stanford.edu/~seander/bithacks.html#ParityParallel
+        var pf = self ^ self >> 16
+        pf ^= pf >> 8
+        pf ^= pf >> 4
+        pf &= 0xF
+        return (0x6996 >> pf & 1) > 0 ? 0 : 4 // Eflags.PF.rawValue for self
+    }
 }
 
 // RM, p. 44
@@ -82,8 +83,19 @@ enum ExceptionsAndInterrupts: Int {
 // RM, p. 48
 typealias QWord = UInt64
 
+extension QWord {
+    var lowOrderDWord: DWord {
+        get { DWord(self & 0x00000000FFFFFFFF) }
+        set(dword) { self = (self & 0xFFFFFFFF00000000) + QWord(dword) }
+    }
+    var highOrderDWord: DWord {
+        get { DWord((self & 0xFFFFFFFF00000000) >> 32) }
+        set(dword) { self = (self & 0x00000000FFFFFFFF) + QWord(dword) << 32 }
+    }
+}
+
 // RM, p. 87 ff.
-enum Cr3: DWord {
+enum Cr0: DWord {
     case PE = 0x00000001
     case MP = 0x00000002
     case EM = 0x00000004
@@ -92,16 +104,16 @@ enum Cr3: DWord {
     case PG = 0x80000000
 }
 
-public struct I80386 {
+public class I80386 {
     // general registers, RM, p. 29 ff.
-    private var EAX: DWord // 0, PUSHA stack index, RM, p. 47
-    private var EBX: DWord // 3
-    private var ECX: DWord // 1
-    private var EDX: DWord // 2
-    private var EBP: DWord // 5
-    private var ESP: DWord // 4
-    private var ESI: DWord // 6
-    private var EDI: DWord // 7
+    private var EAX: DWord = 0 // 0, PUSHA stack index, RM, p. 47
+    private var EBX: DWord = 0 // 3
+    private var ECX: DWord = 0 // 1
+    private var EDX: DWord = 0x030E // 2
+    private var EBP: DWord = 0 // 5
+    private var ESP: DWord = 0 // 4
+    private var ESI: DWord = 0 // 6
+    private var EDI: DWord = 0 // 7
     // separate register names (units)
     private var AX: Word { get { EAX.lowOrderWord } set(word) { EAX.lowOrderWord = word } }
     private var AL: Byte { get { AX.lowOrderByte  } set(byte) { AX.lowOrderByte  = byte } }
@@ -116,26 +128,41 @@ public struct I80386 {
     private var DL: Byte { get { DX.lowOrderByte  } set(byte) { DX.lowOrderByte  = byte } }
     private var DH: Byte { get { DX.highOrderByte } set(byte) { DX.highOrderByte = byte } }
     // segment registers
-    private var CS: Word
-    private var SS: Word
-    private var DS: Word
-    private var ES: Word
-    private var FS: Word
-    private var GS: Word
+    private var CS: QWord = 0 // PM, p. 97, 16 bit selector, 48 bit hidden descriptor
+    private var SS: QWord = 0
+    private var DS: QWord = 0
+    private var ES: QWord = 0
+    private var FS: QWord = 0
+    private var GS: QWord = 0
     // status and instruction registers
-    private var EFLAGS: DWord = 2 // 0b00000000_000000XX_0XXXXXXX_XX0X0X1X set by Intel
-    private var EIP: DWord
+    private var EFLAGS: DWord = 2
+    private var EIP: DWord = 0x0000FFF0
     // separate register names (units)
     private var FLAGS: Word { get { EFLAGS.lowOrderWord } set(flags) { EFLAGS.lowOrderWord = flags } }
     private var IP:    Word { get { EIP.lowOrderWord    } set(flags) { EIP.lowOrderWord    = flags } }
     // RM, p. 87 ff.
     // memory management registers
-    private var GDTR: DWord // global descriptor table register
-    private var LDTR: DWord // local descriptor table register
-    private var IDTR: DWord // interrupt descriptor table register
-    private var TR: DWord // task register
+    private var GDTR: QWord = 0 // global descriptor table register, 48 bit
+    private var LDTR: QWord = 0 // local descriptor table register, 48 bit
+    private var IDTR: QWord = 0x03FF // interrupt descriptor table register, 48 bit
+    private var TR: QWord = 0 // task register, 48 bit
     // control registers
-    private var CR0: DWord
-    private var CR2: DWord
-    private var CR3: DWord
+    private var CR0: DWord = 0
+    private var CR2: DWord = 0
+    private var CR3: DWord = 0
+
+    // PM, p. 174
+    func reset() {
+        EAX = 0
+        EDX = 0x030E
+        EIP = 0x0000FFF0
+        CS = 0
+        DS = 0
+        ES = 0
+        SS = 0
+        FS = 0
+        GS = 0
+        IDTR = 0x03FF
+        CR0 = 0
+    }
 }
