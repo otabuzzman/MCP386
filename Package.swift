@@ -35,6 +35,7 @@ let package = Package(
             dependencies: [],
             sources: [
                 "I80386.swift",
+                "Memory.swift",
                 ],
             swiftSettings: [
                 .define("DEBUG", .when(configuration: .debug)),
@@ -44,7 +45,7 @@ let package = Package(
             dependencies: ["i80386"],
             sources: [
                 "DataTypes.swift",
-                "Flags.swift",
+                "GlobalFunctions.swift",
                 ],
             swiftSettings: [
                 .define("DEBUG", .when(configuration: .debug)),

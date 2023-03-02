@@ -1,13 +1,31 @@
 import XCTest
 @testable import i80386
 
-final class DataTypeUnits: XCTestCase {
+final class DataTypes: XCTestCase {
     override func setUp() {
         super.setUp()
     }
 
     override func tearDown() {
         super.tearDown()
+    }
+
+    func testSwapDWordsInQWord() throws {
+        [
+            (qword: QWord(0xFEDCBA9876543210), expect: QWord(0x76543210FEDCBA98)),
+            (qword: QWord(0x0123456789ABCDEF), expect: QWord(0x89ABCDEF01234567)),
+        ].forEach { testCase in
+            tearDown()
+            setUp()
+
+            var qword = testCase.qword
+            let l = qword.lowOrderDWord
+            let h = qword.highOrderDWord
+            qword.lowOrderDWord = h
+            qword.highOrderDWord = l
+
+            XCTAssertEqual(qword, testCase.expect)
+        }
     }
 
     func testSwapWordsInDWord() throws {
@@ -51,7 +69,7 @@ final class DataTypeUnits: XCTestCase {
     func testSwapBytesAndWordsInDWord() throws {
         [
             (dword: DWord(0x76543210), expect: DWord(0x10325476)),
-            (dword: DWord(0xFDCBA987), expect: DWord(0x87A9CBFD)),
+            (dword: DWord(0xFEDCBA98), expect: DWord(0x98BADCFE)),
         ].forEach { testCase in
             tearDown()
             setUp()
@@ -67,6 +85,36 @@ final class DataTypeUnits: XCTestCase {
             dword.highOrderWord.highOrderByte = b0
 
             XCTAssertEqual(dword, testCase.expect)
+        }
+    }
+
+    func testSwapBytesWordsAndDWordsInQWord() throws {
+        [
+            (qword: QWord(0xFEDCBA9876543210), expect: QWord(0x1032547698BADCFE)),
+            (qword: QWord(0x0123456789ABCDEF), expect: QWord(0xEFCDAB8967452301)),
+        ].forEach { testCase in
+            tearDown()
+            setUp()
+
+            var qword = testCase.qword
+            let b0 = qword.lowOrderDWord.lowOrderWord.lowOrderByte
+            let b1 = qword.lowOrderDWord.lowOrderWord.highOrderByte
+            let b2 = qword.lowOrderDWord.highOrderWord.lowOrderByte
+            let b3 = qword.lowOrderDWord.highOrderWord.highOrderByte
+            let b4 = qword.highOrderDWord.lowOrderWord.lowOrderByte
+            let b5 = qword.highOrderDWord.lowOrderWord.highOrderByte
+            let b6 = qword.highOrderDWord.highOrderWord.lowOrderByte
+            let b7 = qword.highOrderDWord.highOrderWord.highOrderByte
+            qword.highOrderDWord.lowOrderWord.lowOrderByte = b3
+            qword.highOrderDWord.lowOrderWord.highOrderByte = b2
+            qword.highOrderDWord.highOrderWord.lowOrderByte = b1
+            qword.highOrderDWord.highOrderWord.highOrderByte = b0
+            qword.lowOrderDWord.lowOrderWord.lowOrderByte = b7
+            qword.lowOrderDWord.lowOrderWord.highOrderByte = b6
+            qword.lowOrderDWord.highOrderWord.lowOrderByte = b5
+            qword.lowOrderDWord.highOrderWord.highOrderByte = b4
+
+            XCTAssertEqual(qword, testCase.expect)
         }
     }
 }
