@@ -1,4 +1,4 @@
-open class I80386 {
+public class I80386 {
     private var ram: RAM!
 
     // general registers, RM, p. 29 ff.
@@ -47,12 +47,12 @@ open class I80386 {
     private(set) var CR2: DWord = 0
     private(set) var CR3: DWord = 0
 
-    init(_ ram: RAM) {
+    public init(_ ram: RAM) {
         self.ram = ram
     }
 
     // PM, p. 174
-    func reset() {
+    public func reset() {
         EAX = 0
         EDX = 0x030E
         EIP = 0xFFF0

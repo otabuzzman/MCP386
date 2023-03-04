@@ -1,7 +1,7 @@
-class RAM {
+public class RAM {
     private var data: Array<Byte>
     
-    init(_ data: Array<Byte>) {
+    public init(_ data: Array<Byte>) {
         self.data = data
     }
     
