@@ -1,3 +1,119 @@
+open class I80386 {
+    private var ram: RAM!
+
+    // general registers, RM, p. 29 ff.
+    private(set) var EAX: DWord = 0 // 0, PUSHA stack index, RM, p. 47
+    private(set) var ECX: DWord = 0 // 1
+    private(set) var EDX: DWord = 0x030E // 2
+    private(set) var EBX: DWord = 0 // 3
+    private(set) var ESP: DWord = 0 // 4
+    private(set) var EBP: DWord = 0 // 5
+    private(set) var ESI: DWord = 0 // 6
+    private(set) var EDI: DWord = 0 // 7
+    // separate register names (units)
+    private(set) var AX: Word { get { EAX.lowOrderWord } set(word) { EAX.lowOrderWord = word } }
+    private(set) var AL: Byte { get { AX.lowOrderByte  } set(byte) { AX.lowOrderByte  = byte } }
+    private(set) var AH: Byte { get { AX.highOrderByte } set(byte) { AX.highOrderByte = byte } }
+    private(set) var CX: Word { get { ECX.lowOrderWord } set(word) { ECX.lowOrderWord = word } }
+    private(set) var CL: Byte { get { CX.lowOrderByte  } set(byte) { CX.lowOrderByte  = byte } }
+    private(set) var CH: Byte { get { CX.highOrderByte } set(byte) { CX.highOrderByte = byte } }
+    private(set) var DX: Word { get { EDX.lowOrderWord } set(word) { EDX.lowOrderWord = word } }
+    private(set) var DL: Byte { get { DX.lowOrderByte  } set(byte) { DX.lowOrderByte  = byte } }
+    private(set) var DH: Byte { get { DX.highOrderByte } set(byte) { DX.highOrderByte = byte } }
+    private(set) var BX: Word { get { EBX.lowOrderWord } set(word) { EBX.lowOrderWord = word } }
+    private(set) var BL: Byte { get { BX.lowOrderByte  } set(byte) { BX.lowOrderByte  = byte } }
+    private(set) var BH: Byte { get { BX.highOrderByte } set(byte) { BX.highOrderByte = byte } }
+    // segment registers
+    private(set) var CS: QWord = 0 // PM, p. 97, 16 bit selector, 48 bit hidden descriptor
+    private(set) var SS: QWord = 0
+    private(set) var DS: QWord = 0
+    private(set) var ES: QWord = 0
+    private(set) var FS: QWord = 0
+    private(set) var GS: QWord = 0
+    // status and instruction registers
+    private(set) var EFLAGS: DWord = 2
+    private(set) var EIP: DWord = 0xFFF0
+    // separate register names (units)
+    private(set) var FLAGS: Word { get { EFLAGS.lowOrderWord } set(flags) { EFLAGS.lowOrderWord = flags } }
+    private(set) var IP:    Word { get { EIP.lowOrderWord    } set(flags) { EIP.lowOrderWord    = flags } }
+    // RM, p. 87 ff.
+    // memory management registers
+    private(set) var GDTR: QWord = 0 // global descriptor table register, 48 bit
+    private(set) var LDTR: QWord = 0 // local descriptor table register, 48 bit
+    private(set) var IDTR: QWord = 0x03FF // interrupt descriptor table register, 48 bit
+    private(set) var TR: QWord = 0 // task register, 48 bit
+    // control registers
+    private(set) var CR0: DWord = 0
+    private(set) var CR2: DWord = 0
+    private(set) var CR3: DWord = 0
+
+    init(_ ram: RAM) {
+        self.ram = ram
+    }
+
+    // PM, p. 174
+    func reset() {
+        EAX = 0
+        EDX = 0x030E
+        EIP = 0xFFF0
+        CS = 0
+        DS = 0
+        ES = 0
+        SS = 0
+        FS = 0
+        GS = 0
+        IDTR = 0x03FF
+        CR0 = 0
+    }
+    
+    func fetchByte() -> Byte {
+        let byte = ram[EIP]
+        EIP = EIP &+ 1
+        return byte
+    }
+    
+    func fetchWord() -> Word {
+        return Word(fetchByte()) + Word(fetchByte()) << 8
+    }
+    
+    func fetchDWord() -> DWord {
+        return DWord(fetchWord()) + DWord(fetchWord()) << 16
+    }
+}
+
+// http://www.graphics.stanford.edu/~seander/bithacks.html#ParityParallel
+func parityFlag(for value: QWord) -> DWord {
+    var parity = DWord(truncatingIfNeeded: value ^ value >> 32)
+    parity ^= parity >> 16
+    parity ^= parity >> 8
+    parity ^= parity >> 4
+    parity &= 0xF
+    return (0x6996 >> parity & 1) > 0 ? 0 : 4
+}
+
+func parityFlag(for value: DWord) -> DWord {
+    var parity = value ^ value >> 16
+    parity ^= parity >> 8
+    parity ^= parity >> 4
+    parity &= 0xF
+    return (0x6996 >> parity & 1) > 0 ? 0 : 4
+}
+
+func parityFlag(for value: Word) -> DWord {
+    var parity = DWord(value ^ value >> 8)
+    parity ^= parity >> 4
+    parity &= 0xF
+    return (0x6996 >> parity & 1) > 0 ? 0 : 4
+}
+
+func parityFlag(for value: Byte) -> DWord {
+    var parity = DWord(value ^ value >> 4)
+    parity &= 0xF
+    return (0x6996 >> parity & 1) > 0 ? 0 : 4
+}
+
+
+
 // RM, p. 16
 enum Mode {
     case protected
@@ -50,114 +166,4 @@ enum Cr0: DWord {
     case TS = 0x00000008
     case ET = 0x00000010
     case PG = 0x80000000
-}
-
-public class I80386 {
-    var ram: RAM!
-
-    // general registers, RM, p. 29 ff.
-    private(set) var EAX: DWord = 0 // 0, PUSHA stack index, RM, p. 47
-    private(set) var ECX: DWord = 0 // 1
-    private(set) var EDX: DWord = 0x030E // 2
-    private(set) var EBX: DWord = 0 // 3
-    private(set) var ESP: DWord = 0 // 4
-    private(set) var EBP: DWord = 0 // 5
-    private(set) var ESI: DWord = 0 // 6
-    private(set) var EDI: DWord = 0 // 7
-    // separate register names (units)
-    private(set) var AX: Word { get { EAX.lowOrderWord } set(word) { EAX.lowOrderWord = word } }
-    private(set) var AL: Byte { get { AX.lowOrderByte  } set(byte) { AX.lowOrderByte  = byte } }
-    private(set) var AH: Byte { get { AX.highOrderByte } set(byte) { AX.highOrderByte = byte } }
-    private(set) var CX: Word { get { ECX.lowOrderWord } set(word) { ECX.lowOrderWord = word } }
-    private(set) var CL: Byte { get { CX.lowOrderByte  } set(byte) { CX.lowOrderByte  = byte } }
-    private(set) var CH: Byte { get { CX.highOrderByte } set(byte) { CX.highOrderByte = byte } }
-    private(set) var DX: Word { get { EDX.lowOrderWord } set(word) { EDX.lowOrderWord = word } }
-    private(set) var DL: Byte { get { DX.lowOrderByte  } set(byte) { DX.lowOrderByte  = byte } }
-    private(set) var DH: Byte { get { DX.highOrderByte } set(byte) { DX.highOrderByte = byte } }
-    private(set) var BX: Word { get { EBX.lowOrderWord } set(word) { EBX.lowOrderWord = word } }
-    private(set) var BL: Byte { get { BX.lowOrderByte  } set(byte) { BX.lowOrderByte  = byte } }
-    private(set) var BH: Byte { get { BX.highOrderByte } set(byte) { BX.highOrderByte = byte } }
-    // segment registers
-    private(set) var CS: QWord = 0 // PM, p. 97, 16 bit selector, 48 bit hidden descriptor
-    private(set) var SS: QWord = 0
-    private(set) var DS: QWord = 0
-    private(set) var ES: QWord = 0
-    private(set) var FS: QWord = 0
-    private(set) var GS: QWord = 0
-    // status and instruction registers
-    private(set) var EFLAGS: DWord = 2
-    private(set) var EIP: DWord = 0xFFF0
-    // separate register names (units)
-    private(set) var FLAGS: Word { get { EFLAGS.lowOrderWord } set(flags) { EFLAGS.lowOrderWord = flags } }
-    private(set) var IP:    Word { get { EIP.lowOrderWord    } set(flags) { EIP.lowOrderWord    = flags } }
-    // RM, p. 87 ff.
-    // memory management registers
-    private(set) var GDTR: QWord = 0 // global descriptor table register, 48 bit
-    private(set) var LDTR: QWord = 0 // local descriptor table register, 48 bit
-    private(set) var IDTR: QWord = 0x03FF // interrupt descriptor table register, 48 bit
-    private(set) var TR: QWord = 0 // task register, 48 bit
-    // control registers
-    private(set) var CR0: DWord = 0
-    private(set) var CR2: DWord = 0
-    private(set) var CR3: DWord = 0
-
-    // PM, p. 174
-    func reset() {
-        EAX = 0
-        EDX = 0x030E
-        EIP = 0xFFF0
-        CS = 0
-        DS = 0
-        ES = 0
-        SS = 0
-        FS = 0
-        GS = 0
-        IDTR = 0x03FF
-        CR0 = 0
-    }
-    
-    func fetchByte() -> Byte {
-        let byte = ram[EIP]
-        EIP = EIP &+ 1
-        return byte
-    }
-    
-    func fetchWord() -> Word {
-        return Word(fetchByte()) + Word(fetchByte() << 8)
-    }
-    
-    func fetchDWord() -> DWord {
-        return DWord(fetchWord()) + DWord(fetchWord() << 16)
-    }
-}
-
-// http://www.graphics.stanford.edu/~seander/bithacks.html#ParityParallel
-func parityFlag(for value: QWord) -> DWord {
-    var parity = DWord(truncatingIfNeeded: value ^ value >> 32)
-    parity ^= parity >> 16
-    parity ^= parity >> 8
-    parity ^= parity >> 4
-    parity &= 0xF
-    return (0x6996 >> parity & 1) > 0 ? 0 : 4
-}
-
-func parityFlag(for value: DWord) -> DWord {
-    var parity = value ^ value >> 16
-    parity ^= parity >> 8
-    parity ^= parity >> 4
-    parity &= 0xF
-    return (0x6996 >> parity & 1) > 0 ? 0 : 4
-}
-
-func parityFlag(for value: Word) -> DWord {
-    var parity = DWord(value ^ value >> 8)
-    parity ^= parity >> 4
-    parity &= 0xF
-    return (0x6996 >> parity & 1) > 0 ? 0 : 4
-}
-
-func parityFlag(for value: Byte) -> DWord {
-    var parity = DWord(value ^ value >> 4)
-    parity &= 0xF
-    return (0x6996 >> parity & 1) > 0 ? 0 : 4
 }

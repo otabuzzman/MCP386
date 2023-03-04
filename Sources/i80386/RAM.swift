@@ -1,4 +1,4 @@
-struct RAM {
+class RAM {
     private var data: Array<Byte>
     
     init(_ data: Array<Byte>) {
