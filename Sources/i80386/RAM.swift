@@ -1,3 +1,18 @@
+struct RAM {
+    private var data: Array<Byte>
+    
+    init(_ data: Array<Byte>) {
+        self.data = data
+    }
+    
+    subscript(addr: DWord) -> Byte {
+        get { data[Int(addr)] }
+        set(byte) { data[Int(addr)] = byte }
+    }
+}
+
+
+
 // RM, p. 92 ff.
 enum Descriptor: QWord {
     case A      = 0x0000010000000000
