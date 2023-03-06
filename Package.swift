@@ -37,7 +37,6 @@ let package = Package(
                 "DataTypes.swift",
                 "I80386.swift",
                 "RAM.swift",
-                "OpcodeMap.swift",
                 ],
             swiftSettings: [
                 .define("DEBUG", .when(configuration: .debug)),

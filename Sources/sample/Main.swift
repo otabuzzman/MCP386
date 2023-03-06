@@ -8,8 +8,6 @@ extension I80386 {
         let ram = RAM(Array<Byte>(repeating: 0, count: 0x100000))
         let cpu = I80386(ram)
 
-        cpu.reset()
-
         print(cpu)
     }
 }
