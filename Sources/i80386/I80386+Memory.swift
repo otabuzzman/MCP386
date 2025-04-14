@@ -1,11 +1,13 @@
 extension I80386 {
     public class Memory {
-        private var ram: Array<Byte>
+        private var ram: UnsafeMutableRawPointer
         
-        public init(_ sizeInBytes: DWord) {
-            ram = Array<Byte>(repeating: 0, count: sizeInBytes)
+        public init(_ byteCount: DWord) {
+            ram = UnsafeMutableRawPointer.allocate(byteCount: byteCount, alignment: 4)
         }
-        
+
+        deinit { ram.deallocate() }
+
         subscript(addr: Addr) -> Byte {
             get { ram[Int(addr)] }
             set(byte) { ram[Int(addr)] = byte }
@@ -32,7 +34,7 @@ extension QWord {
 }
 
 // PM, p. 96
-enum Selector: Word {
+enum SegmentSelector: Word {
     case RPL = 0x0003 // mask
     case TI  = 0x0040
 }
