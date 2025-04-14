@@ -1,7 +1,11 @@
 # MCP386
 
-The project intends to be an exercise in writing an 80386 emulator for the iPad that can be programmed in machine code. The approach was to read the [INTEL 80386
-PROGRAMMER'S REFERENCE MANUAL](https://css.csail.mit.edu/6.858/2019/readings/i386.pdf) from start to finish, jumping back and forth as needed, and finally getting a functional emulation that can run code in protected mode, e.g. [Minix 1.5](https://mirror.math.princeton.edu/pub/oldlinux/Linux.old/Minix/) (surrounded by minimal PC functions). Aside from Intel's reference, it had been the code of existing emulators that made the project work, namely [Bochs](https://bochs.sourceforge.io/), [VirtualBox](https://www.virtualbox.org/) and [CPU-80386-cpp](https://github.com/kxkx5150/CPU-80386-cpp). The latter in particular was of great value because of its easy-to-understand code structure.
+A lab in writing an 80386 emulator for the iPad that can be programmed in machine code and execute in protected mode, e.g. [Minix 1.5](https://mirror.math.princeton.edu/pub/oldlinux/Linux.old/Minix/) (surrounded by minimal PC functions).
+
+### References
+- Intel 80386 Programmer's Reference Manual ([PDF](https://css.csail.mit.edu/6.858/2019/readings/i386.pdf), [HTML](https://pdos.csail.mit.edu/6.828/2008/readings/i386/toc.htm))
+- [Intel 80386 Hardware Reference Manual](https://www.dosdays.co.uk/media/intel/1986_80386_Hardware_Reference_Manual.pdf) (PDF)
+- [Bochs](https://bochs.sourceforge.io/) and [VirtualBox](https://www.virtualbox.org/) emulator sources
 
 ### Minix 1.5
 - Get the Minix 1.5 [floppies](http://download.minix3.org/previous-versions/Intel-1.5/pc/)
