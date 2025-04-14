@@ -15,13 +15,14 @@ struct Main: App {
 
 import i80386
 
-@main
 extension I80386 {
     static func main() {
-        let cpu = I80386(ramSizeInBytes: 0x100000)
-        
-        print(cpu)
+        do {
+            let _ = try I80386(ramSizeInBytes: 0x10001)
+        } catch { fatalError("\(error)") }
     }
 }
+
+I80386.main()
 
 #endif

@@ -9,11 +9,12 @@ extension I80386Error: LocalizedError {
         switch self {
         case .panic(let info):
             return NSLocalizedString("panic: \(info)", comment: "")
+        }
     }
 }
 
 public class I80386 {
-    private memory: Memory
+    private var memory: Memory
 
     // general registers, RM, p. 29 ff.
     private(set) var EAX: DWord = 0 // 0, PUSHA stack index, RM, p. 47
@@ -599,7 +600,7 @@ public class I80386 {
         /* FF */ invalid,
     ]
 
-    lazy var invalid = { [self] in print(String(format: "0x%08X 0x%02X", self.EIP, self.ram[EIP])) }
+    lazy var invalid = { [self] in print(String(format: "0x%08X 0x%02X", self.EIP, self.memory[EIP])) }
 }
 
 // RM, p. 16
