@@ -1,7 +1,19 @@
 import Foundation
 
+public enum I80386Error: Error {
+    case panic(_ info: String)
+}
+
+extension I80386Error: LocalizedError {
+    public var errorDescription: String? {
+        switch self {
+        case .panic(let info):
+            return NSLocalizedString("panic: \(info)", comment: "")
+    }
+}
+
 public class I80386 {
-    private var ram: RAM!
+    private memory: Memory
 
     // general registers, RM, p. 29 ff.
     private(set) var EAX: DWord = 0 // 0, PUSHA stack index, RM, p. 47
@@ -49,8 +61,9 @@ public class I80386 {
     private(set) var CR2: DWord = 0
     private(set) var CR3: DWord = 0
 
-    public init(_ ram: RAM) {
-        self.ram = ram
+    public init(ramSizeInBytes: DWord) throws {
+        guard ramSizeInBytes % 4 == 0 else { throw I80386Error.panic("ramSizeInBytes \(ramSizeInBytes) not a multiple of 4") }
+        memory = Memory(ramSizeInBytes)
     }
 
     // PM, p. 174
@@ -66,20 +79,6 @@ public class I80386 {
         GS = 0
         IDTR = 0x03FF
         CR0 = 0
-    }
-    
-    func fetchByte() -> Byte {
-        let byte = ram[EIP]
-        EIP = EIP &+ 1
-        return byte
-    }
-    
-    func fetchWord() -> Word {
-        return Word(fetchByte()) + Word(fetchByte()) << 8
-    }
-    
-    func fetchDWord() -> DWord {
-        return DWord(fetchWord()) + DWord(fetchWord()) << 16
     }
 
     // PM, p. 412 ff.
@@ -602,39 +601,6 @@ public class I80386 {
 
     lazy var invalid = { [self] in print(String(format: "0x%08X 0x%02X", self.EIP, self.ram[EIP])) }
 }
-
-// http://www.graphics.stanford.edu/~seander/bithacks.html#ParityParallel
-func parityFlag(for value: QWord) -> DWord {
-    var parity = DWord(truncatingIfNeeded: value ^ value >> 32)
-    parity ^= parity >> 16
-    parity ^= parity >> 8
-    parity ^= parity >> 4
-    parity &= 0xF
-    return (0x6996 >> parity & 1) > 0 ? 0 : 4
-}
-
-func parityFlag(for value: DWord) -> DWord {
-    var parity = value ^ value >> 16
-    parity ^= parity >> 8
-    parity ^= parity >> 4
-    parity &= 0xF
-    return (0x6996 >> parity & 1) > 0 ? 0 : 4
-}
-
-func parityFlag(for value: Word) -> DWord {
-    var parity = DWord(value ^ value >> 8)
-    parity ^= parity >> 4
-    parity &= 0xF
-    return (0x6996 >> parity & 1) > 0 ? 0 : 4
-}
-
-func parityFlag(for value: Byte) -> DWord {
-    var parity = DWord(value ^ value >> 4)
-    parity &= 0xF
-    return (0x6996 >> parity & 1) > 0 ? 0 : 4
-}
-
-
 
 // RM, p. 16
 enum Mode {

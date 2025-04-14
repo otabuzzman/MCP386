@@ -1,7 +1,7 @@
 import XCTest
 @testable import i80386
 
-final class DataTypes: XCTestCase {
+final class TestTypes: XCTestCase {
     override func setUp() {
         super.setUp()
     }

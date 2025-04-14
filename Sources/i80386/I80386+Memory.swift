@@ -1,33 +1,33 @@
-public class RAM {
-    private var data: Array<Byte>
-    
-    public init(_ data: Array<Byte>) {
-        self.data = data
-    }
-    
-    subscript(addr: DWord) -> Byte {
-        get { data[Int(addr)] }
-        set(byte) { data[Int(addr)] = byte }
+extension I80386 {
+    public class Memory {
+        private var ram: Array<Byte>
+        
+        public init(_ sizeInBytes: DWord) {
+            ram = Array<Byte>(repeating: 0, count: sizeInBytes)
+        }
+        
+        subscript(addr: Addr) -> Byte {
+            get { ram[Int(addr)] }
+            set(byte) { ram[Int(addr)] = byte }
+        }
     }
 }
 
-
-
 // RM, p. 92 ff.
-enum Descriptor: QWord {
-    case A      = 0x0000010000000000
-    case `Type` = 0x00000F0000000000 // mask
-    case S      = 0x0000100000000000 // system (0), code and data (1)
-    case P      = 0x0000800000000000
-    case DPL    = 0x0000600000000000 // mask
-    case AVL    = 0x0010000000000000
-    case X      = 0x0040000000000000
-    case G      = 0x0080000000000000
+enum SegmentDescriptor: QWord {
+    case A    = 0x0000010000000000
+    case type = 0x00000F0000000000 // mask
+    case S    = 0x0000100000000000 // system (0), code and data (1)
+    case P    = 0x0000800000000000
+    case DPL  = 0x0000600000000000 // mask
+    case AVL  = 0x0010000000000000
+    case X    = 0x0040000000000000
+    case G    = 0x0080000000000000
 }
 
 extension QWord {
     var limit: DWord {
-        self & Descriptor.G.rawValue > 0 ? DWord(lowOrderDWord.lowOrderWord << 12 | 0xFFF) : lowOrderDWord
+        self & SegmentDescriptor.G.rawValue > 0 ? DWord(lowOrderDWord.lowOrderWord << 12 | 0xFFF) : lowOrderDWord
     }
 }
 

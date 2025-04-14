@@ -38,3 +38,5 @@ extension QWord {
         set(dword) { self = (self & 0x00000000FFFFFFFF) + QWord(dword) << 32 }
     }
 }
+
+public typealias Addr = DWord

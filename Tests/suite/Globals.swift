@@ -1,7 +1,7 @@
 import XCTest
 @testable import i80386
 
-final class GlobalFunctions: XCTestCase {
+final class TestGlobals: XCTestCase {
     override func setUp() {
         super.setUp()
     }
