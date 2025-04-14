@@ -18,8 +18,8 @@ public class I80386 {
 
     // general registers, RM, p. 29 ff.
     private(set) var EAX: DWord = 0 // 0, PUSHA stack index, RM, p. 47
-    private(set) var ECX: DWord = 0 // 1
-    private(set) var EDX: DWord = 0x030E // 2
+    private(set) var EDX: DWord = 0 // 1
+    private(set) var ECX: DWord = 0x030E // 2
     private(set) var EBX: DWord = 0 // 3
     private(set) var ESP: DWord = 0 // 4
     private(set) var EBP: DWord = 0 // 5
@@ -29,12 +29,12 @@ public class I80386 {
     private(set) var AX: Word { get { EAX.lowOrderWord } set(word) { EAX.lowOrderWord = word } }
     private(set) var AL: Byte { get { AX.lowOrderByte  } set(byte) { AX.lowOrderByte  = byte } }
     private(set) var AH: Byte { get { AX.highOrderByte } set(byte) { AX.highOrderByte = byte } }
-    private(set) var CX: Word { get { ECX.lowOrderWord } set(word) { ECX.lowOrderWord = word } }
-    private(set) var CL: Byte { get { CX.lowOrderByte  } set(byte) { CX.lowOrderByte  = byte } }
-    private(set) var CH: Byte { get { CX.highOrderByte } set(byte) { CX.highOrderByte = byte } }
     private(set) var DX: Word { get { EDX.lowOrderWord } set(word) { EDX.lowOrderWord = word } }
     private(set) var DL: Byte { get { DX.lowOrderByte  } set(byte) { DX.lowOrderByte  = byte } }
     private(set) var DH: Byte { get { DX.highOrderByte } set(byte) { DX.highOrderByte = byte } }
+    private(set) var CX: Word { get { ECX.lowOrderWord } set(word) { ECX.lowOrderWord = word } }
+    private(set) var CL: Byte { get { CX.lowOrderByte  } set(byte) { CX.lowOrderByte  = byte } }
+    private(set) var CH: Byte { get { CX.highOrderByte } set(byte) { CX.highOrderByte = byte } }
     private(set) var BX: Word { get { EBX.lowOrderWord } set(word) { EBX.lowOrderWord = word } }
     private(set) var BL: Byte { get { BX.lowOrderByte  } set(byte) { BX.lowOrderByte  = byte } }
     private(set) var BH: Byte { get { BX.highOrderByte } set(byte) { BX.highOrderByte = byte } }
@@ -65,6 +65,10 @@ public class I80386 {
     public init(ramSizeInBytes: DWord) throws {
         guard ramSizeInBytes % 4 == 0 else { throw I80386Error.panic("ramSizeInBytes \(ramSizeInBytes) not a multiple of 4") }
         memory = Memory(ramSizeInBytes)
+    }
+
+    public func stateCompact() -> String {
+        String(format: "EAX      EBX      ECX      EDX      FLAGS                EIP      ESP\n%08X %08X %08X %08X %@|%@|%@ %08X %08X\n", EAX, EBX, ECX, EDX, String(Int(EFLAGS.highOrderWord.lowOrderByte) & 0x3, radix: 2, padToLength: 2), String(Int(EFLAGS.lowOrderWord.highOrderByte), radix: 2, padToLength: 8), String(Int(EFLAGS.lowOrderWord.lowOrderByte), radix: 2, padToLength: 8), EIP, ESP)
     }
 
     // PM, p. 174
@@ -655,4 +659,18 @@ enum Cr0: DWord {
     case TS = 0x00000008
     case ET = 0x00000010
     case PG = 0x80000000
+}
+
+
+
+
+
+extension String {
+    init(_ value: Int, radix: Int, padToLength: Int) {
+        precondition(radix >= 2 && radix <= 36, "Radix must be between 2 and 36")
+        let stringValue = String(value, radix: radix, uppercase: false)
+        let paddingCount = padToLength - stringValue.count > 0 ? padToLength - stringValue.count : 0
+        let padding = String(repeating: "0", count: paddingCount)
+        self = padding + stringValue
+    }
 }

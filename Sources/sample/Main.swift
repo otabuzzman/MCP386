@@ -18,7 +18,8 @@ import i80386
 extension I80386 {
     static func main() {
         do {
-            let _ = try I80386(ramSizeInBytes: 0x10001)
+            let cpu = try I80386(ramSizeInBytes: 0x10000)
+            print(cpu.stateCompact())
         } catch { fatalError("\(error)") }
     }
 }
