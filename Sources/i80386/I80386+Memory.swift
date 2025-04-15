@@ -15,10 +15,10 @@ extension I80386 {
     }
 }
 
-// RM, p. 92 ff.
+// PM, p. 92 ff.
 enum SegmentDescriptor: QWord {
     case A    = 0x0000010000000000
-    case type = 0x00000F0000000000 // mask
+    case TYPE = 0x00000F0000000000 // mask
     case S    = 0x0000100000000000 // system (0), code and data (1)
     case P    = 0x0000800000000000
     case DPL  = 0x0000600000000000 // mask
@@ -28,8 +28,48 @@ enum SegmentDescriptor: QWord {
 }
 
 extension QWord {
-    var limit: DWord {
-        self & SegmentDescriptor.G.rawValue > 0 ? DWord(lowOrderDWord.lowOrderWord << 12 | 0xFFF) : lowOrderDWord
+    var BASE: DWord { // PM, p. 92
+        get {
+            let bits31to24 = DWord(highOrderDWord.highOrderWord.highOrderByte)
+            let bits23to16 = DWord(highOrderDWord.lowOrderWord.lowOrderByte)
+            let lower = DWord(lowOrderDWord.highOrderWord)
+            return bits31to24 << 24 + bits23to16 << 16 + lower
+        }
+        set(dword) {
+            let bits31to24 = dword.highOrderWord.highOrderByte
+            highOrderDWord.highOrderWord.highOrderByte = bits31to24
+            let bits23to16 = dword.highOrderWord.lowOrderByte
+            highOrderDWord.lowOrderWord.lowOrderByte = bits23to16
+            let lower = dword.lowOrderWord
+            lowOrderDWord.highOrderWord = lower
+        }
+    }
+
+    var G: Bool {
+        get {
+            self & SegmentDescriptor.G.rawValue > 0
+        }
+        set(bool) {
+            let flag = SegmentDescriptor.G.rawValue
+            if bool { self |= flag } else { self &= ~flag }
+        }
+    }
+
+    var LIMIT: DWord { // PM, p. 92
+        get {
+            let upper = DWord(highOrderDWord.highOrderWord.lowOrderByte & 0xF)
+            let lower = DWord(lowOrderDWord.lowOrderWord)
+            let limit = upper << 16 + lower
+            return G ? limit << 12 + 0xFFF : limit
+        }
+        set(dword) {
+            let upper = dword.highOrderWord.lowOrderByte & 0xF
+            highOrderDWord.highOrderWord.lowOrderByte &= 0xF
+            highOrderDWord.highOrderWord.lowOrderByte |= upper
+            let lower = dword.lowOrderWord
+            lowOrderDWord.lowOrderWord &= 0xFFFF
+            lowOrderDWord.lowOrderWord = lower
+        }
     }
 }
 
@@ -43,7 +83,7 @@ extension Word {
     var index: Word { self >> 3 }
 }
 
-// RM, p. 100
+// PM, p. 100
 enum Entry: DWord {
     case P  = 0x00000001
     case RW = 0x00000002

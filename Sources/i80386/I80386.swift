@@ -14,8 +14,8 @@ extension I80386Error: LocalizedError {
 }
 
 public class I80386 {
-    // general registers, RM, p. 29 ff.
-    var EAX: DWord = 0 // 0, PUSHA stack index, RM, p. 47
+    // general registers, PM, p. 29 ff.
+    var EAX: DWord = 0 // 0, PUSHA stack index, PM, p. 47
     var EDX: DWord = 0 // 1
     var ECX: DWord = 0x030E // 2
     var EBX: DWord = 0 // 3
@@ -37,19 +37,25 @@ public class I80386 {
     var BL: Byte { get { BX.lowOrderByte  } set(byte) { BX.lowOrderByte  = byte } }
     var BH: Byte { get { BX.highOrderByte } set(byte) { BX.highOrderByte = byte } }
     // segment registers
-    var CS: QWord = 0 // PM, p. 97, 16 bit selector, 48 bit hidden descriptor
-    var SS: QWord = 0
-    var DS: QWord = 0
-    var ES: QWord = 0
-    var FS: QWord = 0
-    var GS: QWord = 0
+    private var _CS: QWord = 0 // PM, p. 97, 16 bit selector, 48 bit hidden descriptor
+    private var _SS: QWord = 0
+    private var _DS: QWord = 0
+    private var _ES: QWord = 0
+    private var _FS: QWord = 0
+    private var _GS: QWord = 0
+    var CS: Word { get { _CS.highOrderDWord.highOrderWord } set(word) { _CS.highOrderDWord.highOrderWord = word } }
+    var SS: Word { get { _SS.highOrderDWord.highOrderWord } set(word) { _SS.highOrderDWord.highOrderWord = word } }
+    var DS: Word { get { _DS.highOrderDWord.highOrderWord } set(word) { _DS.highOrderDWord.highOrderWord = word } }
+    var ES: Word { get { _ES.highOrderDWord.highOrderWord } set(word) { _ES.highOrderDWord.highOrderWord = word } }
+    var FS: Word { get { _FS.highOrderDWord.highOrderWord } set(word) { _FS.highOrderDWord.highOrderWord = word } }
+    var GS: Word { get { _GS.highOrderDWord.highOrderWord } set(word) { _GS.highOrderDWord.highOrderWord = word } }
     // status and instruction registers
     var EFLAGS: DWord = 2
     var EIP: DWord = 0xFFF0
     // separate register names (units)
     var FLAGS: Word { get { EFLAGS.lowOrderWord } set(flags) { EFLAGS.lowOrderWord = flags } }
     var IP:    Word { get { EIP.lowOrderWord    } set(flags) { EIP.lowOrderWord    = flags } }
-    // RM, p. 87 ff.
+    // PM, p. 87 ff.
     // memory management registers, 48 (16+32) bit
     var GDTR: QWord = 0 // global descriptor table register
     var LDTR: QWord = 0 // local descriptor table register
@@ -607,14 +613,14 @@ public class I80386 {
     private var memory: Memory
 }
 
-// RM, p. 16
+// PM, p. 16
 enum Mode {
     case protected
     case realAddress
     case virtual8086
 }
 
-// RM, p. 34
+// PM, p. 34
 enum Eflags: DWord {
     case CF = 0x00000001
     case PF = 0x00000004
@@ -631,7 +637,7 @@ enum Eflags: DWord {
     case VM = 0x00020000 // systems flag
 }
 
-// RM, p. 44
+// PM, p. 44
 enum ExceptionsAndInterrupts: Int {
     case divideError
     case debugException
@@ -651,7 +657,7 @@ enum ExceptionsAndInterrupts: Int {
     case coprocessorError = 16 // bit 15 reservered
 }
 
-// RM, p. 87 ff.
+// PM, p. 87 ff.
 enum Cr0: DWord {
     case PE = 0x00000001
     case MP = 0x00000002

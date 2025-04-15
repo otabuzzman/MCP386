@@ -16,7 +16,7 @@ struct MCP386: App {
 #else
 
 // comment #if os(Windows)
-@main
+// @main
 extension I80386 {
     static func main() {
         do {
@@ -27,6 +27,6 @@ extension I80386 {
 }
 
 // comment #if os(macOS)
-// I80386.main()
+I80386.main()
 
 #endif
