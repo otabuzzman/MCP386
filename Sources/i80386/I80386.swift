@@ -673,12 +673,12 @@ extension String {
         let number = String(value, radix: radix, uppercase: true)
         let zeroes: Int
         switch padToLength {
-        default:
-            zeroes = padToLength - number.count > 0 ? padToLength - number.count : 0
         case 0: // no padding
             zeroes = padToLength
         case -1: // pad to maximum digits count
-            zeroes = radixDigitsMap[radix] - number.count > 0 ? radixDigitsMap[radix] - number.count : 0
+            zeroes = radixDigitsMap[radix]! - number.count > 0 ? radixDigitsMap[radix]! - number.count : 0
+        default: // pad to given digits count
+            zeroes = padToLength - number.count > 0 ? padToLength - number.count : 0
         }
         self = String(repeating: "0", count: zeroes) + number
     }
