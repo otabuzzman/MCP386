@@ -1,4 +1,6 @@
-#if !os(Windows)
+import i80386
+
+#if os(iOS)
 
 import SwiftUI
 
@@ -11,10 +13,10 @@ struct Main: App {
     }
 }
 
-#else // os(Windows)
+#else
 
-import i80386
-
+// comment #if os(Windows)
+@main
 extension I80386 {
     static func main() {
         do {
@@ -24,6 +26,9 @@ extension I80386 {
     }
 }
 
-I80386.main()
+// comment #if os(macOS)
+// I80386.main()
+
+// TODO: try rename Main.swift
 
 #endif
