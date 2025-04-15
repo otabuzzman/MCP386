@@ -25,7 +25,7 @@ let package = Package(
             name: "sample",
             dependencies: ["i80386"],
             sources: [
-                "Main.swift",
+                "MCP386.swift",
                 ],
             swiftSettings: [
                 .define("DEBUG", .when(configuration: .debug)),

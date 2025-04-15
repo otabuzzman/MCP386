@@ -5,7 +5,7 @@ import i80386
 import SwiftUI
 
 @main
-struct Main: App {
+struct MCP386: App {
     var body: some Scene {
         WindowGroup() {
             Image("chip-i80386-face")
@@ -28,7 +28,5 @@ extension I80386 {
 
 // comment #if os(macOS)
 // I80386.main()
-
-// TODO: try rename Main.swift
 
 #endif
