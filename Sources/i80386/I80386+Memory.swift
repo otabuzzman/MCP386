@@ -1,8 +1,8 @@
 extension I80386 {
-    public class Memory {
-        private var ram: UnsafeMutablePointer<Byte>
+    class Memory {
+        var ram: UnsafeMutablePointer<Byte>
         
-        public init(_ byteCount: DWord) {
+        init(_ byteCount: DWord) {
             ram = UnsafeMutableRawPointer.allocate(byteCount: Int(byteCount), alignment: 4).bindMemory(to: Byte.self, capacity: Int(byteCount) / 4)
         }
 

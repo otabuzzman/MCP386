@@ -14,65 +14,59 @@ extension I80386Error: LocalizedError {
 }
 
 public class I80386 {
-    private var memory: Memory
-
     // general registers, RM, p. 29 ff.
-    private(set) var EAX: DWord = 0 // 0, PUSHA stack index, RM, p. 47
-    private(set) var EDX: DWord = 0 // 1
-    private(set) var ECX: DWord = 0x030E // 2
-    private(set) var EBX: DWord = 0 // 3
-    private(set) var ESP: DWord = 0 // 4
-    private(set) var EBP: DWord = 0 // 5
-    private(set) var ESI: DWord = 0 // 6
-    private(set) var EDI: DWord = 0 // 7
+    var EAX: DWord = 0 // 0, PUSHA stack index, RM, p. 47
+    var EDX: DWord = 0 // 1
+    var ECX: DWord = 0x030E // 2
+    var EBX: DWord = 0 // 3
+    var ESP: DWord = 0 // 4
+    var EBP: DWord = 0 // 5
+    var ESI: DWord = 0 // 6
+    var EDI: DWord = 0 // 7
     // separate register names (units)
-    private(set) var AX: Word { get { EAX.lowOrderWord } set(word) { EAX.lowOrderWord = word } }
-    private(set) var AL: Byte { get { AX.lowOrderByte  } set(byte) { AX.lowOrderByte  = byte } }
-    private(set) var AH: Byte { get { AX.highOrderByte } set(byte) { AX.highOrderByte = byte } }
-    private(set) var DX: Word { get { EDX.lowOrderWord } set(word) { EDX.lowOrderWord = word } }
-    private(set) var DL: Byte { get { DX.lowOrderByte  } set(byte) { DX.lowOrderByte  = byte } }
-    private(set) var DH: Byte { get { DX.highOrderByte } set(byte) { DX.highOrderByte = byte } }
-    private(set) var CX: Word { get { ECX.lowOrderWord } set(word) { ECX.lowOrderWord = word } }
-    private(set) var CL: Byte { get { CX.lowOrderByte  } set(byte) { CX.lowOrderByte  = byte } }
-    private(set) var CH: Byte { get { CX.highOrderByte } set(byte) { CX.highOrderByte = byte } }
-    private(set) var BX: Word { get { EBX.lowOrderWord } set(word) { EBX.lowOrderWord = word } }
-    private(set) var BL: Byte { get { BX.lowOrderByte  } set(byte) { BX.lowOrderByte  = byte } }
-    private(set) var BH: Byte { get { BX.highOrderByte } set(byte) { BX.highOrderByte = byte } }
+    var AX: Word { get { EAX.lowOrderWord } set(word) { EAX.lowOrderWord = word } }
+    var AL: Byte { get { AX.lowOrderByte  } set(byte) { AX.lowOrderByte  = byte } }
+    var AH: Byte { get { AX.highOrderByte } set(byte) { AX.highOrderByte = byte } }
+    var DX: Word { get { EDX.lowOrderWord } set(word) { EDX.lowOrderWord = word } }
+    var DL: Byte { get { DX.lowOrderByte  } set(byte) { DX.lowOrderByte  = byte } }
+    var DH: Byte { get { DX.highOrderByte } set(byte) { DX.highOrderByte = byte } }
+    var CX: Word { get { ECX.lowOrderWord } set(word) { ECX.lowOrderWord = word } }
+    var CL: Byte { get { CX.lowOrderByte  } set(byte) { CX.lowOrderByte  = byte } }
+    var CH: Byte { get { CX.highOrderByte } set(byte) { CX.highOrderByte = byte } }
+    var BX: Word { get { EBX.lowOrderWord } set(word) { EBX.lowOrderWord = word } }
+    var BL: Byte { get { BX.lowOrderByte  } set(byte) { BX.lowOrderByte  = byte } }
+    var BH: Byte { get { BX.highOrderByte } set(byte) { BX.highOrderByte = byte } }
     // segment registers
-    private(set) var CS: QWord = 0 // PM, p. 97, 16 bit selector, 48 bit hidden descriptor
-    private(set) var SS: QWord = 0
-    private(set) var DS: QWord = 0
-    private(set) var ES: QWord = 0
-    private(set) var FS: QWord = 0
-    private(set) var GS: QWord = 0
+    var CS: QWord = 0 // PM, p. 97, 16 bit selector, 48 bit hidden descriptor
+    var SS: QWord = 0
+    var DS: QWord = 0
+    var ES: QWord = 0
+    var FS: QWord = 0
+    var GS: QWord = 0
     // status and instruction registers
-    private(set) var EFLAGS: DWord = 2
-    private(set) var EIP: DWord = 0xFFF0
+    var EFLAGS: DWord = 2
+    var EIP: DWord = 0xFFF0
     // separate register names (units)
-    private(set) var FLAGS: Word { get { EFLAGS.lowOrderWord } set(flags) { EFLAGS.lowOrderWord = flags } }
-    private(set) var IP:    Word { get { EIP.lowOrderWord    } set(flags) { EIP.lowOrderWord    = flags } }
+    var FLAGS: Word { get { EFLAGS.lowOrderWord } set(flags) { EFLAGS.lowOrderWord = flags } }
+    var IP:    Word { get { EIP.lowOrderWord    } set(flags) { EIP.lowOrderWord    = flags } }
     // RM, p. 87 ff.
     // memory management registers, 48 (16+32) bit
-    private(set) var GDTR: QWord = 0 // global descriptor table register
-    private(set) var LDTR: QWord = 0 // local descriptor table register
-    private(set) var IDTR: QWord = 0x03FF // interrupt descriptor table register
-    private(set) var TR: QWord = 0 // task register
+    var GDTR: QWord = 0 // global descriptor table register
+    var LDTR: QWord = 0 // local descriptor table register
+    var IDTR: QWord = 0x03FF // interrupt descriptor table register
+    var TR: QWord = 0 // task register
     // control registers
-    private(set) var CR0: DWord = 0
-    private(set) var CR2: DWord = 0
-    private(set) var CR3: DWord = 0
+    var CR0: DWord = 0
+    var CR2: DWord = 0
+    var CR3: DWord = 0
 
     public init(ramSizeInBytes: DWord) throws {
         guard ramSizeInBytes % 4 == 0 else { throw I80386Error.panic("ramSizeInBytes \(ramSizeInBytes) not a multiple of 4") }
         memory = Memory(ramSizeInBytes)
     }
 
-    public func stateCompact() -> String {
-        String(format: "EAX      EBX      ECX      EDX      FLAGS                EIP      ESP\n%08X %08X %08X %08X %@|%@|%@ %08X %08X\n", EAX, EBX, ECX, EDX, String(Int(EFLAGS.highOrderWord.lowOrderByte) & 0x3, radix: 2, padToLength: 2), String(Int(EFLAGS.lowOrderWord.highOrderByte), radix: 2, padToLength: 8), String(Int(EFLAGS.lowOrderWord.lowOrderByte), radix: 2, padToLength: 8), EIP, ESP)
-    }
-
     // PM, p. 174
-    func reset() {
+    public func reset() {
         EAX = 0
         EDX = 0x030E
         EIP = 0xFFF0
@@ -605,6 +599,12 @@ public class I80386 {
     ]
 
     lazy var invalid = { [self] in print(String(format: "0x%08X 0x%02X", self.EIP, self.memory[EIP])) }
+
+    public func stateCompact() -> String {
+        String(format: "EAX      EBX      ECX      EDX      FLAGS                EIP      ESP\n%08X %08X %08X %08X %@|%@|%@ %08X %08X\n", EAX, EBX, ECX, EDX, String(Int(EFLAGS.highOrderWord.lowOrderByte) & 0x3, radix: 2, padToLength: 2), String(Int(EFLAGS.lowOrderWord.highOrderByte), radix: 2, padToLength: 8), String(Int(EFLAGS.lowOrderWord.lowOrderByte), radix: 2, padToLength: 8), EIP, ESP)
+    }
+
+    private var memory: Memory
 }
 
 // RM, p. 16
@@ -661,16 +661,25 @@ enum Cr0: DWord {
     case PG = 0x80000000
 }
 
-
-
-
-
 extension String {
-    init(_ value: Int, radix: Int, padToLength: Int) {
-        precondition(radix >= 2 && radix <= 36, "Radix must be between 2 and 36")
-        let stringValue = String(value, radix: radix, uppercase: false)
-        let paddingCount = padToLength - stringValue.count > 0 ? padToLength - stringValue.count : 0
-        let padding = String(repeating: "0", count: paddingCount)
-        self = padding + stringValue
+    public init(_ value: Int, radix: Int, padToLength: Int = 0) {
+        assert(radix == 2 || radix == 8 || radix == 10 || radix == 16, "radix must be 2, 8, 10 or 16")
+        let radixDigitsMap = [
+            2: 64,
+            8: 22,
+            10: 20,
+            16: 8
+        ]
+        let number = String(value, radix: radix, uppercase: true)
+        let zeroes: Int
+        switch padToLength {
+        default:
+            zeroes = padToLength - number.count > 0 ? padToLength - number.count : 0
+        case 0: // no padding
+            zeroes = padToLength
+        case -1: // pad to maximum digits count
+            zeroes = radixDigitsMap[radix] - number.count > 0 ? radixDigitsMap[radix] - number.count : 0
+        }
+        self = String(repeating: "0", count: zeroes) + number
     }
 }
