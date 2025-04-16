@@ -1,16 +1,12 @@
-protocol DataType: DigitsStringRepresentation {}
-
-extension UInt8: DataType {} // PM, p. 24 ff.
-extension UInt16: DataType {}
-extension UInt32: DataType {}
-extension UInt64: DataType {} // PM, p. 48
-
+// PM, p. 24 ff.
 public typealias Byte = UInt8
 public typealias Word = UInt16
 public typealias DWord = UInt32
+// PM, p. 48
 typealias QWord = UInt64
 
-typealias Addr = DWord
+// PM, p. 35
+typealias OAddr = DWord
 
 extension Word {
     var lowOrderByte: Byte {
@@ -49,16 +45,9 @@ extension QWord {
 // as... for instance conversion
 // to... for conversions of external variable
 // protocol considerations:
-// `func` if default implementation optional
-// `var` computed property if no default applicable
-protocol DigitsStringRepresentation {
-    func asBinDigits() -> String
-    func asHexDigits() -> String
-    static func toBinDigits(_ value: Self) -> String
-    static func toHexDigits(_ value: Self) -> String
-}
-
-extension DigitsStringRepresentation where Self: BinaryInteger {
+// `func` if default optional
+// `var` if default n/ a
+extension BinaryInteger {
     func asBinDigits() -> String {
         Self.toBinDigits(self)
     }
@@ -68,18 +57,20 @@ extension DigitsStringRepresentation where Self: BinaryInteger {
     }
 
     static func toBinDigits(_ value: Self) -> String {
-        Self.toAnyDigits(value, radix: 2)
+        Self.toAnyDigits(value, 2, true)
     }
 
     static func toHexDigits(_ value: Self) -> String {
-       Self.toAnyDigits(value, radix: 16)
+       Self.toAnyDigits(value, 16)
     }
 
-    static private func toAnyDigits(_ value: Self, radix: Int) -> String {
-        var digits = ""
-        for i in (0..<MemoryLayout<Self>.size).reversed() {
-            digits += String(Int(value) >> i * 8, radix: 2, padToLength: 8)
+    static private func toAnyDigits(_ value: Self, _ radix: Int, _ separator: Bool = false) -> String {
+        var string = ""
+        for digit in (0..<MemoryLayout<Self>.size).reversed() {
+            let byte = Int(value >> (digit * 8) & 0xFF)
+            string += String(byte, radix: radix, padToLength: 8)
+            if separator && digit > 0 { string += "." }
         }
-        return digits
+        return string
     }
 }

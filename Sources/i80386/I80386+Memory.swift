@@ -8,7 +8,7 @@ extension I80386 {
 
         deinit { ram.deallocate() }
 
-        subscript(addr: Addr) -> Byte {
+        subscript(addr: OAddr) -> Byte {
             get { ram[Int(addr)] }
             set(byte) { ram[Int(addr)] = byte }
         }
