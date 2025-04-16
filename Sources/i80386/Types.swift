@@ -1,13 +1,13 @@
 protocol DataType: DigitsStringRepresentation {}
 
-extension UInt8: DataType // PM, p. 24 ff.
-extension UInt16: DataType
-extension UInt32: DataType
-extension UInt64: DataType // PM, p. 48
+extension UInt8: DataType {} // PM, p. 24 ff.
+extension UInt16: DataType {}
+extension UInt32: DataType {}
+extension UInt64: DataType {} // PM, p. 48
 
-typealias Byte = UInt8
-typealias Word = UInt16
-typealias DWord = UInt32
+public typealias Byte = UInt8
+public typealias Word = UInt16
+public typealias DWord = UInt32
 typealias QWord = UInt64
 
 typealias Addr = DWord
@@ -52,34 +52,33 @@ extension QWord {
 // `func` if default implementation optional
 // `var` computed property if no default applicable
 protocol DigitsStringRepresentation {
-    associatedtype Value: DataType
     func asBinDigits() -> String
     func asHexDigits() -> String
-    static func toBinDigits(_ value: Value) -> String
-    static func toHexDigits(_ value: Value) -> String
+    static func toBinDigits(_ value: Self) -> String
+    static func toHexDigits(_ value: Self) -> String
 }
 
-extension DigitsStringRepresentation {
+extension DigitsStringRepresentation where Self: BinaryInteger {
     func asBinDigits() -> String {
-        toBinDigits(self)
+        Self.toBinDigits(self)
     }
 
     func asHexDigits() -> String {
-        toHexDigits(self)
+        Self.toHexDigits(self)
     }
 
-    static func toBinDigits(_ value: Value) -> String {
-        toAnyDigits(value: radix: 2)
+    static func toBinDigits(_ value: Self) -> String {
+        Self.toAnyDigits(value, radix: 2)
     }
 
-    static func toHexDigits(_ value: Value) -> String {
-        toAnyDigits(value: radix: 16)
+    static func toHexDigits(_ value: Self) -> String {
+       Self.toAnyDigits(value, radix: 16)
     }
 
-    static private func toAnyDigits(_ value: Value, _ radix: Int) -> String {
+    static private func toAnyDigits(_ value: Self, radix: Int) -> String {
         var digits = ""
-        for i in 0..<MemoryLayout<Value>.size).reverse() {
-            digits += String(value >> i * 8, radix: 2, padToLength: 8)
+        for i in (0..<MemoryLayout<Self>.size).reversed() {
+            digits += String(Int(value) >> i * 8, radix: 2, padToLength: 8)
         }
         return digits
     }
