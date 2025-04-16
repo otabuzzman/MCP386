@@ -607,7 +607,7 @@ public class I80386 {
     lazy var invalid = { [self] in print(String(format: "0x%08X 0x%02X", self.EIP, self.memory[EIP])) }
 
     public func stateCompact() -> String {
-        String(format: "EAX      EBX      ECX      EDX      FLAGS                EIP      ESP\n%08X %08X %08X %08X %@|%@|%@ %08X %08X\n", EAX, EBX, ECX, EDX, String(Int(EFLAGS.highOrderWord.lowOrderByte) & 0x3, radix: 2, padToLength: 2), String(Int(EFLAGS.lowOrderWord.highOrderByte), radix: 2, padToLength: 8), String(Int(EFLAGS.lowOrderWord.lowOrderByte), radix: 2, padToLength: 8), EIP, ESP)
+        String(format: "EAX      EBX      ECX      EDX      FLAGS                EIP      ESP\n%08X %08X %08X %08X %@|%@|%@ %08X %08X\n", EAX, EBX, ECX, EDX, EFLAGS.asBinDigits()[14...15], EFLAGS.asBinDigits()[16...23], EFLAGS.asBinDigits()[24...31], EIP, ESP)
     }
 
     private var memory: Memory

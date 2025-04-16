@@ -1,7 +1,16 @@
-// PM, p. 24 ff.
-public typealias Byte = UInt8
-public typealias Word = UInt16
-public typealias DWord = UInt32
+protocol DataType: DigitsStringRepresentation {}
+
+extension UInt8: DataType // PM, p. 24 ff.
+extension UInt16: DataType
+extension UInt32: DataType
+extension UInt64: DataType // PM, p. 48
+
+typealias Byte = UInt8
+typealias Word = UInt16
+typealias DWord = UInt32
+typealias QWord = UInt64
+
+typealias Addr = DWord
 
 extension Word {
     var lowOrderByte: Byte {
@@ -25,9 +34,6 @@ extension DWord {
     }
 }
 
-// PM, p. 48
-typealias QWord = UInt64
-
 extension QWord {
     var lowOrderDWord: DWord {
         get { DWord(self & 0x00000000FFFFFFFF) }
@@ -39,4 +45,42 @@ extension QWord {
     }
 }
 
-public typealias Addr = DWord
+// naming considerations:
+// as... for instance conversion
+// to... for conversions of external variable
+// protocol considerations:
+// `func` if default implementation optional
+// `var` computed property if no default applicable
+protocol DigitsStringRepresentation {
+    associatedtype Value: DataType
+    func asBinDigits() -> String
+    func asHexDigits() -> String
+    static func toBinDigits(_ value: Value) -> String
+    static func toHexDigits(_ value: Value) -> String
+}
+
+extension DigitsStringRepresentation {
+    func asBinDigits() -> String {
+        toBinDigits(self)
+    }
+
+    func asHexDigits() -> String {
+        toHexDigits(self)
+    }
+
+    static func toBinDigits(_ value: Value) -> String {
+        toAnyDigits(value: radix: 2)
+    }
+
+    static func toHexDigits(_ value: Value) -> String {
+        toAnyDigits(value: radix: 16)
+    }
+
+    static private func toAnyDigits(_ value: Value, _ radix: Int) -> String {
+        var digits = ""
+        for i in 0..<MemoryLayout<Value>.size).reverse() {
+            digits += String(value >> i * 8, radix: 2, padToLength: 8)
+        }
+        return digits
+    }
+}
