@@ -40,37 +40,3 @@ extension QWord {
         set(dword) { self = (self & 0x00000000FFFFFFFF) + QWord(dword) << 32 }
     }
 }
-
-// naming considerations:
-// as... for instance conversion
-// to... for conversions of external variable
-// protocol considerations:
-// `func` if default optional
-// `var` if default n/ a
-extension BinaryInteger {
-    func asBinDigits() -> String {
-        Self.toBinDigits(self)
-    }
-
-    func asHexDigits() -> String {
-        Self.toHexDigits(self)
-    }
-
-    static func toBinDigits(_ value: Self) -> String {
-        Self.toAnyDigits(value, 2, true)
-    }
-
-    static func toHexDigits(_ value: Self) -> String {
-       Self.toAnyDigits(value, 16)
-    }
-
-    static private func toAnyDigits(_ value: Self, _ radix: Int, _ separator: Bool = false) -> String {
-        var string = ""
-        for digit in (0..<MemoryLayout<Self>.size).reversed() {
-            let byte = Int(value >> (digit * 8) & 0xFF)
-            string += String(byte, radix: radix, padToLength: 8)
-            if separator && digit > 0 { string += "." }
-        }
-        return string
-    }
-}

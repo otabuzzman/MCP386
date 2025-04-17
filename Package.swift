@@ -38,6 +38,8 @@ let package = Package(
                 "Types.swift",
                 "I80386.swift",
                 "I80386+Memory.swift",
+                "BinaryInteger+Extensions.swift",
+                "String+Extensions.swift",
                 ],
             swiftSettings: [
                 .define("DEBUG", .when(configuration: .debug)),
@@ -48,6 +50,8 @@ let package = Package(
             sources: [
                 "Globals.swift",
                 "Types.swift",
+                "BinaryInteger+Extensions.swift",
+                "String+Extensions.swift",
                 ],
             swiftSettings: [
                 .define("DEBUG", .when(configuration: .debug)),
