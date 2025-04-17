@@ -1,6 +1,6 @@
 extension BinaryInteger {
     func bits(at: Int, count: Int) -> Self {
-        (at % MemoryLayout<Self>.size * 8) >> at & 1 << (count % MemoryLayout<Self>.size * 8) - 1
+        self >> (at % (MemoryLayout<Self>.size * 8)) & (1 << (count % (MemoryLayout<Self>.size * 8)) - 1)
     }
 }
 
@@ -24,10 +24,11 @@ extension BinaryInteger {
     }
 
     static private func toAnyString(_ value: Self, _ radix: Int, _ separator: Bool = false) -> String {
+	let digits = radix == 2 ? 8 : 2
         var string = ""
         for digit in (0..<MemoryLayout<Self>.size).reversed() {
             let byte = Int(value >> (digit * 8) & 0xFF)
-            string += String(byte, radix: radix, padToLength: 8)
+            string += String(byte, radix: radix, padToLength: digits)
             if separator && digit > 0 { string += "." }
         }
         return string

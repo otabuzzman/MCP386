@@ -21,9 +21,9 @@ final class TestBinaryInteger: XCTestCase {
             tearDown()
             setUp()
 
-            let bits = testCase.qword.bits(bitsAtPosition, numberOfBits)
+            let result = testCase.qword.bits(at: testCase.bitsAtPosition, count: testCase.numberOfBits)
 
-            XCTAssertEqual(bits, testCase.expect)
+            XCTAssertEqual(result, testCase.expect)
         }
     }
 
@@ -38,9 +38,9 @@ final class TestBinaryInteger: XCTestCase {
             tearDown()
             setUp()
 
-            let string = testCase.qword.asBinString()
+            let result = testCase.qword.asBitString()
 
-            XCTAssertEqual(string, testCase.expect)
+            XCTAssertEqual(result, testCase.expect)
         }
     }
 
@@ -49,15 +49,15 @@ final class TestBinaryInteger: XCTestCase {
             (qword: QWord(0x0000000000000000), expect: "0000000000000000"),
             (qword: QWord(0xFFFFFFFFFFFFFFFF), expect: "FFFFFFFFFFFFFFFF"),
             (qword: QWord(0x55AA55AA55AA55AA), expect: "55AA55AA55AA55AA"),
-            (qword: QWord(0xFEDCBA9876543210), expect: "76543210FEDCBA98"),
-            (qword: QWord(0x0123456789ABCDEF), expect: "89ABCDEF01234567"),
+            (qword: QWord(0xFEDCBA9876543210), expect: "FEDCBA9876543210"),
+            (qword: QWord(0x0123456789ABCDEF), expect: "0123456789ABCDEF"),
         ].forEach { testCase in
             tearDown()
             setUp()
 
-            let string = testCase.qword.asHexString()
+            let result = testCase.qword.asHexString()
 
-            XCTAssertEqual(string, testCase.expect)
+            XCTAssertEqual(result, testCase.expect)
         }
     }
 }

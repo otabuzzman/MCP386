@@ -27,7 +27,7 @@ final class TestString: XCTestCase {
             tearDown()
             setUp()
 
-            let result = String(testCase.integer, testCase.base, testCase.padToLength)
+            let result = String(testCase.integer, radix: testCase.base, padToLength: testCase.padToLength)
 
             XCTAssertEqual(result, testCase.expect)
         }
