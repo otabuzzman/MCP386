@@ -13,6 +13,7 @@ final class TestBinaryInteger: XCTestCase {
     func testGetBitsFromQWord() throws {
         [
             (qword: QWord(0x0000000000000001), bitsAtPosition:   0, numberOfBits:  1, expect: QWord(0x0000000000000001)),
+            (qword: QWord(0x0000000000000001), bitsAtPosition:  64, numberOfBits:  1, expect: QWord(0x0000000000000001)),
             (qword: QWord(0x8000000000000000), bitsAtPosition:  63, numberOfBits:  1, expect: QWord(0x0000000000000001)),
             (qword: QWord(0x8000000000000000), bitsAtPosition:  63, numberOfBits:  4, expect: QWord(0x0000000000000001)),
             (qword: QWord(0x0123456789ABCDEF), bitsAtPosition:  35, numberOfBits:  5, expect: QWord(0x000000000000000C)),
