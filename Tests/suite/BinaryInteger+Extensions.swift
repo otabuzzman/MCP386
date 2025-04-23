@@ -23,7 +23,22 @@ final class TestBinaryInteger: XCTestCase {
             tearDown()
             setUp()
 
-            let result = testCase.qword.bits(at: testCase.bitsAtPosition, count: testCase.numberOfBits)
+            let result = testCase.qword.getBits(at: testCase.bitsAtPosition, count: testCase.numberOfBits)
+
+            XCTAssertEqual(result, testCase.expect)
+        }
+    }
+
+    func testSetBitsInQWord() throws {
+        [
+            (qword: QWord(0x0123456789ABCDEF), bitsAtPosition:  48, replaceWith: QWord(0x0000000000004567), numberOfBits: 16, expect: QWord(0x4567456789ABCDEF)),
+            (qword: QWord(0x0123456789ABCDEF), bitsAtPosition:  64, replaceWith: QWord(0x0000000000004567), numberOfBits: 16, expect: QWord(0x0123456789AB4567)),
+            (qword: QWord(0x0123456789ABCDEF), bitsAtPosition:  56, replaceWith: QWord(0x0000000000004567), numberOfBits: 16, expect: QWord(0x6723456789ABCDEF)),
+        ].forEach { testCase in
+            tearDown()
+            setUp()
+
+            let result = testCase.qword.setBits(at: testCase.bitsAtPosition, to: testCase.replaceWith, count: testCase.numberOfBits)
 
             XCTAssertEqual(result, testCase.expect)
         }
