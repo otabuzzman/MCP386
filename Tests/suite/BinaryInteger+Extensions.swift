@@ -38,7 +38,8 @@ final class TestBinaryInteger: XCTestCase {
             tearDown()
             setUp()
 
-            let result = testCase.qword.setBits(at: testCase.bitsAtPosition, to: testCase.replaceWith, count: testCase.numberOfBits)
+            var result = testCase.qword
+            result.setBits(at: testCase.bitsAtPosition, to: testCase.replaceWith, count: testCase.numberOfBits)
 
             XCTAssertEqual(result, testCase.expect)
         }
