@@ -1,13 +1,13 @@
 extension BinaryInteger {
     func getBits(at: Int, count: Int) -> Self {
         let position = at % (MemoryLayout<Self>.size * 8)
-        let mask = 1 << (count % (MemoryLayout<Self>.size * 8)) - 1
+        let mask: Self = 1 << (count % (MemoryLayout<Self>.size * 8)) - 1
         return self >> position & mask
     }
 
     mutating func setBits(at: Int, to: Self, count: Int) {
         let position = at % (MemoryLayout<Self>.size * 8)
-        let mask = 1 << (count % (MemoryLayout<Self>.size * 8)) - 1
+        let mask: Self = 1 << (count % (MemoryLayout<Self>.size * 8)) - 1
         self = self & ~(mask << position) | to << position
     }
 }
