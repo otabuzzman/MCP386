@@ -40,6 +40,7 @@ let package = Package(
                 "I80386+Memory.swift",
                 "BinaryInteger+Extensions.swift",
                 "String+Extensions.swift",
+                "Memory+IO.swift",
                 ],
             swiftSettings: [
                 .define("DEBUG", .when(configuration: .debug)),
@@ -52,6 +53,7 @@ let package = Package(
                 "Types.swift",
                 "BinaryInteger+Extensions.swift",
                 "String+Extensions.swift",
+                "Memory+IO.swift",
                 ],
             swiftSettings: [
                 .define("DEBUG", .when(configuration: .debug)),
