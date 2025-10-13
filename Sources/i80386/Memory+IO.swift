@@ -34,29 +34,46 @@ public protocol IOPort {
     func wr(_ iodata: Element)
 }
 
-public class Memory<A: GeneralAddress, B: MemoryBank> {
-    private var slot: [B]
+public class Memory<A: GeneralAddress> {
+    private var slot: [AnyBank<A>]
     
-    init(defaultBank: B = DefaultBank<A>()) {
-        slot = [B](repeating: defaultBank, count: 1024 * 1024)
+    init<B: MemoryBank>(defaultBank: B) where B.Address == A {
+        slot = [AnyBank<A>](repeating: AnyBank<A>(defaultBank), count: 1024 * 1024)
     }
     
     subscript(addr: A) -> Byte {
         get {
             let index = Int(addr >> A.bankIndexShift)
             let offset = addr & A(A.bankOffsetMask)
-            return slot[index][B.Address(offset)]
+            return slot[index][offset]
         }
         set(byte) {
             let index = Int(addr >> A.bankIndexShift)
             let offset = addr & A(A.bankOffsetMask)
-            slot[index][B.Address(offset)] = byte
+            slot[index][offset] = byte
         }
     }
     
-    public func register(bank: B, at addr: A) {
+    public func register<B: MemoryBank>(bank: B, at addr: A) where B.Address == A {
         let index = Int(addr >> A.bankIndexShift)
-        slot[index] = bank
+        slot[index] = AnyBank<A>(bank)
+    }
+}
+
+// type-erasing adapter for any type implementing MemoryBank
+class AnyBank<A: GeneralAddress> {
+    private let _get: (A) -> Byte
+    private let _set: (A, Byte) -> ()
+
+    subscript(addr: A) -> Byte {
+        get { _get(addr) }
+        set(byte) { _set(addr, byte) }
+    }
+
+    init<B: MemoryBank>(_ bank: B) where B.Address == A {
+        var _bank = bank
+        _get = { addr in _bank[addr] }
+        _set = { addr, byte in _bank[addr] = byte }
     }
 }
 
