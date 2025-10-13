@@ -1,59 +1,69 @@
-public class IOPortBank<A: GeneralAddress, P: IOPort>: MemoryBank {
-    private var mapping: [A: P] = [:]
-    
-    public subscript(addr: A) -> P.IOData {
+public class IOPortBank<A: GeneralAddress, P: IOPort>: IsolatedIO<A, P>, MemoryBank where P.Element == Byte {
+    public override subscript(addr: A) -> P.Element {
         get {
-            guard let port = mapping[addr & A(A.bankOffsetMask)] else { return .zero }
+             P.Element(super[addr & A(A.bankOffsetMask)])
+        }
+        set(iodata) {
+             super[addr & A(A.bankOffsetMask)] = P.Element(iodata)
+        }
+    }
+}
+
+public class IsolatedIO<A: GeneralAddress, P: IOPort> {
+    var mapping: [A: P] = [:]
+    
+    public subscript(addr: A) -> P.Element {
+        get {
+            guard let port = mapping[addr] else { return .zero }
             return port.rd()
         }
         set(iodata) {
-            guard let port = mapping[addr & A(A.bankOffsetMask)] else { return }
+            guard let port = mapping[addr] else { return }
             port.wr(iodata)
         }
     }
     
-    func register(port: P, at addr: A) {
+    public func register(port: P, at addr: A) {
         mapping.updateValue(port, forKey: addr)
     }
 }
 
 public protocol IOPort {
-    associatedtype IOData: UnsignedInteger
-    func rd() -> IOData
-    func wr(_ iodata: IOData)
+    associatedtype Element: UnsignedInteger
+    func rd() -> Element
+    func wr(_ iodata: Element)
 }
 
-public class Memory<B: MemoryBank> {
+public class Memory<A: GeneralAddress, B: MemoryBank> {
     private var slot: [B]
     
-    init(defaultBank: B = DefaultBank<B.Address>()) {
+    init(defaultBank: B = DefaultBank<A>()) {
         slot = [B](repeating: defaultBank, count: 1024 * 1024)
     }
     
-    subscript(addr: B.Address) -> B.Element {
+    subscript(addr: A) -> Byte {
         get {
-            let index = Int(addr >> B.Address.bankIndexShift)
-            let offset = Int(addr) & B.Address.bankOffsetMask
+            let index = Int(addr >> A.bankIndexShift)
+            let offset = addr & A(A.bankOffsetMask)
             return slot[index][B.Address(offset)]
         }
         set(byte) {
-            let index = Int(addr >> B.Address.bankIndexShift)
-            let offset = Int(addr) & B.Address.bankOffsetMask
+            let index = Int(addr >> A.bankIndexShift)
+            let offset = addr & A(A.bankOffsetMask)
             slot[index][B.Address(offset)] = byte
         }
     }
     
-    func register(bank: B, at addr: B.Address) {
-        let index = Int(addr >> B.Address.bankIndexShift)
+    public func register(bank: B, at addr: A) {
+        let index = Int(addr >> A.bankIndexShift)
         slot[index] = bank
     }
 }
 
 public protocol MemoryBank {
     associatedtype Address: GeneralAddress
-    associatedtype Element: UnsignedInteger
     // read/ write byte at bank-local address
-    subscript(addr: Address) -> Element { get set }
+    subscript(addr: Address) -> Byte { get set }
 }
 
 public class DefaultBank<A: GeneralAddress>: MemoryBank {
