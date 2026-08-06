@@ -10,28 +10,29 @@ import AppleProductTypes
 let package = Package(
     name: "MCP386",
     platforms: [
-        .iOS("26.0")
+        .macOS("26.0"),
+        .iOS("26.0"),
     ],
     products: [
         .iOSApplication(
             name: "MCP386",
             targets: ["AppModule"],
-            displayVersion: "1.0",
+            displayVersion: "1.0.1",
             bundleVersion: "1",
-            appIcon: .placeholder(icon: .note),
+            appIcon: .asset("AppIcon"),
             accentColor: .presetColor(.teal),
             supportedDeviceFamilies: [
                 .pad,
-                .phone
+                .phone,
             ],
             supportedInterfaceOrientations: [
                 .portrait,
                 .landscapeRight,
                 .landscapeLeft,
-                .portraitUpsideDown(.when(deviceFamilies: [.pad]))
+                .portraitUpsideDown(.when(deviceFamilies: [.pad])),
             ],
             appCategory: .education,
-            additionalInfoPlistContentFilePath: "Resources/FontInfo.plist"
+            additionalInfoPlistContentFilePath: "Resources/FontInfo.plist",
         )
     ],
     targets: [
@@ -39,12 +40,12 @@ let package = Package(
             name: "AppModule",
             path: ".",
             resources: [
-                .process("Resources")
+                .process("Resources"),
             ],
             swiftSettings: [
-                .enableUpcomingFeature("BareSlashRegexLiterals")
-            ]
+                .enableUpcomingFeature("BareSlashRegexLiterals"),
+            ],
         )
     ],
-    swiftLanguageVersions: [.version("5.9")]
+    swiftLanguageVersions: [.version("5.9")],
 )
