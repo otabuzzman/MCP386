@@ -19,7 +19,7 @@ let package = Package(
             targets: ["AppModule"],
             displayVersion: "1.0.1",
             bundleVersion: "1",
-            appIcon: .asset("AppIcon"),
+            appIcon: .placeholder(icon: .note),
             accentColor: .presetColor(.teal),
             supportedDeviceFamilies: [
                 .pad,
