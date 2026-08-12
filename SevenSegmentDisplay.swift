@@ -37,9 +37,9 @@ struct SevenSegmentDisplay<T>: View where T: FixedWidthInteger {
                     VStack(spacing: 4) {
                         /// digit
                         ZStack {
-                            /// backgound digit with all segemnts off
+                            /// background digit with all segments off
                             Text("8")
-                                .foregroundStyle(digit.isEmpty ? Color(.systemGray6) : Color(.systemGray5))
+                                .foregroundStyle(Color(.systemGray6))
                             /// the actual digit
                             Text(digit)
                                 .foregroundStyle(Color.primary)
@@ -54,7 +54,7 @@ struct SevenSegmentDisplay<T>: View where T: FixedWidthInteger {
 
                                 VStack(spacing: 0) {
                                     RoundedRectangle(cornerRadius: 1)
-                                        .fill(getBitColor(for: digit, isBitSet))
+                                        .fill(isBitSet ? Color.primary : Color(.systemGray6))
                                         .frame(width: 11, height: 8)
                                         /// expand interactive zone
                                         .padding(.vertical, 4)
@@ -98,14 +98,18 @@ struct SevenSegmentDisplay<T>: View where T: FixedWidthInteger {
         /// empty digit set to 0
         let character = digitIndex < emptyDigits ? "0" : getDigit(at: digitIndex)
         guard
-            let intValue = Int(character, radix: 16)
+            let intValue = Int(character, radix: numberSystem.rawValue.count)
         else { return }
         /// toggle bit (3 is left/ MSB, 0 is right/ LSB)
         let shiftAmount = 3 - bitIndex
         let newIntValue = intValue ^ (1 << shiftAmount)
         let newCharacter = String(newIntValue, radix: 16).uppercased()
+        /// ignore tapped empty digit if not immediately left of tapped one
+        if digitIndex < emptyDigits - 1 {
+            return
+        }
         /// if tapped digit is empty, insert new character left...
-        if digitIndex < emptyDigits {
+        if digitIndex == emptyDigits - 1 {
             digits = newCharacter + digits
         /// ...otherwise replace character in string
         } else {
@@ -129,21 +133,10 @@ struct SevenSegmentDisplay<T>: View where T: FixedWidthInteger {
     private func isBitSet(for digit: String, at bitIndex: Int) -> Bool {
         guard
             !digit.isEmpty,
-            let intValue = Int(digit, radix: 16)
+            let intValue = Int(digit, radix: numberSystem.rawValue.count)
         else { return false }
         let shiftAmount = 3 - bitIndex
         return (intValue & (1 << shiftAmount)) != 0
-    }
-    
-    private func getBitColor(for digit: String, _ isBitSet: Bool) -> Color {
-        if digit.isEmpty {
-            return Color(.systemGray6)
-        }
-        if isBitSet {
-            return Color.primary
-        } else {
-            return Color(.systemGray5)
-        }
     }
     
     private func filterAndFormatInput(_ input: String) {
