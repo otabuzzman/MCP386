@@ -125,8 +125,6 @@ struct OffsetLayout: Layout {
 
 struct LayoutIndex: LayoutValueKey {
     static let defaultValue: Int = 0
-    
-    typealias Value = Int
 }
 
 struct CustomRow: View {
@@ -144,10 +142,11 @@ struct CustomRow: View {
 
 #Preview("RecyclingScrollingLazyView") {
     @Previewable
-    @State var rowIDs: [Int] = (0..<(1024 * 1024)).map({ _ in .random(in: 1...(4 * 1024 * 1024 * 1024))})
+    @State var rowIDs: [Int] = (0..<1024 * 1024).map({ _ in .random(in: 1...(4 * 1024 * 1024 * 1024))})
     
     RecyclingScrollingLazyView(rowIDs: rowIDs, rowHeight: 42) { id in
         HStack {
+            Text("0xC0DEBABE")
             CustomRow(id: id)
         }
     }
