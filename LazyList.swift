@@ -1,19 +1,22 @@
 import SwiftUI
 
 /// https://nilcoalescing.com/blog/CustomLazyListInSwiftUI
-struct LazyList<Item: Hashable, Content: View>: View {
-    let items: [Item]
+struct LazyList<
+    Items: RandomAccessCollection,
+    Content: View
+>: View where Items.Element: Hashable {
+    let items: Items
     let rowHeight: CGFloat
 
     @ViewBuilder
-    var content: (Item) -> Content
+    var content: (Items.Element) -> Content
 
     @State var visibleRange: Range<Int> = 0..<1
 
     struct RowData: Identifiable {
         let visibleRangeId: Int
         let index: Int
-        let value: Item
+        let value: Items.Element
         /// Identifiable
         var id: Int { visibleRangeId }
     }
@@ -28,15 +31,22 @@ struct LazyList<Item: Hashable, Content: View>: View {
             min(items.count, visibleRange.upperBound),
             lowerBound + 1
         )
-        let visibleRange = lowerBound..<upperBound
-        let visibleItems = items[lowerBound..<upperBound]
-        let rowData = zip(visibleItems, visibleRange).map { data in
-            RowData(
-                visibleRangeId: data.1 % visibleRange.count,
-                index: data.1, value: data.0
+        let visibleCount = upperBound - lowerBound
+        let startIndex = items.index(
+            items.startIndex,
+            offsetBy: lowerBound
+        )
+        return (lowerBound..<upperBound).map { offset in
+            let index = items.index(
+                startIndex,
+                offsetBy: offset - lowerBound
+            )
+            return RowData(
+                visibleRangeId: offset % visibleCount,
+                index: offset,
+                value: items[index]
             )
         }
-        return rowData
     }
 
     var body: some View {
@@ -121,7 +131,7 @@ struct LayoutIndex: LayoutValueKey {
 
 #Preview("LazyList") {
     @Previewable
-    @State var items: [UInt32] = (0..<1024 * 1024).enumerated().map({ index, _ in UInt32(index) })
+    @State var items: [UInt32] = (0..<1024 * 1024).enumerated().map { index, _ in .init(index) }
 
     LazyList(items: items, rowHeight: 42) { value in
         HStack {
