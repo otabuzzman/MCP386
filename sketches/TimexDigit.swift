@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// a configurable 7-segment digit view (0-9)
-public struct SevenSegmentDigit: View {
+public struct TimexDigit: View {
     public enum Style {
         case rounded
         case square
@@ -141,15 +141,15 @@ private extension Comparable {
     }
 }
 
-#Preview("SevenSegmentDigit") {
+#Preview("TimexDigit") {
     VStack(spacing: 20) {
         /// defaults
-        SevenSegmentDigit(value: 8, showsDecimalPoint: true)
+        TimexDigit(value: 8, showsDecimalPoint: true)
             .frame(width: 120)
         /// Timex clock style
         HStack(spacing: 8) {
             ForEach(0..<10) { i in
-                SevenSegmentDigit(value: i, onColor: .green, offColor: .green.opacity(0.2), lineWidth: 2.4, showsDecimalPoint: i % 2 == 0)
+                TimexDigit(value: i, onColor: .green, offColor: .green.opacity(0.2), lineWidth: 2.4, showsDecimalPoint: i % 2 == 0)
                     .frame(width: 32)
             }
         }
@@ -157,7 +157,7 @@ private extension Comparable {
         .background(.black)
         HStack(spacing: 8) {
             ForEach(0..<10) { i in
-                SevenSegmentDigit(value: i, onColor: .orange, offColor: .orange.opacity(0.2), lineWidth: 2.4, slantDegrees: -4)
+                TimexDigit(value: i, onColor: .orange, offColor: .orange.opacity(0.2), lineWidth: 2.4, slantDegrees: -4)
                     .frame(width: 32)
             }
         }

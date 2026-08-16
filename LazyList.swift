@@ -1,39 +1,39 @@
 import SwiftUI
 
 /// https://nilcoalescing.com/blog/CustomLazyListInSwiftUI
-struct RecyclingScrollingLazyList<ID: Hashable, Content: View>: View {
-    let rowIDs: [ID]
+struct LazyList<Item: Hashable, Content: View>: View {
+    let items: [Item]
     let rowHeight: CGFloat
 
     @ViewBuilder
-    var content: (ID) -> Content
+    var content: (Item) -> Content
 
-    var numberOfRows: Int { rowIDs.count }
     @State var visibleRange: Range<Int> = 0..<1
 
     struct RowData: Identifiable {
-        var id: Int { fragmentID }
-        let fragmentID: Int
+        let visibleRangeId: Int
         let index: Int
-        let value: ID
+        let value: Item
+        /// Identifiable
+        var id: Int { visibleRangeId }
     }
 
     var visibleRows: [RowData] {
-        if rowIDs.isEmpty { return [] }
+        if items.isEmpty { return [] }
         let lowerBound = min(
             max(0, visibleRange.lowerBound),
-            rowIDs.count - 1
+            items.count - 1
         )
         let upperBound = max(
-            min(rowIDs.count, visibleRange.upperBound),
+            min(items.count, visibleRange.upperBound),
             lowerBound + 1
         )
-        let range = lowerBound..<upperBound
-        let rowFragment = rowIDs[lowerBound..<upperBound]
-        let rowData = zip(rowFragment, range).map { row in
+        let visibleRange = lowerBound..<upperBound
+        let visibleItems = items[lowerBound..<upperBound]
+        let rowData = zip(visibleItems, visibleRange).map { data in
             RowData(
-                fragmentID: row.1 % range.count,
-                index: row.1, value: row.0
+                visibleRangeId: data.1 % visibleRange.count,
+                index: data.1, value: data.0
             )
         }
         return rowData
@@ -42,7 +42,7 @@ struct RecyclingScrollingLazyList<ID: Hashable, Content: View>: View {
     var body: some View {
         ScrollView(.vertical) {
             OffsetLayout(
-                totalRowCount: rowIDs.count,
+                totalRowCount: items.count,
                 rowHeight: rowHeight
             ) {
                 ForEach(visibleRows) { row in
@@ -55,8 +55,8 @@ struct RecyclingScrollingLazyList<ID: Hashable, Content: View>: View {
         }
         .onScrollGeometryChange(
             for: Range<Int>.self,
-            of: { geo in
-                self.computeVisibleRange(in: geo.visibleRect)
+            of: { geometry in
+                self.computeVisibleRange(in: geometry.visibleRect)
             },
             action: { oldValue, newValue in
                 self.visibleRange = newValue
@@ -119,26 +119,26 @@ struct LayoutIndex: LayoutValueKey {
     static let defaultValue: Int = 0
 }
 
-#Preview("RecyclingScrollingLazyView") {
+#Preview("LazyList") {
     @Previewable
-    @State var rowIDs: [UInt32] = (0..<1024 * 1024).enumerated().map({ index, _ in UInt32(index) })
+    @State var items: [UInt32] = (0..<1024 * 1024).enumerated().map({ index, _ in UInt32(index) })
 
-    RecyclingScrollingLazyList(rowIDs: rowIDs, rowHeight: 42) { id in
+    LazyList(items: items, rowHeight: 42) { value in
         HStack {
-            PreviewRow(id: id)
+            PreviewRow(value: value)
         }
     }
 }
 
 struct PreviewRow: View {
-    let id: UInt32
+    let value: UInt32
     @State private var text: String = ""
 
     var body: some View {
-        TextField("\(String(format: "%08X", id))", text: $text)
+        TextField("\(String(format: "%08X", value))", text: $text)
             .font(Font.body.monospacedDigit())
-            .onChange(of: id) { _, newID in
-                self.text = ""
-            }
+           .onChange(of: value) { _, newID in
+               self.text = ""  // see explaination in blog
+           }
     }
 }

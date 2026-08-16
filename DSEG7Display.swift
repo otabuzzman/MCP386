@@ -1,12 +1,19 @@
 import SwiftUI
 
-struct SevenSegmentDisplay<T>: View where T: FixedWidthInteger {
+struct DSEG7Display<T>: View where T: FixedWidthInteger {
     @Binding var digits: String
-    var customBitLabel: [Int:String]?
+    var bitIndicatorLabel: [Int:String]?
+    var bitIndicatorControl: BitIndicatorControl = .show
 
-    let totalNumberOfDigits = MemoryLayout<T>.size * 2
-    let totalNumberOfBits = MemoryLayout<T>.size * 8 - 1
+    private let totalNumberOfDigits = MemoryLayout<T>.size * 2
+    private let totalNumberOfBits = MemoryLayout<T>.size * 8 - 1
     
+    enum BitIndicatorControl {
+        case show
+        case hide
+        case omit
+    }
+
     var body: some View {
         HStack(spacing: 8) {
             ForEach(0..<totalNumberOfDigits, id: \.self) { index in
@@ -22,30 +29,32 @@ struct SevenSegmentDisplay<T>: View where T: FixedWidthInteger {
                             .foregroundStyle(Color.primary)
                     }
                     /// interactive 4-bit binary indicator
-                    HStack(spacing: 2) {
-                        ForEach(0..<4, id: \.self) { bit in
-                            let isBitSet = isBitSet(for: digit, at: bit)
-
-                            VStack(spacing: 0) {
-                                RoundedRectangle(cornerRadius: 1)
-                                    .fill(isBitSet ? Color.primary : Color(.systemGray6))
-                                    .frame(width: 11, height: 8)
-                                /// expand interactive zone
-                                    .padding(.vertical, 4)
-                                    .padding(.horizontal, 1)
-                                    .contentShape(Rectangle())
-                                    .onTapGesture {
-                                        toggleBit(at: index, bitIndex: bit)
-                                    }
-                                let bitLabelIndex = totalNumberOfBits - (index * 4 + bit)
-                                let defaultBitLabel = bitLabelIndex % 4 == 0 || bitLabelIndex == totalNumberOfBits ? bitLabelIndex.description : ""
-                                Text(customBitLabel?[bitLabelIndex] ?? defaultBitLabel)
-                                    .font(.system(size: 10, design: .monospaced))
-                                    .lineLimit(1)
+                    if bitIndicatorControl != .omit {
+                        HStack(spacing: 2) {
+                            ForEach(0..<4, id: \.self) { bit in
+                                let isBitSet = isBitSet(for: digit, at: bit)
+                                
+                                VStack(spacing: 0) {
+                                    RoundedRectangle(cornerRadius: 1)
+                                        .fill(isBitSet ? Color.primary : Color(.systemGray6))
+                                        .frame(width: 11, height: 8)
+                                    /// expand interactive zone
+                                        .padding(.vertical, 4)
+                                        .padding(.horizontal, 1)
+                                        .contentShape(Rectangle())
+                                        .onTapGesture {
+                                            toggleBit(at: index, bitIndex: bit)
+                                        }
+                                    let bitLabelIndex = totalNumberOfBits - (index * 4 + bit)
+                                    let defaultBitLabel = bitLabelIndex % 4 == 0 || bitLabelIndex == totalNumberOfBits ? bitLabelIndex.description : ""
+                                    Text(bitIndicatorLabel?[bitLabelIndex] ?? defaultBitLabel)
+                                        .font(.system(size: 10, design: .monospaced))
+                                        .lineLimit(1)
+                                }
                             }
                         }
+                        .opacity(bitIndicatorControl == .hide ? 0 : 1)
                     }
-                    .opacity(customBitLabel == nil ? 0 : 1)
                 }
             }
         }
@@ -101,14 +110,16 @@ struct SevenSegmentDisplay<T>: View where T: FixedWidthInteger {
     }
 }
 
-#Preview("SevenSegmentDisplay") {
+#Preview("DSEG7Display") {
     @Previewable
     @State var digits = "0"
 
     VStack(spacing: 30) {
-        SevenSegmentDisplay<UInt16>(digits: $digits, customBitLabel: [:])
+        DSEG7Display<UInt16>(digits: $digits)
     }
     .padding()
-    .overlay(Rectangle().stroke())
+    .overlay(RoundedRectangle(cornerRadius: 10)
+        .stroke()
+    )
     .frame(maxWidth: .infinity, maxHeight: .infinity)
 }

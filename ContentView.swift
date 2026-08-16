@@ -24,7 +24,7 @@ struct ContentView: View {
                         digits = filtered
                     }
                 }
-            SevenSegmentDisplay<UInt16>(digits: $digits, customBitLabel: [:])
+            DSEG7Display<UInt16>(digits: $digits, bitIndicatorLabel: [:])
         }
         .padding()
         .overlay(RoundedRectangle(cornerRadius: 10)
