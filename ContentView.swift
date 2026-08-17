@@ -42,10 +42,12 @@ struct ContentView: View {
         }
         Text("\(Int(digits, radix: 16) ?? 0)")
         LazyList(items: memory, rowHeight: 32) { index, value in
-            HStack(alignment: .top) {
+            HStack {
+                let size: Double = 24
+
                 Text(String(format: "#%08X", index))
-                    .font(.system(size: 24).monospaced())
-                DSEG7Display<DWord>(digits: $digits, size: 20, bitIndicatorControl: .omit)
+                    .font(.system(size: 1.1 * size).monospaced())
+                DSEG7Display<DWord>(digits: $digits, size: size, bitIndicatorControl: .omit)
             }
         }
     }
