@@ -1,7 +1,11 @@
 import SwiftUI
 
+import Free86
+
 struct ContentView: View {
     @State var digits = "0" { didSet { if digits.count == 0 { digits = "0" } } }
+
+    var memory: MemoryIO<DWord> = .init(capacity: 16 * 1024 * 1024)
 
     @FocusState var isKeyboardFocused: Bool
 
@@ -37,6 +41,11 @@ struct ContentView: View {
             isKeyboardFocused.toggle()
         }
         Text("\(Int(digits, radix: 16) ?? 0)")
+        LazyList(items: memory, rowHeight: 42) { value in
+            HStack {
+                Text(String(format: "0x%08X", value))
+            }
+        }
     }
 }
 

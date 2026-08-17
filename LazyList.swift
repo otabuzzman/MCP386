@@ -1,10 +1,7 @@
 import SwiftUI
 
 /// https://nilcoalescing.com/blog/CustomLazyListInSwiftUI
-struct LazyList<
-    Items: RandomAccessCollection,
-    Content: View
->: View where Items.Element: Hashable {
+struct LazyList<Items: RandomAccessCollection, Content: View>: View where Items.Element: Hashable {
     let items: Items
     let rowHeight: CGFloat
 
@@ -118,7 +115,8 @@ struct OffsetLayout: Layout {
                 ),
                 anchor: .top,
                 proposal: .init(
-                    width: proposal.width, height: rowHeight
+                    width: proposal.width,
+                    height: rowHeight
                 )
             )
         }
@@ -135,20 +133,20 @@ struct LayoutIndex: LayoutValueKey {
 
     LazyList(items: items, rowHeight: 42) { value in
         HStack {
-            PreviewRow(value: value)
+            SampleRow(value: value)
         }
     }
 }
 
-struct PreviewRow: View {
+struct SampleRow: View {
     let value: UInt32
-    @State private var text: String = ""
+    @State var text: String = ""
 
     var body: some View {
         TextField("\(String(format: "%08X", value))", text: $text)
             .font(Font.body.monospacedDigit())
-           .onChange(of: value) { _, newID in
-               self.text = ""  // see explaination in blog
-           }
+            .onChange(of: value) { _, newID in
+                self.text = ""  // see explaination in blog
+            }
     }
 }

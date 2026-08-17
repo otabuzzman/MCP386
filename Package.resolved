@@ -1,0 +1,14 @@
+{
+  "pins" : [
+    {
+      "identity" : "free86",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/otabuzzman/Free86.git",
+      "state" : {
+        "revision" : "6291c964749f559c7c645350aa8e83512fbdeb52",
+        "version" : "1.0.1"
+      }
+    }
+  ],
+  "version" : 2
+}

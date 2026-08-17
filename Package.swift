@@ -11,7 +11,7 @@ let package = Package(
     name: "MCP386",
     platforms: [
         .macOS("26.0"),
-        .iOS("26.0"),
+        .iOS("26.0")
     ],
     products: [
         .iOSApplication(
@@ -23,29 +23,35 @@ let package = Package(
             accentColor: .presetColor(.teal),
             supportedDeviceFamilies: [
                 .pad,
-                .phone,
+                .phone
             ],
             supportedInterfaceOrientations: [
                 .portrait,
                 .landscapeRight,
                 .landscapeLeft,
-                .portraitUpsideDown(.when(deviceFamilies: [.pad])),
+                .portraitUpsideDown(.when(deviceFamilies: [.pad]))
             ],
             appCategory: .education,
-            additionalInfoPlistContentFilePath: "Resources/FontInfo.plist",
+            additionalInfoPlistContentFilePath: "Resources/FontInfo.plist"
         )
+    ],
+    dependencies: [
+        .package(url: "https://github.com/otabuzzman/Free86.git", "1.0.1"..<"2.0.0")
     ],
     targets: [
         .executableTarget(
             name: "AppModule",
+            dependencies: [
+                .product(name: "Free86", package: "free86")
+            ],
             path: ".",
             resources: [
-                .process("Resources"),
+                .process("Resources")
             ],
             swiftSettings: [
-                .enableUpcomingFeature("BareSlashRegexLiterals"),
-            ],
+                .enableUpcomingFeature("BareSlashRegexLiterals")
+            ]
         )
     ],
-    swiftLanguageVersions: [.version("5.9")],
+    swiftLanguageVersions: [.version("5.9")]
 )
