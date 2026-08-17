@@ -2,6 +2,7 @@ import SwiftUI
 
 struct DSEG7Display<T>: View where T: FixedWidthInteger {
     @Binding var digits: String
+    var size: Double
     var bitIndicatorLabel: [Int:String]?
     var bitIndicatorControl: BitIndicatorControl = .show
 
@@ -37,8 +38,11 @@ struct DSEG7Display<T>: View where T: FixedWidthInteger {
                                 VStack(spacing: 0) {
                                     RoundedRectangle(cornerRadius: 1)
                                         .fill(isBitSet ? Color.primary : Color(.systemGray6))
-                                        .frame(width: 11, height: 8)
-                                    /// expand interactive zone
+                                        .frame(
+                                            width: max(12, 0.14 * size),
+                                            height: max(8, min(12, 0.14 * size))
+                                        )
+                                        /// expand interactive zone
                                         .padding(.vertical, 4)
                                         .padding(.horizontal, 1)
                                         .contentShape(Rectangle())
@@ -46,9 +50,12 @@ struct DSEG7Display<T>: View where T: FixedWidthInteger {
                                             toggleBit(at: index, bitIndex: bit)
                                         }
                                     let bitLabelIndex = totalNumberOfBits - (index * 4 + bit)
-                                    let defaultBitLabel = bitLabelIndex % 4 == 0 || bitLabelIndex == totalNumberOfBits ? bitLabelIndex.description : ""
+                                    let defaultBitLabel = bitLabelIndex % 4 == 0 || bitLabelIndex == totalNumberOfBits ? bitLabelIndex.description : " "
                                     Text(bitIndicatorLabel?[bitLabelIndex] ?? defaultBitLabel)
-                                        .font(.system(size: 10, design: .monospaced))
+                                        .font(.system(
+                                            size: max(10, 0.092 * size),
+                                            design: .monospaced)
+                                        )
                                         .lineLimit(1)
                                 }
                             }
@@ -58,7 +65,7 @@ struct DSEG7Display<T>: View where T: FixedWidthInteger {
                 }
             }
         }
-        .font(.custom("DSEG7Classic-Regular", size: 96))
+        .font(.custom("DSEG7Classic-Regular", size: size))
         .padding(.top, 4)
         .padding(.horizontal, -5)
     }
@@ -115,7 +122,7 @@ struct DSEG7Display<T>: View where T: FixedWidthInteger {
     @State var digits = "0"
 
     VStack(spacing: 30) {
-        DSEG7Display<UInt16>(digits: $digits)
+        DSEG7Display<UInt16>(digits: $digits, size: 96)
     }
     .padding()
     .overlay(RoundedRectangle(cornerRadius: 10)

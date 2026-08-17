@@ -6,7 +6,7 @@ struct LazyList<Items: RandomAccessCollection, Content: View>: View where Items.
     let rowHeight: CGFloat
 
     @ViewBuilder
-    var content: (Items.Element) -> Content
+    var content: (Int, Items.Element) -> Content
 
     @State var visibleRange: Range<Int> = 0..<1
 
@@ -53,7 +53,7 @@ struct LazyList<Items: RandomAccessCollection, Content: View>: View where Items.
                 rowHeight: rowHeight
             ) {
                 ForEach(visibleRows) { row in
-                    content(row.value)
+                    content(row.index, row.value)
                         .layoutValue(
                             key: LayoutIndex.self, value: row.index
                         )
@@ -131,7 +131,7 @@ struct LayoutIndex: LayoutValueKey {
     @Previewable
     @State var items: [UInt32] = (0..<1024 * 1024).enumerated().map { index, _ in .init(index) }
 
-    LazyList(items: items, rowHeight: 42) { value in
+    LazyList(items: items, rowHeight: 42) { _, value in
         HStack {
             SampleRow(value: value)
         }

@@ -28,7 +28,7 @@ struct ContentView: View {
                         digits = filtered
                     }
                 }
-            DSEG7Display<UInt16>(digits: $digits, bitIndicatorLabel: [:])
+            DSEG7Display<UInt16>(digits: $digits, size: 96, bitIndicatorLabel: [:])
         }
         .padding()
         .overlay(RoundedRectangle(cornerRadius: 10)
@@ -41,9 +41,11 @@ struct ContentView: View {
             isKeyboardFocused.toggle()
         }
         Text("\(Int(digits, radix: 16) ?? 0)")
-        LazyList(items: memory, rowHeight: 42) { value in
-            HStack {
-                Text(String(format: "0x%08X", value))
+        LazyList(items: memory, rowHeight: 32) { index, value in
+            HStack(alignment: .top) {
+                Text(String(format: "#%08X", index))
+                    .font(.system(size: 24).monospaced())
+                DSEG7Display<DWord>(digits: $digits, size: 20, bitIndicatorControl: .omit)
             }
         }
     }
