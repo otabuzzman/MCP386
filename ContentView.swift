@@ -11,6 +11,8 @@ struct ContentView: View {
 
     var body: some View {
         ZStack {
+            let digitSize: Double = 96
+
             /// invisible TextField for keyboard focus
             TextField("", text: $digits)
                 .keyboardType(.asciiCapable)
@@ -28,7 +30,7 @@ struct ContentView: View {
                         digits = filtered
                     }
                 }
-            DSEG7Display<UInt16>(digits: $digits, size: 96, bitIndicatorLabel: [:])
+            DSEG7Display<UInt16>(digits: $digits, size: digitSize, bitIndicatorLabel: [:])
         }
         .padding()
         .overlay(RoundedRectangle(cornerRadius: 10)
@@ -43,11 +45,11 @@ struct ContentView: View {
         Text("\(Int(digits, radix: 16) ?? 0)")
         LazyList(items: memory, rowHeight: 32) { index, value in
             HStack {
-                let size: Double = 24
+                let digitSize: Double = 24
 
                 Text(String(format: "#%08X", index))
-                    .font(.system(size: 1.1 * size).monospaced())
-                DSEG7Display<DWord>(digits: $digits, size: size, bitIndicatorControl: .omit)
+                    .font(.system(size: 1.1 * digitSize).monospaced())
+                DSEG7Display<DWord>(digits: $digits, size: digitSize, bitIndicatorControl: .omit)
             }
         }
     }
