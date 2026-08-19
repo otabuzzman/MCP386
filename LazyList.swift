@@ -4,6 +4,7 @@ import SwiftUI
 struct LazyList<Items: RandomAccessCollection, Content: View>: View where Items.Element: Hashable {
     let items: Items
     var itemsPerChunk = 1
+    var reverseOrder = false
     let rowHeight: CGFloat
 
     @ViewBuilder
@@ -37,9 +38,16 @@ struct LazyList<Items: RandomAccessCollection, Content: View>: View where Items.
         let visibleCount = upperBound - lowerBound
 
         return (lowerBound..<upperBound).map { offset in
-            let endItemIndex = max(0, items.count - offset * itemsPerChunk)
-            let startItemIndex = max(0, endItemIndex - itemsPerChunk)
+            let startItemIndex: Int
+            let endItemIndex: Int
+            if reverseOrder {
+                endItemIndex = max(0, items.count - offset * itemsPerChunk)
+                startItemIndex = max(0, endItemIndex - itemsPerChunk)
 
+            } else {
+                startItemIndex = offset * itemsPerChunk
+                endItemIndex = min(items.count, startItemIndex + itemsPerChunk)
+            }
             let values = (startItemIndex..<endItemIndex).map { index in
                 items[items.index(items.startIndex, offsetBy: index)]
             }
@@ -143,7 +151,7 @@ struct LayoutIndex: LayoutValueKey {
     @Previewable
     @State var items: [UInt8] = (0..<1024 * 1024).enumerated().map { index, _ in .init(0x42) }
 
-    LazyList(items: items, itemsPerChunk: 4, rowHeight: 42) { index, chunk in
+    LazyList(items: items, itemsPerChunk: 4, reverseOrder: true, rowHeight: 42) { index, chunk in
         HStack {
             Text("\(index)")
             HStack(spacing: 0) {

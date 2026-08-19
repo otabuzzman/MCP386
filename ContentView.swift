@@ -51,7 +51,7 @@ struct ContentView: View {
 
         Text("\(Int(digits, radix: 16) ?? 0)")
 
-        LazyList(items: memory, itemsPerChunk: 4, rowHeight: 32) { index, chunk in
+        LazyList(items: memory, itemsPerChunk: 4, reverseOrder: true, rowHeight: 32) { index, chunk in
             HStack {
                 let digitSize: Double = 24
 
