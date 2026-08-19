@@ -5,7 +5,8 @@ import Free86
 struct ContentView: View {
     @State var digits = "0" { didSet { if digits.count == 0 { digits = "0" } } }
 
-    var memory: MemoryIO<DWord> = .init(capacity: 16 * 1024 * 1024)
+    @State var memory: MemoryIO<DWord> = .init(capacity: 16 * 1024 * 1024)
+    @State var isOnPhysical = true
 
     @FocusState var isKeyboardFocused: Bool
 
@@ -30,7 +31,7 @@ struct ContentView: View {
                         digits = filtered
                     }
                 }
-            DSEG7Display<UInt16>(digits: $digits, size: digitSize, bitIndicatorLabel: [:])
+            CompoundDisplay<UInt16>(digits: $digits, size: digitSize, bitIndicatorLabel: [:])
         }
         .padding()
         .overlay(RoundedRectangle(cornerRadius: 10)
@@ -42,14 +43,24 @@ struct ContentView: View {
         .onTapGesture {
             isKeyboardFocused.toggle()
         }
+        .onAppear {
+            memory.st(at: 0, dword: 0xc0febabe)
+            memory.st16(at: 0x42, word: 0x55aa)
+        }
+
         Text("\(Int(digits, radix: 16) ?? 0)")
-        LazyList(items: memory, rowHeight: 32) { index, value in
+
+        LazyList(items: memory, itemsPerChunk: 4, rowHeight: 32) { index, chunk in
             HStack {
                 let digitSize: Double = 24
 
                 Text(String(format: "#%08X", index))
                     .font(.system(size: 1.1 * digitSize).monospaced())
-                DSEG7Display<DWord>(digits: $digits, size: digitSize, bitIndicatorControl: .omit)
+                HStack(spacing: 0) {
+                    ForEach(chunk, id: \.self) { byte in
+                        DSEG7Display<UInt8>(value: byte, size: digitSize)
+                    }
+                }
             }
         }
     }

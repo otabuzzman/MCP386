@@ -38,7 +38,7 @@ struct LazyList<Items: RandomAccessCollection, Content: View>: View where Items.
             let startItemIndex = offset * itemsPerChunk
             let endItemIndex = min(startItemIndex + itemsPerChunk, items.count)
 
-            let values = (startItemIndex..<endItemIndex).compactMap { index in
+            let values = (startItemIndex..<endItemIndex).map { index in
                 items[items.index(items.startIndex, offsetBy: index)]
             }
             return RowData(
@@ -136,7 +136,7 @@ struct LayoutIndex: LayoutValueKey {
     static let defaultValue: Int = 0
 }
 
-#Preview("ChunkedLazyList") {
+#Preview {
     @Previewable
     @State var items: [UInt8] = (0..<1024 * 1024).enumerated().map { index, _ in .init(0x42) }
 
