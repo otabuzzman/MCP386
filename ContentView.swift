@@ -46,6 +46,7 @@ struct ContentView: View {
         .onAppear {
             memory.st(at: 0, dword: 0xc0febabe)
             memory.st16(at: 0x42, word: 0x55aa)
+            memory.st(at: 0xfffffc, dword: 0xdeadc0de)
         }
 
         Text("\(Int(digits, radix: 16) ?? 0)")

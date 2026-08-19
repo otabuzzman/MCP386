@@ -13,8 +13,9 @@ struct LazyList<Items: RandomAccessCollection, Content: View>: View where Items.
 
     struct RowData: Identifiable {
         let visibleRangeId: Int
-        let index: Int
-        let values: [Items.Element]
+        let itemIndex: Int
+        let chunkIndex: Int
+        let chunkValues: [Items.Element]
         /// Identifiable
         var id: Int { visibleRangeId }
     }
@@ -34,17 +35,19 @@ struct LazyList<Items: RandomAccessCollection, Content: View>: View where Items.
             lowerBound + 1
         )
         let visibleCount = upperBound - lowerBound
+
         return (lowerBound..<upperBound).map { offset in
-            let startItemIndex = offset * itemsPerChunk
-            let endItemIndex = min(startItemIndex + itemsPerChunk, items.count)
+            let endItemIndex = max(0, items.count - offset * itemsPerChunk)
+            let startItemIndex = max(0, endItemIndex - itemsPerChunk)
 
             let values = (startItemIndex..<endItemIndex).map { index in
                 items[items.index(items.startIndex, offsetBy: index)]
             }
             return RowData(
                 visibleRangeId: offset % visibleCount,
-                index: offset,
-                values: values
+                itemIndex: startItemIndex,
+                chunkIndex: offset * itemsPerChunk,
+                chunkValues: values
             )
         }
     }
@@ -57,10 +60,10 @@ struct LazyList<Items: RandomAccessCollection, Content: View>: View where Items.
                 rowHeight: rowHeight,
             ) {
                 ForEach(visibleRows) { row in
-                    content(row.index * itemsPerChunk, row.values)
+                    content(row.itemIndex, row.chunkValues)
                         .layoutValue(
                             key: LayoutIndex.self,
-                            value: row.index * itemsPerChunk
+                            value: row.chunkIndex
                         )
                 }
             }
