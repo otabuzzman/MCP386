@@ -3,45 +3,48 @@ import SwiftUI
 /// https://nilcoalescing.com/blog/CustomLazyListInSwiftUI
 struct LazyList<Items: RandomAccessCollection, Content: View>: View where Items.Element: Hashable {
     let items: Items
+    var itemsPerChunk = 1
     let rowHeight: CGFloat
 
     @ViewBuilder
-    var content: (Int, Items.Element) -> Content
+    var content: (Int, [Items.Element]) -> Content
 
     @State var visibleRange: Range<Int> = 0..<1
 
     struct RowData: Identifiable {
         let visibleRangeId: Int
         let index: Int
-        let value: Items.Element
+        let values: [Items.Element]
         /// Identifiable
         var id: Int { visibleRangeId }
+    }
+
+    var totalRowCount: Int {
+        (items.count + itemsPerChunk - 1) / itemsPerChunk
     }
 
     var visibleRows: [RowData] {
         if items.isEmpty { return [] }
         let lowerBound = min(
             max(0, visibleRange.lowerBound),
-            items.count - 1
+            totalRowCount - 1
         )
         let upperBound = max(
-            min(items.count, visibleRange.upperBound),
+            min(totalRowCount, visibleRange.upperBound),
             lowerBound + 1
         )
         let visibleCount = upperBound - lowerBound
-        let startIndex = items.index(
-            items.startIndex,
-            offsetBy: lowerBound
-        )
         return (lowerBound..<upperBound).map { offset in
-            let index = items.index(
-                startIndex,
-                offsetBy: offset - lowerBound
-            )
+            let startItemIndex = offset * itemsPerChunk
+            let endItemIndex = min(startItemIndex + itemsPerChunk, items.count)
+
+            let values = (startItemIndex..<endItemIndex).compactMap { index in
+                items[items.index(items.startIndex, offsetBy: index)]
+            }
             return RowData(
                 visibleRangeId: offset % visibleCount,
                 index: offset,
-                value: items[index]
+                values: values
             )
         }
     }
@@ -49,13 +52,15 @@ struct LazyList<Items: RandomAccessCollection, Content: View>: View where Items.
     var body: some View {
         ScrollView(.vertical) {
             OffsetLayout(
-                totalRowCount: items.count,
-                rowHeight: rowHeight
+                totalRowCount: totalRowCount,
+                itemsPerRow: itemsPerChunk,
+                rowHeight: rowHeight,
             ) {
                 ForEach(visibleRows) { row in
-                    content(row.index, row.value)
+                    content(row.index * itemsPerChunk, row.values)
                         .layoutValue(
-                            key: LayoutIndex.self, value: row.index
+                            key: LayoutIndex.self,
+                            value: row.index * itemsPerChunk
                         )
                 }
             }
@@ -79,20 +84,22 @@ struct LazyList<Items: RandomAccessCollection, Content: View>: View where Items.
             ceil(rect.height / rowHeight)
         )
         let upperBound = max(
-            lowerBound + rowsThatFitInRange, 
+            lowerBound + rowsThatFitInRange,
             lowerBound + 1
         )
+
         return lowerBound..<upperBound
     }
 }
 
 struct OffsetLayout: Layout {
     let totalRowCount: Int
+    let itemsPerRow: Int
     let rowHeight: CGFloat
-    
+
     func sizeThatFits(
-        proposal: ProposedViewSize, 
-        subviews: Subviews, 
+        proposal: ProposedViewSize,
+        subviews: Subviews,
         cache: inout ()
     ) -> CGSize {
         CGSize(
@@ -100,14 +107,16 @@ struct OffsetLayout: Layout {
             height: rowHeight * CGFloat(totalRowCount)
         )
     }
+
     func placeSubviews(
         in bounds: CGRect,
-        proposal: ProposedViewSize, 
-        subviews: Subviews, 
+        proposal: ProposedViewSize,
+        subviews: Subviews,
         cache: inout ()
     ) {
         for subview in subviews {
-            let index = subview[LayoutIndex.self]
+            let index = subview[LayoutIndex.self] / itemsPerRow
+
             subview.place(
                 at: CGPoint(
                     x: bounds.midX,
@@ -127,26 +136,28 @@ struct LayoutIndex: LayoutValueKey {
     static let defaultValue: Int = 0
 }
 
-#Preview("LazyList") {
+#Preview("ChunkedLazyList") {
     @Previewable
-    @State var items: [UInt32] = (0..<1024 * 1024).enumerated().map { index, _ in .init(index) }
+    @State var items: [UInt8] = (0..<1024 * 1024).enumerated().map { index, _ in .init(0x42) }
 
-    LazyList(items: items, rowHeight: 42) { _, value in
+    LazyList(items: items, itemsPerChunk: 4, rowHeight: 42) { index, chunk in
         HStack {
-            SampleRow(value: value)
+            Text("\(index)")
+            HStack(spacing: 0) {
+                SampleRow(values: chunk)
+            }
         }
     }
 }
 
 struct SampleRow: View {
-    let value: UInt32
+    let values: [UInt8]
     @State var text: String = ""
 
     var body: some View {
-        TextField("\(String(format: "%08X", value))", text: $text)
-            .font(Font.body.monospacedDigit())
-            .onChange(of: value) { _, newID in
-                self.text = ""  // see explaination in blog
-            }
+        ForEach(values, id: \.self) { value in
+            Text("\(String(format: "%02X", value))")
+                .font(Font.body.monospacedDigit())
+        }
     }
 }

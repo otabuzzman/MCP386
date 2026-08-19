@@ -141,7 +141,7 @@ private extension Comparable {
     }
 }
 
-#Preview("TimexDigit") {
+#Preview {
     VStack(spacing: 20) {
         /// defaults
         TimexDigit(value: 8, showsDecimalPoint: true)
