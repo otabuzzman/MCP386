@@ -4,6 +4,7 @@ import Free86
 
 struct ContentView: View {
     @State var digits = "0" { didSet { if digits.count == 0 { digits = "0" } } }
+    @State var value: UInt16 = 0
 
     @State var memory: MemoryIO<DWord> = .init(capacity: 16 * 1024 * 1024)
     @State var startWithAddress = 0
@@ -31,7 +32,12 @@ struct ContentView: View {
                         digits = filtered
                     }
                 }
-            CompoundDisplay<UInt16>(digits: $digits, size: digitSize, bitIndicatorLabel: [:])
+            // CompoundDisplay<UInt16>(digits: $digits, size: digitSize)
+            VStack {
+                DSEG7Display<UInt16>(value: value, size: digitSize)
+                BinaryDisplay<UInt16>(value: $value)
+                    .frame(width: 3.28 * digitSize)
+            }
         }
         .padding()
         .overlay(RoundedRectangle(cornerRadius: 10)
@@ -49,7 +55,7 @@ struct ContentView: View {
             memory.st(at: 0xfffffc, dword: 0xdeadc0de)
         }
 
-        Text("\(Int(digits, radix: 16) ?? 0)")
+        Text(String(format: "0x%04X", value))
 
         LazyList(
             items: memory,

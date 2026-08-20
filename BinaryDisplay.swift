@@ -4,7 +4,7 @@ struct BinaryDisplay<T>: View where T: FixedWidthInteger {
     @Binding var value: T
 
     var body: some View {
-        HStack {
+        HStack(spacing: 4) {
             ForEach((0..<MemoryLayout<T>.size * 2 * 4).reversed(), id: \.self) { bit in
                 RoundedRectangle(cornerRadius: 1)
                     .fill(value & (1 << bit) != 0 ? Color.primary : Color(.systemGray6))
