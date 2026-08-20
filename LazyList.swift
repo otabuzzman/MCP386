@@ -3,36 +3,38 @@ import SwiftUI
 /// https://nilcoalescing.com/blog/CustomLazyListInSwiftUI
 struct LazyList<Items: RandomAccessCollection, Content: View>: View where Items.Element: Hashable {
     let items: Items
-    var itemsPerChunk = 1
+    var itemsPerRow = 1
+    var startWithItem = 0
     var reverseOrder = false
     let rowHeight: CGFloat
 
     @ViewBuilder
     var content: (Int, [Items.Element]) -> Content
 
-    @State var visibleRange: Range<Int> = 0..<1
+    @State  // make property immutable within body
+    var visibleRows: Range<Int> = 0..<1
 
     struct RowData: Identifiable {
-        let visibleRangeId: Int
-        let itemIndex: Int
-        let chunkIndex: Int
-        let chunkValues: [Items.Element]
+        let visibleRowId: Int
+        let itemIndex: Int  // list index of 1st item in row
+        let index: Int
+        let items: [Items.Element]
         /// Identifiable
-        var id: Int { visibleRangeId }
+        var id: Int { visibleRowId }
     }
 
     var totalRowCount: Int {
-        (items.count + itemsPerChunk - 1) / itemsPerChunk
+        (items.count + itemsPerRow - 1) / itemsPerRow
     }
 
-    var visibleRows: [RowData] {
+    var computeVisibleRows: [RowData] {
         if items.isEmpty { return [] }
         let lowerBound = min(
-            max(0, visibleRange.lowerBound),
-            totalRowCount - 1
+            max(0, visibleRows.lowerBound),
+            max(0, totalRowCount - 1)
         )
         let upperBound = max(
-            min(totalRowCount, visibleRange.upperBound),
+            min(totalRowCount, visibleRows.upperBound),
             lowerBound + 1
         )
         let visibleCount = upperBound - lowerBound
@@ -41,50 +43,73 @@ struct LazyList<Items: RandomAccessCollection, Content: View>: View where Items.
             let startItemIndex: Int
             let endItemIndex: Int
             if reverseOrder {
-                endItemIndex = max(0, items.count - offset * itemsPerChunk)
-                startItemIndex = max(0, endItemIndex - itemsPerChunk)
-
+                endItemIndex = max(0, items.count - offset * itemsPerRow)
+                startItemIndex = max(0, endItemIndex - itemsPerRow)
             } else {
-                startItemIndex = offset * itemsPerChunk
-                endItemIndex = min(items.count, startItemIndex + itemsPerChunk)
+                startItemIndex = offset * itemsPerRow
+                endItemIndex = min(items.count, startItemIndex + itemsPerRow)
             }
             let values = (startItemIndex..<endItemIndex).map { index in
                 items[items.index(items.startIndex, offsetBy: index)]
             }
             return RowData(
-                visibleRangeId: offset % visibleCount,
+                visibleRowId: offset % max(1, visibleCount),
                 itemIndex: startItemIndex,
-                chunkIndex: offset * itemsPerChunk,
-                chunkValues: values
+                index: offset * itemsPerRow,
+                items: values
             )
         }
     }
 
     var body: some View {
-        ScrollView(.vertical) {
-            OffsetLayout(
-                totalRowCount: totalRowCount,
-                itemsPerRow: itemsPerChunk,
-                rowHeight: rowHeight,
-            ) {
-                ForEach(visibleRows) { row in
-                    content(row.itemIndex, row.chunkValues)
+        ScrollViewReader { proxy in
+            ScrollView(.vertical) {
+                OffsetLayout(
+                    totalRowCount: totalRowCount,
+                    itemsPerRow: itemsPerRow,
+                    rowHeight: rowHeight
+                ) {
+                    let targetRow = computeRowIndex(for: startWithItem)
+                    Color.clear
+                        .frame(height: rowHeight)
                         .layoutValue(
                             key: LayoutIndex.self,
-                            value: row.chunkIndex
+                            value: targetRow * itemsPerRow
                         )
+                        .id(targetRow)
+                    ForEach(computeVisibleRows) { row in
+                        content(row.itemIndex, row.items)
+                            .layoutValue(
+                                key: LayoutIndex.self,
+                                value: row.index
+                            )
+                    }
                 }
             }
-        }
-        .onScrollGeometryChange(
-            for: Range<Int>.self,
-            of: { geometry in
-                self.computeVisibleRange(in: geometry.visibleRect)
-            },
-            action: { oldValue, newValue in
-                self.visibleRange = newValue
+            .onAppear {
+                scrollToStartItemIndex()
+                let target = computeRowIndex(for: startWithItem)
+                DispatchQueue.main.async {
+                    proxy.scrollTo(target, anchor: reverseOrder ? .bottom : .top)
+                }
             }
-        )
+            .onChange(of: startWithItem) {
+                scrollToStartItemIndex()
+                let target = computeRowIndex(for: startWithItem)
+                DispatchQueue.main.async {
+                    proxy.scrollTo(target, anchor: reverseOrder ? .bottom : .top)
+                }
+            }
+            .onScrollGeometryChange(
+                for: Range<Int>.self,
+                of: { geometry in
+                    computeVisibleRange(in: geometry.visibleRect)
+                },
+                action: { oldValue, newValue in
+                    visibleRows = newValue
+                }
+            )
+        }
     }
 
     func computeVisibleRange(in rect: CGRect) -> Range<Int> {
@@ -98,8 +123,30 @@ struct LazyList<Items: RandomAccessCollection, Content: View>: View where Items.
             lowerBound + rowsThatFitInRange,
             lowerBound + 1
         )
-
         return lowerBound..<upperBound
+    }
+
+    private func computeRowIndex(for itemIndex: Int) -> Int {
+        if items.isEmpty { return 0 }
+        let clamped = min(max(0, itemIndex), max(0, items.count - 1))
+        if reverseOrder {
+            return max(0, (items.count - itemsPerRow - clamped - 1) / itemsPerRow)
+        } else {
+            return clamped / itemsPerRow
+        }
+    }
+
+    private func scrollToStartItemIndex() {
+        guard
+            totalRowCount > 0
+        else {
+            visibleRows = 0..<1
+            return
+        }
+        let rowIndex = computeRowIndex(for: startWithItem)
+        let lowerBound = min(max(0, rowIndex), max(0, totalRowCount - visibleRows.count))
+        let upperBound = min(totalRowCount, lowerBound + visibleRows.count)
+        visibleRows = lowerBound..<upperBound
     }
 }
 
@@ -151,11 +198,17 @@ struct LayoutIndex: LayoutValueKey {
     @Previewable
     @State var items: [UInt8] = (0..<1024 * 1024).enumerated().map { index, _ in .init(0x42) }
 
-    LazyList(items: items, itemsPerChunk: 4, reverseOrder: true, rowHeight: 42) { index, chunk in
+    LazyList(
+        items: items,
+        itemsPerRow: 4,
+        startWithItem: 128,
+        reverseOrder: true,
+        rowHeight: 42
+    ) { index, items in
         HStack {
             Text("\(index)")
             HStack(spacing: 0) {
-                SampleRow(values: chunk)
+                SampleRow(values: items)
             }
         }
     }

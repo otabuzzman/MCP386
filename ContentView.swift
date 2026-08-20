@@ -6,7 +6,7 @@ struct ContentView: View {
     @State var digits = "0" { didSet { if digits.count == 0 { digits = "0" } } }
 
     @State var memory: MemoryIO<DWord> = .init(capacity: 16 * 1024 * 1024)
-    @State var isOnPhysical = true
+    @State var startWithAddress = 0
 
     @FocusState var isKeyboardFocused: Bool
 
@@ -51,14 +51,20 @@ struct ContentView: View {
 
         Text("\(Int(digits, radix: 16) ?? 0)")
 
-        LazyList(items: memory, itemsPerChunk: 4, reverseOrder: true, rowHeight: 32) { index, chunk in
+        LazyList(
+            items: memory,
+            itemsPerRow: 4,
+            startWithItem: startWithAddress,
+            reverseOrder: true,
+            rowHeight: 32
+        ) { index, items in
             HStack {
                 let digitSize: Double = 24
 
                 Text(String(format: "#%08X", index))
                     .font(.system(size: 1.1 * digitSize).monospaced())
                 HStack(spacing: 0) {
-                    ForEach(chunk, id: \.self) { byte in
+                    ForEach(items, id: \.self) { byte in
                         DSEG7Display<UInt8>(value: byte, size: digitSize)
                     }
                 }
