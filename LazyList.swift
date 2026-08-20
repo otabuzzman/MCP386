@@ -10,10 +10,15 @@ struct LazyList<Items: RandomAccessCollection, Content: View>: View {
     @ViewBuilder
     var content: (Int, [Items.Element]) -> Content
 
-    @State
-    private var rowRange: Range<Int> = 0..<1
+    var totalRowCount: Int {
+        guard items.count > 0, itemsPerRow > 0 else { return 0 }
+        return (items.count + itemsPerRow - 1) / itemsPerRow
+    }
 
-    struct RowData: Identifiable {
+    @State
+    private var visibleRowsRange: Range<Int> = 0..<1
+
+    struct RowRecord: Identifiable {
         let rowId: Int
         let index: Int
         let items: [Items.Element]
@@ -22,19 +27,14 @@ struct LazyList<Items: RandomAccessCollection, Content: View>: View {
         var id: Int { rowId }
     }
 
-    var totalRowCount: Int {
-        guard items.count > 0, itemsPerRow > 0 else { return 0 }
-        return (items.count + itemsPerRow - 1) / itemsPerRow
-    }
-
-    var compileRows: [RowData] {
+    var visibleRowRecords: [RowRecord] {
         guard totalRowCount > 0 else { return [] }
         let lowerBound = min(
-            max(0, rowRange.lowerBound),
+            max(0, visibleRowsRange.lowerBound),
             totalRowCount - 1
         )
         let upperBound = max(
-            min(totalRowCount, rowRange.upperBound),
+            min(totalRowCount, visibleRowsRange.upperBound),
             lowerBound + 1
         )
         return (lowerBound..<upperBound).map { offset in
@@ -50,7 +50,7 @@ struct LazyList<Items: RandomAccessCollection, Content: View>: View {
             let values = (startItemIndex..<endItemIndex).map { index in
                 items[items.index(items.startIndex, offsetBy: index)]
             }
-            return RowData(
+            return RowRecord(
                 rowId: offset % upperBound - lowerBound,
                 index: offset * itemsPerRow,
                 items: values,
@@ -75,11 +75,11 @@ struct LazyList<Items: RandomAccessCollection, Content: View>: View {
                             value: rowIndex * itemsPerRow
                         )
                         .id(rowIndex)
-                    ForEach(compileRows) { row in
-                        content(row.firstItemIndex, row.items)
+                    ForEach(visibleRowRecords) { rowRecord in
+                        content(rowRecord.firstItemIndex, rowRecord.items)
                             .layoutValue(
                                 key: LayoutIndex.self,
-                                value: row.index
+                                value: rowRecord.index
                             )
                     }
                 }
@@ -101,16 +101,16 @@ struct LazyList<Items: RandomAccessCollection, Content: View>: View {
             .onScrollGeometryChange(
                 for: Range<Int>.self,
                 of: { geometry in
-                    computeRowsRange(in: geometry.visibleRect)
+                    computeVisibleRowsRange(in: geometry.visibleRect)
                 },
                 action: { _, newValue in
-                    rowRange = newValue
+                    visibleRowsRange = newValue
                 }
             )
         }
     }
 
-    func computeRowsRange(in rect: CGRect) -> Range<Int> {
+    func computeVisibleRowsRange(in rect: CGRect) -> Range<Int> {
         guard rowHeight > 0 else { return 0..<1 }
         let lowerBound = Int(
             max(0, floor(rect.minY / rowHeight))
@@ -139,9 +139,9 @@ struct LazyList<Items: RandomAccessCollection, Content: View>: View {
     func scrollToStartItemIndex() {
         guard totalRowCount > 0 else { return }
         let rowIndex = computeRowIndex(for: startWithItem)
-        let lowerBound = min(rowIndex, totalRowCount - rowRange.count)
-        let upperBound = min(totalRowCount, lowerBound + rowRange.count)
-        rowRange = lowerBound..<upperBound
+        let lowerBound = min(rowIndex, totalRowCount - visibleRowsRange.count)
+        let upperBound = min(totalRowCount, lowerBound + visibleRowsRange.count)
+        visibleRowsRange = lowerBound..<upperBound
     }
 }
 
