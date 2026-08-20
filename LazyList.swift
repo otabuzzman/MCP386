@@ -67,7 +67,7 @@ struct LazyList<Items: RandomAccessCollection, Content: View>: View where Items.
                     rowHeight: rowHeight
                 ) {
                     let rowIndex = computeRowIndex(for: startWithItem)
-                    Color.cyan
+                    Color.clear  // invisible anchor for proxy.scrollTo
                         .frame(height: rowHeight)
                         .layoutValue(
                             key: LayoutIndex.self,
