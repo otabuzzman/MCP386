@@ -29,8 +29,8 @@ struct LazyList<Items: RandomAccessCollection, Content: View>: View where Items.
     var compileRows: [RowData] {
         if items.isEmpty { return [] }
         let lowerBound = min(
-            rowsRange.lowerBound,
-            totalRowCount - 1
+            max(0, rowsRange.lowerBound),
+            max(0, totalRowCount - 1)
         )
         let upperBound = max(
             min(totalRowCount, rowsRange.upperBound),
