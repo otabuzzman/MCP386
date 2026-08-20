@@ -204,20 +204,11 @@ struct LayoutIndex: LayoutValueKey {
         HStack {
             Text("\(index)")
             HStack(spacing: 0) {
-                SampleRow(values: items)
+                ForEach(items, id: \.self) { item in
+                    Text("\(String(format: "%02X", item))")
+                        .font(Font.body.monospacedDigit())
+                }
             }
-        }
-    }
-}
-
-struct SampleRow: View {
-    let values: [UInt8]
-    @State var text: String = ""
-
-    var body: some View {
-        ForEach(values, id: \.self) { value in
-            Text("\(String(format: "%02X", value))")
-                .font(Font.body.monospacedDigit())
         }
     }
 }
