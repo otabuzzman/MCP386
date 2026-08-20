@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// https://nilcoalescing.com/blog/CustomLazyListInSwiftUI
-struct LazyList<Items: RandomAccessCollection, Content: View>: View where Items.Element: Hashable {
+struct LazyList<Items: RandomAccessCollection, Content: View>: View {
     let items: Items
     var itemsPerRow = 1
     var startWithItem = 0
@@ -10,24 +10,25 @@ struct LazyList<Items: RandomAccessCollection, Content: View>: View where Items.
     @ViewBuilder
     var content: (Int, [Items.Element]) -> Content
 
-    @State  // make property immutable within body
-    var rowRange: Range<Int> = 0..<1
+    @State
+    private var rowRange: Range<Int> = 0..<1
 
     struct RowData: Identifiable {
         let rowId: Int
         let index: Int
         let items: [Items.Element]
-        let firstItemIndex: Int  // list items index of 1st item in row
+        let firstItemIndex: Int  // list index of 1st item in row
         /// Identifiable
         var id: Int { rowId }
     }
 
     var totalRowCount: Int {
-        (items.count + itemsPerRow - 1) / itemsPerRow
+        guard items.count > 0, itemsPerRow > 0 else { return 0 }
+        return (items.count + itemsPerRow - 1) / itemsPerRow
     }
 
     var compileRows: [RowData] {
-        if items.isEmpty { return [] }
+        guard totalRowCount > 0 else { return [] }
         let lowerBound = min(
             max(0, rowRange.lowerBound),
             totalRowCount - 1
@@ -110,6 +111,7 @@ struct LazyList<Items: RandomAccessCollection, Content: View>: View where Items.
     }
 
     func computeRowsRange(in rect: CGRect) -> Range<Int> {
+        guard rowHeight > 0 else { return 0..<1 }
         let lowerBound = Int(
             max(0, floor(rect.minY / rowHeight))
         )
@@ -124,6 +126,7 @@ struct LazyList<Items: RandomAccessCollection, Content: View>: View where Items.
     }
 
     func computeRowIndex(for itemIndex: Int) -> Int {
+        guard totalRowCount > 0 else { return 0 }
         if items.isEmpty { return 0 }
         let clamped = min(itemIndex, items.count - 1)
         if reverseOrder {
@@ -134,11 +137,7 @@ struct LazyList<Items: RandomAccessCollection, Content: View>: View where Items.
     }
 
     func scrollToStartItemIndex() {
-        guard
-            totalRowCount > 0
-        else {
-            rowRange = 0..<1 ; return
-        }
+        guard totalRowCount > 0 else { return }
         let rowIndex = computeRowIndex(for: startWithItem)
         let lowerBound = min(rowIndex, totalRowCount - rowRange.count)
         let upperBound = min(totalRowCount, lowerBound + rowRange.count)
