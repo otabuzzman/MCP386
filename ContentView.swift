@@ -32,7 +32,8 @@ struct ContentView: View {
                 }
             VStack {
                 DSEG7Display<UInt16>(value: value, size: digitSize)
-                BinaryDisplay<UInt16>(value: $value)
+                BinaryDisplay<UInt16>(value: $value, label: [0: "CF", 2: "PF", 4: "AF", 6: "ZF", 7: "SF", 11: "OF", 15: "15"])
+                    .font(Font.system(size: 8, weight: .bold))
                     .frame(width: 3.24 * digitSize)
                     .disabled(!isKeyboardFocused)
             }
