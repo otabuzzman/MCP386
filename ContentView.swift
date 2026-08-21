@@ -3,7 +3,7 @@ import SwiftUI
 import Free86
 
 struct ContentView: View {
-    @State var digits = "0" { didSet { if digits.count == 0 { digits = "0" } } }
+    @State var input = "0"
     @State var value: UInt16 = 0
 
     @State var memory: MemoryIO<DWord> = .init(capacity: 16 * 1024 * 1024)
@@ -16,27 +16,24 @@ struct ContentView: View {
             let digitSize: Double = 96
 
             /// invisible TextField for keyboard focus
-            TextField("", text: $digits)
+            TextField("", text: $input)
                 .keyboardType(.asciiCapable)
                 .autocorrectionDisabled()
                 .focused($isKeyboardFocused)
                 .allowsHitTesting(false)
                 .opacity(0)
                 .frame(width: 1, height: 1)
-                .onChange(of: digits) { _, newValue in
-                    let filtered = String(newValue
+                .onChange(of: input) { _, newValue in
+                    input = String(newValue
                         .filterHexCharacters()
                         .removeLeadingZeroes()
                         .suffix(4))
-                    if filtered != digits {
-                        digits = filtered
-                    }
+                    value = (UInt16(input, radix: 16) ?? 0) & 0xffff
                 }
-            // CompoundDisplay<UInt16>(digits: $digits, size: digitSize)
             VStack {
                 DSEG7Display<UInt16>(value: value, size: digitSize)
                 BinaryDisplay<UInt16>(value: $value)
-                    .frame(width: 3.28 * digitSize)
+                    .frame(width: 3.24 * digitSize)
             }
         }
         .padding()
@@ -54,8 +51,6 @@ struct ContentView: View {
             memory.st16(at: 0x42, word: 0x55aa)
             memory.st(at: 0xfffffc, dword: 0xdeadc0de)
         }
-
-        Text(String(format: "0x%04X", value))
 
         LazyList(
             items: memory,
