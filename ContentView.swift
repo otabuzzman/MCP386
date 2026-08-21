@@ -34,6 +34,7 @@ struct ContentView: View {
                 DSEG7Display<UInt16>(value: value, size: digitSize)
                 BinaryDisplay<UInt16>(value: $value)
                     .frame(width: 3.24 * digitSize)
+                    .disabled(!isKeyboardFocused)
             }
         }
         .padding()
