@@ -28,7 +28,7 @@ struct ContentView: View {
                         .filterHexCharacters()
                         .removeLeadingZeroes()
                         .suffix(4))
-                    value = (UInt16(input, radix: 16) ?? 0) & 0xffff
+                    value = UInt16(input, radix: 16) ?? 0
                 }
             VStack {
                 DSEG7Display<UInt16>(value: value, size: digitSize)
