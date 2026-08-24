@@ -27,5 +27,5 @@ struct BinaryDisplay<T>: View where T: FixedWidthInteger {
     @Previewable
     @State var value: UInt16 = 0x55aa
 
-    BinaryDisplay<UInt16>(value: $value, label: [15: "15"])
+    BinaryDisplay(value: $value, label: [15: "15"])
 }

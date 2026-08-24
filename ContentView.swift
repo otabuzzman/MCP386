@@ -7,7 +7,7 @@ struct ContentView: View {
     @State var value: UInt16 = 0
 
     @State var memory: MemoryIO<DWord> = .init(capacity: 16 * 1024 * 1024)
-    @State var startWithAddress = 0
+    @State var address = 0
 
     @FocusState var isKeyboardFocused: Bool
 
@@ -16,23 +16,14 @@ struct ContentView: View {
             let digitSize: Double = 96
 
             /// invisible TextField for keyboard focus
-            TextField("", text: $input)
-                .keyboardType(.asciiCapable)
-                .autocorrectionDisabled()
+            NumericField(value: $value, radix: 16)
                 .focused($isKeyboardFocused)
                 .allowsHitTesting(false)
                 .opacity(0)
                 .frame(width: 1, height: 1)
-                .onChange(of: input) { _, newValue in
-                    input = String(newValue
-                        .filterHexCharacters()
-                        .removeLeadingZeroes()
-                        .suffix(4))
-                    value = UInt16(input, radix: 16) ?? 0
-                }
             VStack {
-                DSEG7Display<UInt16>(value: value, size: digitSize)
-                BinaryDisplay<UInt16>(value: $value, label: [0: "CF", 2: "PF", 4: "AF", 6: "ZF", 7: "SF", 11: "OF", 15: "15"])
+                DSEG7Display(value: value, size: digitSize)
+                BinaryDisplay(value: $value, label: [0: "CF", 2: "PF", 4: "AF", 6: "ZF", 7: "SF", 11: "OF", 15: "15"])
                     .font(Font.system(size: 8, weight: .bold))
                     .frame(width: 3.24 * digitSize)
                     .disabled(!isKeyboardFocused)
@@ -54,10 +45,29 @@ struct ContentView: View {
             memory.st(at: 0xfffffc, dword: 0xdeadc0de)
         }
 
+        HStack {
+            Text("#")
+            NumericField(title: "Memory address", value: $address, radix: 16)
+                .border(Color(.systemGray4))
+            Button(action: {
+                address = memory.count
+            }, label: {
+                Label("", systemImage: "backward.end.fill")
+                    .rotationEffect(Angle(degrees: 90))
+            })
+            Button(action: {
+                address = 0
+            }, label: {
+                Label("", systemImage: "forward.end.fill")
+                    .rotationEffect(Angle(degrees: 90))
+            })
+        }
+        .foregroundStyle(.primary)
+
         LazyList(
             items: memory,
             itemsPerRow: 4,
-            startWithItem: startWithAddress,
+            startWithItem: address,
             reverseOrder: true,
             rowHeight: 32
         ) { index, items in
@@ -73,14 +83,5 @@ struct ContentView: View {
                 }
             }
         }
-    }
-}
-
-extension String {
-    func filterHexCharacters() -> String {
-        self.uppercased().filter { "0123456789ABCDEF".contains($0) }
-    }
-    func removeLeadingZeroes() -> String {
-        self.replacingOccurrences(of: "^0+", with: "", options: .regularExpression)
     }
 }
