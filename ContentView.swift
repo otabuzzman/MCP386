@@ -3,18 +3,30 @@ import SwiftUI
 import Free86
 
 struct ContentView: View {
-    @State var input = "0"
-    @State var value: UInt16 = 0
+    @State var value: UInt32 = 0
 
     @State var memory: MemoryIO<DWord> = .init(capacity: 16 * 1024 * 1024)
     @State var address = 0
 
     @FocusState var isKeyboardFocused: Bool
 
-    var body: some View {
-        ZStack {
-            let digitSize: Double = 96
+    var displayFontSize: Double {
+        56
+    }
+    var memoryFontSize: Double {
+        24
+    }
 
+    var body: some View {
+        VStack {
+            DSEG7Display(value: value, size: displayFontSize)
+            BinaryDisplay(value: $value)
+                .font(Font.system(size: 11, weight: .regular))
+                .frame(width: Double(MemoryLayout.size(ofValue: value)) * 1.62 * displayFontSize)
+                .disabled(!isKeyboardFocused)
+        }
+
+        ZStack {
             /// invisible TextField for keyboard focus
             NumericField(value: $value, radix: 16)
                 .focused($isKeyboardFocused)
@@ -22,10 +34,10 @@ struct ContentView: View {
                 .opacity(0)
                 .frame(width: 1, height: 1)
             VStack {
-                DSEG7Display(value: value, size: digitSize)
-                BinaryDisplay(value: $value, label: [0: "CF", 2: "PF", 4: "AF", 6: "ZF", 7: "SF", 11: "OF", 15: "15"])
-                    .font(Font.system(size: 8, weight: .bold))
-                    .frame(width: 3.24 * digitSize)
+                DSEG7Display(value: value, size: displayFontSize)
+                BinaryDisplay(value: $value, label: [0: "CF", 2: "PF", 4: "AF", 6: "ZF", 7: "SF", 11: "OF", 31: "31"])
+                    .font(Font.system(size: 11, weight: .regular))
+                    .frame(width: Double(MemoryLayout.size(ofValue: value)) * 1.62 * displayFontSize)
                     .disabled(!isKeyboardFocused)
             }
         }
@@ -64,24 +76,39 @@ struct ContentView: View {
         }
         .foregroundStyle(.primary)
 
-        LazyList(
-            items: memory,
-            itemsPerRow: 4,
-            startWithItem: address,
-            reverseOrder: true,
-            rowHeight: 32
-        ) { index, items in
-            HStack {
-                let digitSize: Double = 24
-
-                Text(String(format: "#%08X", index))
-                    .font(.system(size: 1.1 * digitSize).monospaced())
-                HStack(spacing: 0) {
-                    ForEach(items, id: \.self) { byte in
-                        DSEG7Display<UInt8>(value: byte, size: digitSize)
+        VStack {
+            LazyList(
+                items: memory,
+                itemsPerRow: 4,
+                startWithItem: address,
+                reverseOrder: true,
+                rowHeight: 32
+            ) { index, items in
+                HStack {
+                    Text(String(format: "#%08X", index))
+                        .font(
+                            .system(size: 1.1 * memoryFontSize)
+                            .monospaced()
+                        )
+                    Spacer()
+                    HStack(spacing: 0) {
+                        ForEach(items, id: \.self) { byte in
+                            DSEG7Display<UInt8>(value: byte, size: memoryFontSize)
+                        }
+                    }
+                }
+            }
+            HStack(spacing: 0) {
+                Spacer()
+                ForEach(0..<4, id: \.self) { digit in
+                    ZStack {
+                        DSEG7Display<UInt8>(value: 8, size: memoryFontSize)
+                            .opacity(0)
+                        Text("+\(digit)")
                     }
                 }
             }
         }
+        .padding(.horizontal)
     }
 }
