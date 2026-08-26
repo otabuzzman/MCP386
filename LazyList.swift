@@ -130,7 +130,7 @@ struct LazyList<Items: RandomAccessCollection, Content: View>: View {
         if items.isEmpty { return 0 }
         let clamped = min(itemIndex, items.count - 1)
         if reverseOrder {
-            return (items.count - itemsPerRow - clamped - 1) / itemsPerRow
+            return (items.count - itemsPerRow - clamped) / itemsPerRow
         } else {
             return clamped / itemsPerRow
         }
