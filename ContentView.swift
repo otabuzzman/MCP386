@@ -10,11 +10,16 @@ struct ContentView: View {
 
     @FocusState var isKeyboardFocused: Bool
 
+    @Environment(\.horizontalSizeClass) var horizontalSizeClass
+
     var displayFontSize: Double {
-        56
+        horizontalSizeClass == .compact ? 56 : 56
     }
-    var memoryFontSize: Double {
-        24
+    var addressFontSize: Double {
+        1.1 * elementFontSize
+    }
+    var elementFontSize: Double {
+        horizontalSizeClass == .compact ? 24 : 24
     }
 
     var body: some View {
@@ -87,13 +92,13 @@ struct ContentView: View {
                 HStack {
                     Text(String(format: "#%08X", index))
                         .font(
-                            .system(size: 1.1 * memoryFontSize)
+                            .system(size: addressFontSize)
                             .monospaced()
                         )
                     Spacer()
                     HStack(spacing: 0) {
                         ForEach(items, id: \.self) { byte in
-                            DSEG7Display<UInt8>(value: byte, size: memoryFontSize)
+                            DSEG7Display<UInt8>(value: byte, size: elementFontSize)
                         }
                     }
                 }
@@ -102,7 +107,7 @@ struct ContentView: View {
                 Spacer()
                 ForEach(0..<4, id: \.self) { digit in
                     ZStack {
-                        DSEG7Display<UInt8>(value: 8, size: memoryFontSize)
+                        DSEG7Display<UInt8>(value: 8, size: elementFontSize)
                             .opacity(0)
                         Text("+\(digit)")
                     }
