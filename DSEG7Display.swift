@@ -14,5 +14,5 @@ struct DSEG7Display<T>: View where T: FixedWidthInteger {
 }
 
 #Preview {
-    DSEG7Display<Int16>(value: 0x5a5a, size: 96)
+    DSEG7Display<UInt16>(value: 0x5a5a, size: 96)
 }

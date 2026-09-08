@@ -9,52 +9,59 @@ struct ContentView: View {
     @State var memory: MemoryIO<DWord> = .init(capacity: 16 * 1024 * 1024)
     @State var address = 0
 
+    @State var registersHeight: CGFloat = 0
+    var registersOffset: CGFloat {
+        -registersHeight + registersHeight * thisVisibleFraction
+    }
+
+    @State var thisVisibleFraction: CGFloat = 0  // 0: hidden, 1: visible
+    @State var pastVisibleFraction: CGFloat = 0
+
     var body: some View {
-        VStack {
-            DSEG7Display(value: upper, size: Constant.displayFontSize)
-            BinaryDisplay(value: $upper)
-                .font(Font.system(size: 11, weight: .regular))
-                .frame(width: Double(MemoryLayout.size(ofValue: upper)) * 1.62 * Constant.displayFontSize)
-
-            DSEG7Display(value: lower, size: Constant.displayFontSize)
-            BinaryDisplay(value: $lower, label: [0: "CF", 2: "PF", 4: "AF", 6: "ZF", 7: "SF", 11: "OF", 31: "31"])
-                .font(Font.system(size: 11, weight: .regular))
-                .frame(width: Double(MemoryLayout.size(ofValue: lower)) * 1.62 * Constant.displayFontSize)
-        }
-
-        VStack {
-            HStack(spacing: 0) {
-                Spacer()
-                ForEach(0..<4, id: \.self) { digit in
-                    ZStack {
-                        DSEG7Display<UInt8>(value: 8, size: Constant.elementFontSize)
-                            .opacity(0)
-                        Text("+\(digit)")
+        GeometryReader { geometry in
+            VStack {
+                VStack {
+                    Registers()
+                }
+                .background {
+                    GeometryReader { geometry in
+                        Color.clear
+                            .onAppear {
+                                withAnimation(.default.delay(1)) {
+                                    registersHeight = geometry.size.height
+                                }
+                            }
                     }
                 }
+                Inspector(
+                    upper: $upper,
+                    lower: $lower
+                )
+                Memory(
+                    memory: memory,
+                    address: address
+                )
             }
+            .frame(height: geometry.size.height - registersOffset)
+            .offset(y: registersOffset)
+            .gesture(moveRegisters)
+        }
+    }
 
-            LazyList(
-                items: memory,
-                itemsPerRow: 4,
-                startWithItem: address,
-                reverseOrder: true,
-                rowHeight: 32
-            ) { index, items in
-                HStack {
-                    Text(String(format: "#%08X", index))
-                        .font(
-                            .system(size: Constant.addressFontSize)
-                            .monospaced()
-                        )
-                    Spacer()
-                    HStack(spacing: 0) {
-                        ForEach(items, id: \.self) { byte in
-                            DSEG7Display<UInt8>(value: byte, size: Constant.elementFontSize)
-                        }
+    private var moveRegisters: some Gesture {
+        DragGesture()
+            .onChanged { value in
+                thisVisibleFraction = pastVisibleFraction + value.translation.height / registersHeight
+            }
+            .onEnded { value in
+                withAnimation(.spring(response: 0.32)) {
+                    if thisVisibleFraction > 1 {
+                        thisVisibleFraction = 1
+                    } else if thisVisibleFraction < 0 {
+                        thisVisibleFraction = 0
                     }
                 }
+                pastVisibleFraction = thisVisibleFraction
             }
-        }
     }
 }

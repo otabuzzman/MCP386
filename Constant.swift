@@ -28,4 +28,46 @@ struct Constant {
         return 24.0
         #endif
     }
+
+    static let bitLabelExtendedFlagsRegister: [Int:String] = [
+        0: "CF",
+        2: "PF",
+        4: "AF",
+        6: "ZF",
+        7: "SF",
+        8: "TF",
+        9: "IF",
+        10: "DF",
+        11: "OF",
+        14: "NT",
+        16: "RF",
+        17: "VM",
+        31: "31",
+        ]
+    static let bitLabelCR0: [Int:String] = [
+        0: "PE",
+        1: "MP",
+        2: "EM",
+        3: "TS",
+        4: "ET",
+        31: "PG",
+        ]
+    static let bitLabelCodeSegmentDescriptor: [Int:String] = [
+        8: "A",
+        9: "R",
+        10: "C",
+        12: "S",
+        15: "P",
+        22: "D",
+        23: "G",
+        ]
+    static let bitLabelDataSegmentDescriptor: [Int:String] = [
+        8: "A",
+        9: "W",
+        10: "E",
+        12: "S",
+        15: "P",
+        22: "D",
+        23: "G",
+        ]
 }
