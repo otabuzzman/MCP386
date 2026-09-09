@@ -46,6 +46,7 @@ struct ContentView: View {
             .offset(y: registersOffset)
             .gesture(moveRegisters)
         }
+        .clipped(antialiased: true)
     }
 
     private var moveRegisters: some Gesture {
