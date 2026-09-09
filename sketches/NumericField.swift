@@ -40,6 +40,5 @@ extension String {
 #Preview {
     @Previewable
     @State var value: UInt16 = 0
-
     NumericField<UInt16>(value: $value)
 }
