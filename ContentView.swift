@@ -21,7 +21,7 @@ struct ContentView: View {
     var body: some View {
         GeometryReader { geometry in
             VStack {
-                VStack {
+                VStack(spacing: 0) {
                     Registers(selected: $register)
                 }
                 .background {
