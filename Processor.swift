@@ -2,19 +2,17 @@ import SwiftUI
 
 import Free86
 
-@Observable
-class Processor {
-    enum Register: Int {
-        /// defined in Free86
-        // case EAX
-        // case ECX
-        // case EDX
-        // case EBX
-        // case ESP
-        // case EBP
-        // case ESI
-        // case EDI
-        case EFLAGS = 8
+struct Register {
+    enum Name: Int {
+        case EAX
+        case ECX
+        case EDX
+        case EBX
+        case ESP
+        case EBP
+        case ESI
+        case EDI
+        case EFLAGS
         case EIP
         case ES
         case CS
@@ -31,18 +29,23 @@ class Processor {
         case CR3
         case none  // must be last
     }
-    var register = [DWord](repeating: 0, count: Register.none.rawValue)
+    var value: DWord
 }
 
-extension Array where Element == DWord {
-    subscript (_ register: Processor.Register) -> Element {
+@Observable
+class Processor {
+    var register = [Register](repeating: .init(value: 0), count: Register.Name.none.rawValue)
+}
+
+extension Array where Element == Register {
+    subscript (_ register: Register.Name) -> DWord {
         get {
             assert(register != .none, "fatal error")
-            return self[register.rawValue]
+            return self[register.rawValue].value
         }
         set {
             assert(register != .none, "fatal error")
-            self[register.rawValue] = newValue
+            self[register.rawValue].value = newValue
         }
     }
 }
