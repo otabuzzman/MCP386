@@ -6,7 +6,7 @@ struct ContentView: View {
     @State var upper: UInt32 = 0
     @State var lower: UInt32 = 0
 
-    @State var memory: MemoryIO<DWord> = .init(capacity: 16 * 1024 * 1024)
+    @State var memory: MemoryIO<DWord> = .init(capacity: DWord(16 * 1024 * 1024))
     @State var address = 0
 
     @State var registersHeight: CGFloat = 0

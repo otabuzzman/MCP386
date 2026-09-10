@@ -43,6 +43,6 @@ struct Memory: View {
 
 #Preview {
     @Previewable
-    @State var memory: MemoryIO<DWord> = .init(capacity: 16 * 1024 * 1024)
+    @State var memory: MemoryIO<DWord> = .init(capacity: DWord(16 * 1024 * 1024))
     Memory(memory: memory)
 }
