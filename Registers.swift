@@ -6,9 +6,11 @@ struct Registers: View {
     var body: some View {
         @Bindable var processor = processor
 
+        Color.clear.frame(height: 32)  // pragma to catch scroll on top
         BinaryDisplay(value: $processor.cr0, label: Constant.bitLabelCR0)
             .font(Font.system(size: 11, weight: .regular))
             .frame(width: Double(MemoryLayout.size(ofValue: processor.cr0)) * 1.62 * Constant.displayFontSize)
+            .disabled(true)
         HStack {
             DSEG7Display(value: processor.cr3, size: Constant.elementFontSize)
             Spacer()

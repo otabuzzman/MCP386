@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// https://nilcoalescing.com/blog/CustomLazyListInSwiftUI
 struct LazyList<Items: RandomAccessCollection, Content: View>: View {
@@ -67,6 +68,7 @@ struct LazyList<Items: RandomAccessCollection, Content: View>: View {
                     itemsPerRow: itemsPerRow,
                     rowHeight: rowHeight
                 ) {
+                    // ScrollToTopDisabler()  // disables iOS standard behaviour
                     let rowIndex = computeRowIndex(for: startWithItem)
                     Color.clear  // invisible anchor for proxy.scrollTo
                         .frame(height: rowHeight)
@@ -187,6 +189,30 @@ struct OffsetLayout: Layout {
 
 struct LayoutIndex: LayoutValueKey {
     static let defaultValue: Int = 0
+}
+
+struct ScrollToTopDisabler: UIViewRepresentable {
+    class ScrollToTopDisabler: UIView {
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            var view: UIView? = self
+            while let parent = view?.superview {
+                if let uiScrollView = parent as? UIScrollView {
+                    uiScrollView.scrollsToTop = false
+                    break
+                }
+                view = parent
+            }
+        }
+    }
+
+    func makeUIView(context: Context) -> UIView {
+        let view = ScrollToTopDisabler()
+        view.isUserInteractionEnabled = false
+        return view
+    }
+
+    func updateUIView(_ uiView: UIView, context: Context) { }
 }
 
 #Preview {
