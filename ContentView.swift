@@ -3,6 +3,8 @@ import SwiftUI
 import Free86
 
 struct ContentView: View {
+    @Environment(Processor.self) var processor
+
     @State var upper: DWord = 0
     @State var lower: DWord = 0
 
@@ -48,6 +50,10 @@ struct ContentView: View {
             .gesture(moveRegisters)
         }
         .clipped(antialiased: true)
+        .onChange(of: register) { _, newValue in
+            guard let register = newValue else { return }
+            lower = processor.register[register]
+        }
     }
 
     private var moveRegisters: some Gesture {
