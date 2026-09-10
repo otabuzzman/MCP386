@@ -120,7 +120,6 @@ struct CompoundDisplay<T>: View where T: FixedWidthInteger {
 #Preview {
     @Previewable
     @State var digits = "0"
-
     VStack(spacing: 30) {
         CompoundDisplay<UInt16>(digits: $digits, size: 96)
     }

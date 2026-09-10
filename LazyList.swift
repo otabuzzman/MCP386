@@ -192,24 +192,22 @@ struct LayoutIndex: LayoutValueKey {
 }
 
 struct ScrollToTopDisabler: UIViewRepresentable {
-    class ScrollToTopDisabler: UIView {
+    private class ScrollToTopDisabled: UIView {
         override func didMoveToWindow() {
             super.didMoveToWindow()
-            var view: UIView? = self
-            while let parent = view?.superview {
+            var uiView: UIView? = self
+            while let parent = uiView?.superview {
                 if let uiScrollView = parent as? UIScrollView {
                     uiScrollView.scrollsToTop = false
                     break
                 }
-                view = parent
+                uiView = parent
             }
         }
     }
 
     func makeUIView(context: Context) -> UIView {
-        let view = ScrollToTopDisabler()
-        view.isUserInteractionEnabled = false
-        return view
+        ScrollToTopDisabled()
     }
 
     func updateUIView(_ uiView: UIView, context: Context) { }
