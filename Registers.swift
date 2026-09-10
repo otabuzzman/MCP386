@@ -3,6 +3,8 @@ import SwiftUI
 import Free86
 
 struct Registers: View {
+    @Binding var selected: Register.Name?
+
     @Environment(Processor.self) var processor
     
     var body: some View {
@@ -13,6 +15,7 @@ struct Registers: View {
             .font(Font.system(size: 11, weight: .regular))
             .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
             .disabled(true)
+            .selectable(value: .CR0, selected: $selected)
         HStack {
             DSEG7Display(value: processor.register[.CR3], size: Constant.elementFontSize)
             Spacer()
@@ -67,6 +70,33 @@ struct Registers: View {
             Spacer()
             DSEG7Display(value: processor.register[.EIP], size: Constant.elementFontSize)
         }
+    }
+}
+
+struct SelectableModifier: ViewModifier {
+    let value: Register.Name
+    let selected: Binding<Register.Name?>
+
+    func body(content: Content) -> some View {
+        content
+            .padding(4)
+            .background(
+                RoundedRectangle(cornerRadius: 4)
+                    .stroke(selected.wrappedValue == value ? Color.accentColor : Color.clear)
+                    .animation(.easeInOut(duration: 0.15), value: selected.wrappedValue == value)
+            )
+            .onTapGesture {
+                if selected.wrappedValue == value { return }
+                withAnimation {
+                    selected.wrappedValue = value
+                }
+            }
+    }
+}
+
+extension View {
+    func selectable(value: Register.Name, selected: Binding<Register.Name>) -> some View {
+        self.modifier(SelectableModifier(value: Register.Name, selected: Binding<Register.Name>))
     }
 }
 

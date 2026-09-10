@@ -9,11 +9,12 @@ struct ContentView: View {
     @State var memory: MemoryIO<DWord> = .init(capacity: DWord(16 * 1024 * 1024))
     @State var address = 0
 
+    @State var register: Register.Name?
+
     @State var registersHeight: CGFloat = 0
     var registersOffset: CGFloat {
         -registersHeight + registersHeight * thisVisibleFraction
     }
-
     @State var thisVisibleFraction: CGFloat = 0  // 0: hidden, 1: visible
     @State var pastVisibleFraction: CGFloat = 0
 
@@ -21,7 +22,7 @@ struct ContentView: View {
         GeometryReader { geometry in
             VStack {
                 VStack {
-                    Registers()
+                    Registers(selected: $register)
                 }
                 .background {
                     GeometryReader { geometry in

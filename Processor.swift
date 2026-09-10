@@ -27,25 +27,18 @@ struct Register {
         case CR0
         case CR2
         case CR3
-        case none  // must be last
     }
     var value: DWord
 }
 
 @Observable
 class Processor {
-    var register = [Register](repeating: .init(value: 0), count: Register.Name.none.rawValue)
+    var register = [Register](repeating: .init(value: 0), count: 23)
 }
 
 extension Array where Element == Register {
     subscript (_ register: Register.Name) -> DWord {
-        get {
-            assert(register != .none, "fatal error")
-            return self[register.rawValue].value
-        }
-        set {
-            assert(register != .none, "fatal error")
-            self[register.rawValue].value = newValue
-        }
+        get { self[register.rawValue].value }
+        set { self[register.rawValue].value = newValue }
     }
 }
