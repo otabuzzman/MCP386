@@ -3,8 +3,8 @@ import SwiftUI
 import Free86
 
 struct ContentView: View {
-    @State var upper: UInt32 = 0
-    @State var lower: UInt32 = 0
+    @State var upper: DWord = 0
+    @State var lower: DWord = 0
 
     @State var memory: MemoryIO<DWord> = .init(capacity: DWord(16 * 1024 * 1024))
     @State var address = 0

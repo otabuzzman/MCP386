@@ -1,8 +1,10 @@
 import SwiftUI
 
+import Free86
+
 struct Inspector: View {
-    @Binding var upper: UInt32
-    @Binding var lower: UInt32
+    @Binding var upper: DWord
+    @Binding var lower: DWord
 
     @Environment(Processor.self) var processor
 
@@ -12,15 +14,15 @@ struct Inspector: View {
         DSEG7Display(value: upper, size: Constant.displayFontSize)
         BinaryDisplay(value: $upper)
             .font(Font.system(size: 11, weight: .regular))
-            .frame(width: Double(MemoryLayout.size(ofValue: upper)) * 1.62 * Constant.displayFontSize)
+            .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
 
         DSEG7Display(value: lower, size: Constant.displayFontSize)
         BinaryDisplay(value: $lower)
             .font(Font.system(size: 11, weight: .regular))
-            .frame(width: Double(MemoryLayout.size(ofValue: lower)) * 1.62 * Constant.displayFontSize)
-        BinaryDisplay(value: $processor.eflags, label: Constant.bitLabelExtendedFlagsRegister)
+            .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
+        BinaryDisplay(value: $processor.register[.EFLAGS], label: Constant.bitLabelExtendedFlagsRegister)
             .font(Font.system(size: 11, weight: .regular))
-            .frame(width: Double(MemoryLayout.size(ofValue: processor.eflags)) * 1.62 * Constant.displayFontSize)
+            .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
     }
 }
 

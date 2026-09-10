@@ -4,16 +4,17 @@ import Free86
 
 @Observable
 class Processor {
-    enum Register {
-        case EAX
-        case ECX
-        case EDX
-        case EBX
-        case ESP
-        case EBP
-        case ESI
-        case EDI
-        case EFLAGS
+    enum Register: Int {
+        /// defined in Free86
+        // case EAX
+        // case ECX
+        // case EDX
+        // case EBX
+        // case ESP
+        // case EBP
+        // case ESI
+        // case EDI
+        case EFLAGS = 8
         case EIP
         case ES
         case CS
@@ -30,14 +31,14 @@ class Processor {
         case CR3
         case none  // must be last
     }
-    var register = [Dword](capacity: Register.none.rawValue)
+    var register = [DWord](repeating: 0, count: Register.none.rawValue)
 }
 
 extension Array where Element == DWord {
-    public subscript (_ register: Processor.Register) -> Element {
+    subscript (_ register: Processor.Register) -> Element {
         get {
             assert(register != .none, "fatal error")
-            self[register.rawValue]
+            return self[register.rawValue]
         }
         set {
             assert(register != .none, "fatal error")
