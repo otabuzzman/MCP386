@@ -106,9 +106,12 @@ struct SelectableModifier: ViewModifier {
                     .stroke(selected.wrappedValue == value ? Color.accentColor : Color.clear)
             )
             .onTapGesture {
-                if selected.wrappedValue == value { return }
                 withAnimation {
-                    selected.wrappedValue = value
+                    if selected.wrappedValue == value {
+                        selected.wrappedValue = nil
+                    } else {
+                        selected.wrappedValue = value
+                    }
                 }
             }
     }

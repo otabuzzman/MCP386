@@ -23,6 +23,7 @@ struct Inspector: View {
         BinaryDisplay(value: $processor.register[.EFLAGS], label: Constant.bitLabelExtendedFlagsRegister)
             .font(Font.system(size: 11, weight: .regular))
             .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
+            .disabled(true)
     }
 }
 
