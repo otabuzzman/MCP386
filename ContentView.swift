@@ -3,15 +3,11 @@ import SwiftUI
 import Free86
 
 struct ContentView: View {
-    @Environment(Processor.self) var processor
-
     @State var upper: DWord = 0
     @State var lower: DWord = 0
 
-    @State var memory: MemoryIO<DWord> = .init(capacity: DWord(16 * 1024 * 1024))
+    @State var register: FsmState?
     @State var address = 0
-
-    @State var register: Register.Name?
 
     @State var registersHeight: CGFloat = 0
     var registersOffset: CGFloat {
@@ -41,7 +37,6 @@ struct ContentView: View {
                     lower: $lower
                 )
                 Memory(
-                    memory: memory,
                     address: address
                 )
             }
@@ -50,10 +45,6 @@ struct ContentView: View {
             .gesture(moveRegisters)
         }
         .clipped(antialiased: true)
-        .onChange(of: register) { _, newValue in
-            guard let register = newValue else { return }
-            lower = processor.register[register]
-        }
     }
 
     private var moveRegisters: some Gesture {

@@ -6,10 +6,10 @@ struct Inspector: View {
     @Binding var upper: DWord
     @Binding var lower: DWord
 
-    @Environment(Processor.self) var processor
+    @Environment(Device.self) var device
 
     var body: some View {
-        @Bindable var processor = processor
+        @State var eflags = device.cpu.eflags
 
         DSEG7Display(value: upper, size: Constant.displayFontSize)
         BinaryDisplay(value: $upper)
@@ -20,7 +20,7 @@ struct Inspector: View {
         BinaryDisplay(value: $lower)
             .font(Font.system(size: 11, weight: .regular))
             .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
-        BinaryDisplay(value: $processor.register[.EFLAGS], label: Constant.bitLabelExtendedFlagsRegister)
+        BinaryDisplay(value: $eflags, label: Constant.bitLabelExtendedFlagsRegister)
             .font(Font.system(size: 11, weight: .regular))
             .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
             .disabled(true)
@@ -31,7 +31,7 @@ struct Inspector: View {
     @Previewable
     @State var upper: UInt32 = 0xcafebabe
     @State var lower: UInt32 = 0xdeadc0de
-    @State var processor = Processor()
+    @State var device = Device()
     Inspector(upper: $upper, lower: $lower)
-        .environment(processor)
+        .environment(device)
 }

@@ -2,12 +2,12 @@ import SwiftUI
 
 @main
 struct MCP386: App {
-    @State var processor = Processor()
+    @State var device = Device()
 
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .environment(processor)
+                .environment(device)
         }
     }
 }

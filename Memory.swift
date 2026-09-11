@@ -3,8 +3,9 @@ import SwiftUI
 import Free86
 
 struct Memory: View {
-    var memory: MemoryIO<DWord>
     var address = 0
+
+    @Environment(Device.self) var device
 
     var body: some View {
         HStack(spacing: 0) {
@@ -18,7 +19,7 @@ struct Memory: View {
             }
         }
         LazyList(
-            items: memory,
+            items: device.mem,
             itemsPerRow: 4,
             startWithItem: address,
             reverseOrder: true,
@@ -43,6 +44,8 @@ struct Memory: View {
 
 #Preview {
     @Previewable
-    @State var memory: MemoryIO<DWord> = .init(capacity: DWord(16 * 1024 * 1024))
-    Memory(memory: memory)
+    @State var address = 0x4711
+    @State var device = Device()
+    Memory(address: address)
+        .environment(device)
 }

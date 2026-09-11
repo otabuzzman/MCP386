@@ -5,8 +5,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/otabuzzman/Free86.git",
       "state" : {
-        "revision" : "6291c964749f559c7c645350aa8e83512fbdeb52",
-        "version" : "1.0.1"
+        "revision" : "446beddda91d4d714e974c95de9863eb1d0b7a46",
+        "version" : "1.0.2"
       }
     }
   ],
