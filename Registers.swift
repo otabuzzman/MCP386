@@ -3,10 +3,10 @@ import SwiftUI
 import Free86
 
 struct Registers: View {
-    @Binding var selected: FsmState?
-
     @Environment(Device.self) var device
-    
+
+    @State var selected: FsmState?
+
     var body: some View {
         @State var cr0 = device.cpu.cr0
 
@@ -126,7 +126,6 @@ extension View {
 #Preview {
     @Previewable
     @State var device = Device()
-    @State var selected: FsmState?
-    Registers(selected: $selected)
+    Registers()
         .environment(device)
 }

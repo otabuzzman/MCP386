@@ -6,9 +6,6 @@ struct ContentView: View {
     @State var upper: DWord = 0
     @State var lower: DWord = 0
 
-    @State var register: FsmState?
-    @State var address = 0
-
     @State var registersHeight: CGFloat = 0
     var registersOffset: CGFloat {
         -registersHeight + registersHeight * thisVisibleFraction
@@ -20,7 +17,7 @@ struct ContentView: View {
         GeometryReader { geometry in
             VStack {
                 VStack(spacing: 0) {
-                    Registers(selected: $register)
+                    Registers()
                 }
                 .background {
                     GeometryReader { geometry in
@@ -36,9 +33,7 @@ struct ContentView: View {
                     upper: $upper,
                     lower: $lower
                 )
-                Memory(
-                    address: address
-                )
+                Memory()
             }
             .frame(height: geometry.size.height - registersOffset)
             .offset(y: registersOffset)
