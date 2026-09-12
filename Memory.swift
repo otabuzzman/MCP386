@@ -5,6 +5,8 @@ import Free86
 struct Memory: View {
     @Environment(Device.self) var device
 
+    @State var selected: DWord?
+    
     var body: some View {
         HStack(spacing: 0) {
             Spacer()
@@ -36,6 +38,7 @@ struct Memory: View {
                     }
                 }
             }
+            .selectable(value: DWord(index), selected: $selected)
         }
     }
 }
