@@ -6,9 +6,9 @@ struct ContentView: View {
     @State var upper: DWord = 0
     @State var lower: DWord = 0
 
-    @State var selectedRegister: CGFloat = 0
+    @State var registerInFocus: FsmState?
 
-    @State var selectedMemoryAdddress: DWord?
+    @State var memoryAdddressInFocus: DWord?
     @State var scrollToMemoryAdddress: DWord = 0
 
     @State var registersHeight: CGFloat = 0
@@ -22,7 +22,7 @@ struct ContentView: View {
         GeometryReader { geometry in
             VStack {
                 VStack(spacing: 0) {
-                    Registers()
+                    Registers(selectedRegister: $registerInFocus)
                 }
                 .background {
                     GeometryReader { geometry in
@@ -38,7 +38,7 @@ struct ContentView: View {
                     upper: $upper,
                     lower: $lower
                 )
-                Memory(selectedAddress: $selectedMemoryAdddress)
+                Memory(selectedAddress: $memoryAdddressInFocus)
             }
             .frame(height: geometry.size.height - registersOffset)
             .offset(y: registersOffset)

@@ -3,9 +3,9 @@ import SwiftUI
 import Free86
 
 struct Registers: View {
-    @Environment(Device.self) var device
+    @Binding var selectedRegister: FsmState?
 
-    @State var selected: FsmState?
+    @Environment(Device.self) var device
 
     var body: some View {
         @State var cr0 = device.cpu.cr0
@@ -15,81 +15,81 @@ struct Registers: View {
             .font(Font.system(size: 11, weight: .regular))
             .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
             .disabled(true)
-            .selectable(value: .CR0, selected: $selected)
+            .selectable(value: .CR0, selected: $selectedRegister)
         HStack {
             DSEG7Display(value: device.cpu.cr3, size: Constant.elementFontSize)
-                .selectable(value: .CR3, selected: $selected)
+                .selectable(value: .CR3, selected: $selectedRegister)
             Spacer()
             DSEG7Display(value: device.cpu.segs[.GS].selector, size: Constant.elementFontSize)
-                .selectable(value: .GS, selected: $selected)
+                .selectable(value: .GS, selected: $selectedRegister)
         }
         HStack {
             DSEG7Display(value: device.cpu.cr2, size: Constant.elementFontSize)
-                .selectable(value: .CR2, selected: $selected)
+                .selectable(value: .CR2, selected: $selectedRegister)
             Spacer()
             DSEG7Display(value: device.cpu.segs[.FS].selector, size: Constant.elementFontSize)
-                .selectable(value: .FS, selected: $selected)
+                .selectable(value: .FS, selected: $selectedRegister)
         }
         HStack {
             DSEG7Display(value: device.cpu.idt.selector, size: Constant.elementFontSize)
-                .selectable(value: .IDT, selected: $selected)
+                .selectable(value: .IDT, selected: $selectedRegister)
             Spacer()
             DSEG7Display(value: device.cpu.segs[.DS].selector, size: Constant.elementFontSize)
-                .selectable(value: .DS, selected: $selected)
+                .selectable(value: .DS, selected: $selectedRegister)
         }
         HStack {
             DSEG7Display(value: device.cpu.tr.selector, size: Constant.elementFontSize)
-                .selectable(value: .TR, selected: $selected)
+                .selectable(value: .TR, selected: $selectedRegister)
             Spacer()
             DSEG7Display(value: device.cpu.segs[.SS].selector, size: Constant.elementFontSize)
-                .selectable(value: .SS, selected: $selected)
+                .selectable(value: .SS, selected: $selectedRegister)
         }
         HStack {
             DSEG7Display(value: device.cpu.ldt.selector, size: Constant.elementFontSize)
-                .selectable(value: .LDT, selected: $selected)
+                .selectable(value: .LDT, selected: $selectedRegister)
             Spacer()
             DSEG7Display(value: device.cpu.segs[.CS].selector, size: Constant.elementFontSize)
-                .selectable(value: .CS, selected: $selected)
+                .selectable(value: .CS, selected: $selectedRegister)
         }
         HStack {
             DSEG7Display(value: device.cpu.gdt.selector, size: Constant.elementFontSize)
-                .selectable(value: .GDT, selected: $selected)
+                .selectable(value: .GDT, selected: $selectedRegister)
             Spacer()
             DSEG7Display(value: device.cpu.segs[.ES].selector, size: Constant.elementFontSize)
-                .selectable(value: .ES, selected: $selected)
+                .selectable(value: .ES, selected: $selectedRegister)
         }
         HStack {
             DSEG7Display(value: device.cpu.regs[.ESI], size: Constant.elementFontSize)
-                .selectable(value: .ESI, selected: $selected)
+                .selectable(value: .ESI, selected: $selectedRegister)
             Spacer()
             DSEG7Display(value: device.cpu.regs[.EBX], size: Constant.elementFontSize)
-                .selectable(value: .EBX, selected: $selected)
+                .selectable(value: .EBX, selected: $selectedRegister)
         }
         HStack {
             DSEG7Display(value: device.cpu.regs[.EDI], size: Constant.elementFontSize)
-                .selectable(value: .EDI, selected: $selected)
+                .selectable(value: .EDI, selected: $selectedRegister)
             Spacer()
             DSEG7Display(value: device.cpu.regs[.EDX], size: Constant.elementFontSize)
-                .selectable(value: .EDX, selected: $selected)
+                .selectable(value: .EDX, selected: $selectedRegister)
         }
         HStack {
             Spacer()
             DSEG7Display(value: device.cpu.regs[.ECX], size: Constant.elementFontSize)
-                .selectable(value: .ECX, selected: $selected)
+                .selectable(value: .ECX, selected: $selectedRegister)
         }
         HStack {
             DSEG7Display(value: device.cpu.regs[.EBP], size: Constant.elementFontSize)
-                .selectable(value: .EBP, selected: $selected)
+                .selectable(value: .EBP, selected: $selectedRegister)
             Spacer()
             DSEG7Display(value: device.cpu.regs[.EAX], size: Constant.elementFontSize)
-                .selectable(value: .EAX, selected: $selected)
+                .selectable(value: .EAX, selected: $selectedRegister)
         }
         HStack {
             DSEG7Display(value: device.cpu.regs[.ESP], size: Constant.elementFontSize)
-                .selectable(value: .ESP, selected: $selected)
+                .selectable(value: .ESP, selected: $selectedRegister)
             Spacer()
             DSEG7Display(value: device.cpu.eip, size: Constant.elementFontSize)
-                .selectable(value: .EIP, selected: $selected)
+                .selectable(value: .EIP, selected: $selectedRegister)
         }
     }
 }
@@ -97,6 +97,7 @@ struct Registers: View {
 #Preview {
     @Previewable
     @State var device = Device()
-    Registers()
+    @State var register: FsmState?
+    Registers(selectedRegister: $register)
         .environment(device)
 }
