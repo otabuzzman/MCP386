@@ -11,7 +11,6 @@ struct DSEG7Digit: View {
                 .foregroundStyle(Color(.systemGray6))
             /// the actual digit
             Text("\("0123456789ABCDEF"[Int(value & 0xf)])")
-                .foregroundStyle(Color.primary)
         }
         .font(.custom("DSEG7Classic-Regular", size: size))
     }

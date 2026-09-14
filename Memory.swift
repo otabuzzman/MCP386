@@ -3,10 +3,11 @@ import SwiftUI
 import Free86
 
 struct Memory: View {
+    var scrollToAddress = 0
+    @Binding var selectedAddress: DWord?
+
     @Environment(Device.self) var device
 
-    @State var selected: DWord?
-    
     var body: some View {
         HStack(spacing: 0) {
             Spacer()
@@ -21,7 +22,7 @@ struct Memory: View {
         LazyList(
             items: device.mem,
             itemsPerRow: 4,
-            startWithItem: 0,
+            startWithItem: scrollToAddress,
             reverseOrder: true,
             rowHeight: 32
         ) { index, items in
@@ -33,13 +34,19 @@ struct Memory: View {
                     )
                 Spacer()
                 HStack(spacing: 0) {
-                    ForEach(items, id: \.self) { byte in
-                        DSEG7Display<Byte>(value: byte, size: Constant.elementFontSize)
+                    ForEach(0..<4) { item in
+                        if let selectedAddress = selectedAddress {
+                            DSEG7Display<Byte>(value: items[item], size: Constant.elementFontSize)
+                                .foregroundStyle(selectedAddress == index + item ? Color.accentColor : Color.primary)
+                        } else {
+                            DSEG7Display<Byte>(value: items[item], size: Constant.elementFontSize)
+                                .foregroundStyle(Color.primary)
+                        }
                     }
                 }
             }
             .padding(.vertical, -4)  // ?
-            .selectable(value: DWord(index), selected: $selected)
+            .selectable(value: DWord(index), selected: $selectedAddress)
         }
     }
 }
@@ -47,6 +54,7 @@ struct Memory: View {
 #Preview {
     @Previewable
     @State var device = Device()
-    Memory()
+    @State var selectedAddress: DWord?
+    Memory(scrollToAddress: 0x4711, selectedAddress: $selectedAddress)
         .environment(device)
 }

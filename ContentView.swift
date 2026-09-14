@@ -6,6 +6,11 @@ struct ContentView: View {
     @State var upper: DWord = 0
     @State var lower: DWord = 0
 
+    @State var selectedRegister: CGFloat = 0
+
+    @State var selectedMemoryAdddress: DWord?
+    @State var scrollToMemoryAdddress: DWord = 0
+
     @State var registersHeight: CGFloat = 0
     var registersOffset: CGFloat {
         -registersHeight + registersHeight * thisVisibleFraction
@@ -33,7 +38,7 @@ struct ContentView: View {
                     upper: $upper,
                     lower: $lower
                 )
-                Memory()
+                Memory(selectedAddress: $selectedMemoryAdddress)
             }
             .frame(height: geometry.size.height - registersOffset)
             .offset(y: registersOffset)
