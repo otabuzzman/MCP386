@@ -34,10 +34,11 @@ struct Memory: View {
                 Spacer()
                 HStack(spacing: 0) {
                     ForEach(items, id: \.self) { byte in
-                        DSEG7Display<UInt8>(value: byte, size: Constant.elementFontSize)
+                        DSEG7Display<Byte>(value: byte, size: Constant.elementFontSize)
                     }
                 }
             }
+            .padding(.vertical, -4)  // ?
             .selectable(value: DWord(index), selected: $selected)
         }
     }
