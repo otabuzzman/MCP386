@@ -15,7 +15,6 @@ struct Inspector: View {
         BinaryDisplay(value: $upper)
             .font(Font.system(size: 11, weight: .regular))
             .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
-
         DSEG7Display(value: lower, size: Constant.displayFontSize)
         BinaryDisplay(value: $lower)
             .font(Font.system(size: 11, weight: .regular))

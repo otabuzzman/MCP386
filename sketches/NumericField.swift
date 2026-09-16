@@ -5,8 +5,7 @@ struct NumericField<T>: View where T: FixedWidthInteger {
     @Binding var value: T
     var radix = 10
     
-    @State
-    private var input = ""
+    @State private var input = ""
     
     var body: some View {
         TextField(title, text: $input)
@@ -40,5 +39,5 @@ extension String {
 #Preview {
     @Previewable
     @State var value: UInt16 = 0
-    NumericField<UInt16>(value: $value)
+    NumericField(value: $value)
 }

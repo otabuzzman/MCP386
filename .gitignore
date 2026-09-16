@@ -6,3 +6,4 @@ _out*
 .vscode
 build/
 /exe/
+Package.resolved

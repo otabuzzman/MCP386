@@ -13,7 +13,7 @@ struct Memory: View {
             Spacer()
             ForEach(0..<4, id: \.self) { digit in
                 ZStack {
-                    DSEG7Display<UInt8>(value: 8, size: Constant.elementFontSize)
+                    DSEG7Display<Byte>(value: 8, size: Constant.elementFontSize)
                         .opacity(0)
                     Text("+\(digit)")
                 }
