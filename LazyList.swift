@@ -214,8 +214,7 @@ struct ScrollToTopDisabler: UIViewRepresentable {
 }
 
 #Preview {
-    @Previewable
-    @State var items: [UInt8] = (0..<1024 * 1024).enumerated().map { index, _ in .init(0x42) }
+    @Previewable @State var items: [UInt8] = (0..<1024 * 1024).enumerated().map { index, _ in .init(0x42) }
     LazyList(
         items: items,
         itemsPerRow: 4,

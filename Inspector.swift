@@ -27,10 +27,9 @@ struct Inspector: View {
 }
 
 #Preview {
-    @Previewable
-    @State var upper: UInt32 = 0xcafebabe
-    @State var lower: UInt32 = 0xdeadc0de
-    @State var device = Device()
+    @Previewable @State var upper: UInt32 = 0xcafebabe
+    @Previewable @State var lower: UInt32 = 0xdeadc0de
+    @Previewable @State var device = Device()
     Inspector(upper: $upper, lower: $lower)
         .environment(device)
 }

@@ -1,17 +1,15 @@
 import SwiftUI
 
-struct NumericValue<T, FocusOverlay>: View
-where
-    T: FixedWidthInteger,
-    FocusOverlay: View
-{
+struct NumericValue<T, V>: View where T: FixedWidthInteger, V: View {
     @Binding var value: T
-    let focus: FocusState<Bool>.Binding
-
     var radix = 10
+    let focused: FocusState<Bool>.Binding
 
     @ViewBuilder
-    let focusOverlay: (_ isFocused: Bool, _ setFocus: @escaping (Bool) -> Void) -> FocusOverlay
+    let focusControlOverlay: (
+        _ isFocused: Bool,
+        _ setFocus: @escaping (Bool) -> Void
+    ) -> V
 
     @State private var input = ""
 
@@ -21,62 +19,46 @@ where
             TextField("", text: $input)
                 .keyboardType(.asciiCapable)
                 .autocorrectionDisabled()
-                .textInputAutocapitalization(.characters)
-                .focused(focus)
-                .frame(width: 1, height: 1)
-                .opacity(0.01)
-
-
-            // Caller-controlled focus UI.
-            focusOverlay(focus.wrappedValue) { focused in
-                focus.wrappedValue = focused
+                .focused(focused)
+                .opacity(0)
+                .frame(width: 0, height: 0)
+            focusControlOverlay(focused.wrappedValue) {
+                self.focused.wrappedValue = $0
             }
         }
-        .onAppear {
-            input = String(value, radix: radix).uppercased()
-        }
         .onChange(of: input) { _, newValue in
-            let filtered = String(
-                newValue
+            let input = String(newValue
                     .filterNumCharacters(radix: radix)
                     .removeLeadingZeroes()
                     .suffix(MemoryLayout<T>.size * 2)
             )
-
-            if filtered != newValue {
-                input = filtered
-            }
-
-            value = T(filtered, radix: radix) ?? 0
+            if self.input == input { return }
+            value = T(input, radix: radix) ?? 0
         }
         .onChange(of: value) { _, newValue in
-            let newInput = String(newValue, radix: radix).uppercased()
-
-            if newInput != input {
-                input = newInput
-            }
+            let input = String(newValue, radix: radix).uppercased()
+            if self.input == input { return }
+            self.input = input
+        }
+        .onAppear {
+            input = String(value, radix: radix).uppercased()
         }
     }
 }
 
 #Preview {
-    @Previewable @State var value: UInt16 = 0x1234
+    @Previewable @State var value: UInt16 = 0x4711
     @Previewable @FocusState var focused: Bool
-
-    NumericValue(
-        value: $value,
-        focus: $focused,
-        radix: 16
-    ) { isFocused, setFocus in
-        // Visible value representation.
-        Text(String(value).uppercased())
-
-        Button {
-            setFocus(!isFocused)
-        } label: {
-            RoundedRectangle(cornerRadius: 4)
-                .stroke(isFocused ? .blue : .gray)
-        }
+    NumericValue(value: $value, radix: 16, focused: $focused) { isFocused, setFocus in
+        Text(String(value, radix: 16).uppercased())
+            .padding(12)
+            .background(
+                RoundedRectangle(cornerRadius: 4)
+                    .stroke(isFocused ? .blue : .gray)
+            )
+            .onTapGesture {
+                setFocus(!isFocused)
+            }
     }
     .frame(width: 100, height: 40)
 }

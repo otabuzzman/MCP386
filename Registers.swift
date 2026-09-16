@@ -71,9 +71,8 @@ struct Registers: View {
 }
 
 #Preview {
-    @Previewable
-    @State var device = Device()
-    @State var register: FsmState?
+    @Previewable @State var device = Device()
+    @Previewable @State var register: FsmState?
     Registers(selectedRegister: $register)
         .environment(device)
 }

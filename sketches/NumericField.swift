@@ -12,11 +12,20 @@ struct NumericField<T>: View where T: FixedWidthInteger {
             .keyboardType(.asciiCapable)
             .autocorrectionDisabled()
             .onChange(of: input) { _, newValue in
-                input = String(newValue
+                let input = String(newValue
                     .filterNumCharacters(radix: radix)
                     .removeLeadingZeroes()
                     .suffix(MemoryLayout<T>.size * 2))
+                if self.input == input { return }
                 value = T(input, radix: radix) ?? 0
+            }
+            .onChange(of: value) { _, newValue in
+                let input = String(newValue, radix: radix).uppercased()
+                if self.input == input { return }
+                self.input = input
+            }
+            .onAppear {
+                input = String(value, radix: radix).uppercased()
             }
     }
 }
@@ -37,7 +46,6 @@ extension String {
 }
 
 #Preview {
-    @Previewable
-    @State var value: UInt16 = 0
-    NumericField(value: $value)
+    @Previewable @State var value: UInt16 = 0x4711
+    NumericField(value: $value, radix: 16)
 }

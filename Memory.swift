@@ -52,9 +52,8 @@ struct Memory: View {
 }
 
 #Preview {
-    @Previewable
-    @State var device = Device()
-    @State var address: DWord?
+    @Previewable @State var device = Device()
+    @Previewable @State var address: DWord?
     Memory(scrollToAddress: 0x4711, selectedAddress: $address)
         .environment(device)
 }
