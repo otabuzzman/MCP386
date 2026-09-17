@@ -9,8 +9,6 @@ struct Inspector: View {
     @Environment(Device.self) var device
 
     var body: some View {
-        @State var eflags = device.cpu.eflags
-
         DSEG7Display(value: upper, size: Constant.displayFontSize)
         BinaryDisplay(value: $upper)
             .font(Font.system(size: 11, weight: .regular))
@@ -19,7 +17,7 @@ struct Inspector: View {
         BinaryDisplay(value: $lower)
             .font(Font.system(size: 11, weight: .regular))
             .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
-        BinaryDisplay(value: $eflags, label: Constant.bitLabelExtendedFlagsRegister)
+        BinaryDisplay(value: .constant(device.cpu.eflags), label: Constant.bitLabelExtendedFlagsRegister)
             .font(Font.system(size: 11, weight: .regular))
             .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
             .disabled(true)

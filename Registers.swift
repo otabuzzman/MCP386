@@ -8,10 +8,8 @@ struct Registers: View {
     @Environment(Device.self) var device
 
     var body: some View {
-        @State var cr0 = device.cpu.cr0
-
         Color.clear.frame(height: 32)  // pragma to prevent scroll on top
-        BinaryDisplay(value: $cr0, label: Constant.bitLabelCR0)
+        BinaryDisplay(value: .constant(device.cpu.cr0), label: Constant.bitLabelCR0)
             .font(Font.system(size: 11, weight: .regular))
             .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
             .disabled(true)

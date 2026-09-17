@@ -16,8 +16,7 @@ struct LazyList<Items: RandomAccessCollection, Content: View>: View {
         return (items.count + itemsPerRow - 1) / itemsPerRow
     }
 
-    @State
-    private var visibleRowIndices: Range<Int> = 0..<1
+    @State private var visibleRowIndices: Range<Int> = 0..<1
 
     struct RowRecord: Identifiable {
         let rowId: Int

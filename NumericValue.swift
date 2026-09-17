@@ -11,6 +11,8 @@ struct NumericValue<T, V>: View where T: FixedWidthInteger, V: View {
         _ setFocus: @escaping (Bool) -> Void
     ) -> V
 
+    var refocusOnSubmit = true
+
     @State private var input = ""
 
     var body: some View {
@@ -43,6 +45,10 @@ struct NumericValue<T, V>: View where T: FixedWidthInteger, V: View {
         .onAppear {
             input = String(value, radix: radix).uppercased()
         }
+        .onKeyPress(.return) {
+            focused.wrappedValue = refocusOnSubmit
+            return .handled
+        }
     }
 }
 
@@ -51,14 +57,14 @@ struct NumericValue<T, V>: View where T: FixedWidthInteger, V: View {
     @Previewable @FocusState var focused: Bool
     NumericValue(value: $value, radix: 16, focused: $focused) { isFocused, setFocus in
         Text(String(value, radix: 16).uppercased())
+            .font(.system(size: 96))
             .padding(12)
             .background(
-                RoundedRectangle(cornerRadius: 4)
+                RoundedRectangle(cornerRadius: 12)
                     .stroke(isFocused ? .blue : .gray)
             )
             .onTapGesture {
                 setFocus(!isFocused)
             }
     }
-    .frame(width: 100, height: 40)
 }
