@@ -6,7 +6,7 @@ struct ContentView: View {
     @State var upper: DWord = 0
     @State var lower: DWord = 0
 
-    @State var registerInFocus: FsmState?
+    @State var registerInFocus: Registers.Name?
 
     @State var memoryAdddressInFocus: DWord?
     @State var scrollToMemoryAdddress: DWord = 0

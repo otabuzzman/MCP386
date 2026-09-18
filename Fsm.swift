@@ -1,29 +1,16 @@
 enum FsmState: Int {
-    case EAX,
-         ECX,
-         EDX,
-         EBX,
-         ESP,
-         EBP,
-         ESI,
-         EDI,
-         EFLAGS,
-         EIP,
-         ES,
-         CS,
-         SS,
-         DS,
-         FS,
-         GS,
-         GDT,
-         LDT,
-         TR,
-         IDT,
-         CR0,
-         CR2,
-         CR3
+    case SBM
 }
 
 extension FsmState: Identifiable {
-    var id: Int { self.rawValue }
+    var id: Int { rawValue }
+}
+
+extension FsmState: CustomStringConvertible {
+    var description: String {
+        switch self {
+        case .SBM:
+            return "substitute memory (SBM)"
+        }
+    }
 }
