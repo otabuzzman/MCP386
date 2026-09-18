@@ -11,6 +11,7 @@ struct NumericValue<T, V>: View where T: FixedWidthInteger, V: View {
         _ setFocus: @escaping (Bool) -> Void
     ) -> V
 
+    var customInputFilter: (String) -> String = { $0 }
     var onSubmitPerform: (() -> Void)? = nil
 
     @State private var input = ""
@@ -29,11 +30,12 @@ struct NumericValue<T, V>: View where T: FixedWidthInteger, V: View {
             }
         }
         .onChange(of: input) { _, newValue in
-            let input = String(newValue
+            var input = String(newValue
                     .filterNumCharacters(radix: radix)
                     .removeLeadingZeroes()
                     .suffix(MemoryLayout<T>.size * 2)
             )
+            input = customInputFilter(input)
             if self.input == input { return }
             value = T(input, radix: radix) ?? 0
         }
@@ -67,6 +69,8 @@ struct NumericValue<T, V>: View where T: FixedWidthInteger, V: View {
             .onTapGesture {
                 setFocus(!isFocused)
             }
+    } customInputFilter: {
+        String($0.suffix(2))
     } onSubmitPerform: {
         print("submitted")
     }
