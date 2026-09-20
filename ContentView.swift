@@ -5,13 +5,8 @@ import Free86
 struct ContentView: View {
     @State var appFsm = Fsm(startWithState: .SBM)
 
-    @State var upper: DWord = 0
-    @State var lower: DWord = 0
-
+    /// registers panel
     @State var registerInFocus: Registers.Name?
-
-    @State var memoryAdddressInFocus: DWord?
-    @State var scrollToMemoryAdddress: DWord = 0
 
     @State var registersHeight: CGFloat = 0
     var registersOffset: CGFloat {
@@ -19,6 +14,14 @@ struct ContentView: View {
     }
     @State var thisVisibleFraction: CGFloat = 0  // 0: hidden, 1: visible
     @State var pastVisibleFraction: CGFloat = 0
+
+    /// inspector panel
+    @State var upper: DWord = 0
+    @State var lower: DWord = 0
+
+    /// memory panel
+    @State var memoryAdddressInFocus: DWord?
+    @State var scrollToMemoryAdddress: DWord = 0
 
     init() {
         try? appFsm.transition(event: .UME)
