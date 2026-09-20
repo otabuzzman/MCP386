@@ -66,7 +66,7 @@ extension FsmError: LocalizedError {
     }
 }
 
-class Fsm: ObservableObject {
+class Fsm {
 #if DEBUG
     private var trace = true
 #else

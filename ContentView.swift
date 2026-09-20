@@ -3,7 +3,7 @@ import SwiftUI
 import Free86
 
 struct ContentView: View {
-    @StateObject var appFsm = Fsm(startWithState: .SBM)
+    @State var appFsm = Fsm(startWithState: .SBM)
 
     @State var upper: DWord = 0
     @State var lower: DWord = 0
