@@ -8,7 +8,6 @@ struct Constant {
         } else {
             return 56.0
         }
-
         #else
         return 96.0
         #endif
@@ -23,7 +22,6 @@ struct Constant {
         } else {
             return 24.0
         }
-
         #else
         return 24.0
         #endif

@@ -8,13 +8,13 @@ extension FsmState: CustomStringConvertible {
     var description: String {
         switch self {
         case .SBM:
-            return "substitute memory state (SBM)"
+            return "SBM"  // substitute memory
         case .EXC:
-            return "examine common register state (EXC)"
+            return "EXC"  // examine common register
         case .EXS:
-            return "examine segment register state (EXS)"
+            return "EXS"  // examine segment register
         case .EXI:
-            return "examine EIP register state (EXI)"
+            return "EXI"  // examine EIP register
         }
     }
 }
@@ -27,7 +27,7 @@ extension FsmEvent: CustomStringConvertible {
     var description: String {
         switch self {
         case .UME:
-            return "update memory element event (UME)"
+            return "UME"  // update memory element
         }
     }
 }
@@ -94,11 +94,12 @@ class Fsm: ObservableObject {
     @discardableResult func pop() -> Any { eaParam.pop() }
 
     func transition(event: FsmEvent) throws {
-        let s = (hState.peek() as! FsmState).rawValue
+        let state = (hState.peek() as! FsmState)
+        let s = state.rawValue
         let e = event.rawValue
 
         if trace {
-            print("state \(s) received event \(e) : ", terminator: "")
+            print("\(state) state received \(event) event : ", terminator: "")
         }
 
         self.hEvent.push(event)

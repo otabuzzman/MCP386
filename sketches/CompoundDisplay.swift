@@ -7,7 +7,7 @@ struct CompoundDisplay<T>: View where T: FixedWidthInteger {
     var bitIndicatorControl: BitIndicatorControl = .show
 
     private let totalNumberOfDigits = MemoryLayout<T>.size * 2
-    
+
     enum BitIndicatorControl {
         case show
         case hide
@@ -96,7 +96,7 @@ struct CompoundDisplay<T>: View where T: FixedWidthInteger {
             digits = String(currentDigits)
         }
     }
-    
+
     private func getDigit(at index: Int) -> String {
         let emptyDigits = totalNumberOfDigits - digits.count
         if index < emptyDigits {

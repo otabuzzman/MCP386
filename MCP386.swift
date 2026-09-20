@@ -3,18 +3,15 @@ import Foundation
 
 @main
 struct MCP386: App {
-    @StateObject var appFsm = Fsm(startWithState: .SBM)
     @State var device = Device()
 
     init() {
         UserDefaults.standard.registerDefaultsFromPlist()
-        try? appFsm.transition(event: .UME)
     }
 
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .environmentObject(appFsm)
                 .environment(device)
         }
     }

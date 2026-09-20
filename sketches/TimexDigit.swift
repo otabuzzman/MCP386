@@ -6,7 +6,7 @@ public struct TimexDigit: View {
         case rounded
         case square
     }
-    
+
     private static let segmentMap: [Int: [Bool]] = [
         // a,      b,     c,     d,     e,     f,     g
         0: [true,  true,  true,  true,  true,  true,  false],
@@ -20,7 +20,7 @@ public struct TimexDigit: View {
         8: [true,  true,  true,  true,  true,  true,  true ],
         9: [true,  true,  true,  true,  false, true,  true ]
     ]
-    
+
     public var value: Int
     public var onColor: Color
     public var offColor: Color
@@ -28,10 +28,10 @@ public struct TimexDigit: View {
     public var style: Style
     public var aspectRatio: CGFloat
     public var slantDegrees: CGFloat
-    
+
     public var showsDecimalPoint: Bool
     public var decimalPointColor: Color
-    
+
     public init(value: Int,
                 onColor: Color = .red,
                 offColor: Color = .red.opacity(0.2),
@@ -51,7 +51,7 @@ public struct TimexDigit: View {
         self.showsDecimalPoint = showsDecimalPoint
         self.decimalPointColor = decimalPointColor ?? onColor
     }
-    
+
     public var body: some View {
         GeometryReader { proxy in
             let w = proxy.size.width
@@ -59,11 +59,11 @@ public struct TimexDigit: View {
             let thickness = lineWidth
             let radius: CGFloat = style == .rounded ? thickness / 2 : 0
             let on = Self.segmentMap[value.clamped(to: 0...9)] ?? Array(repeating: false, count: 7)
-            
+
             let shear = slantDegrees * .pi / 180
             let shearTransform = CGAffineTransform(a: 1, b: 0, c: tan(shear), d: 1, tx: 0, ty: 0)
             let extraPadding = abs(tan(shear)) * h / 2
-            
+
             ZStack {
                 /// aegment a (top)
                 segmentHorizontal(x: thickness, y: thickness/2, width: w - 2*thickness, thickness: thickness, radius: radius)
@@ -102,14 +102,14 @@ public struct TimexDigit: View {
         .aspectRatio(aspectRatio, contentMode: .fit)
         .accessibilityLabel(Text("Digit \(value)"))
     }
-    
+
     private func segmentHorizontal(x: CGFloat, y: CGFloat, width: CGFloat, thickness: CGFloat, radius: CGFloat) -> some InsettableShape {
         RoundedRectangle(cornerRadius: radius)
             .inset(by: 0)
             .path(in: CGRect(x: x, y: y - thickness/2, width: width, height: thickness))
             .asShape()
     }
-    
+
     private func segmentVertical(x: CGFloat, y: CGFloat, height: CGFloat, thickness: CGFloat, radius: CGFloat) -> some InsettableShape {
         RoundedRectangle(cornerRadius: radius)
             .inset(by: 0)
@@ -122,7 +122,7 @@ public struct TimexDigit: View {
 private struct PathShape: InsettableShape {
     var path: Path
     var insetAmount: CGFloat = 0
-    
+
     func path(in rect: CGRect) -> Path { path }
     func inset(by amount: CGFloat) -> PathShape {
         var s = self

@@ -3,6 +3,8 @@ import SwiftUI
 import Free86
 
 struct ContentView: View {
+    @StateObject var appFsm = Fsm(startWithState: .SBM)
+
     @State var upper: DWord = 0
     @State var lower: DWord = 0
 
@@ -17,6 +19,10 @@ struct ContentView: View {
     }
     @State var thisVisibleFraction: CGFloat = 0  // 0: hidden, 1: visible
     @State var pastVisibleFraction: CGFloat = 0
+
+    init() {
+        try? appFsm.transition(event: .UME)
+    }
 
     var body: some View {
         GeometryReader { geometry in
