@@ -10,7 +10,7 @@ struct SelectableModifier<T: Identifiable & Equatable>: ViewModifier {
     let value: T
     let selected: Binding<T?>
     var action: ((T?, T?) -> Void)?
-    
+
     func body(content: Content) -> some View {
         content
             .padding(4)

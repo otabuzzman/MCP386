@@ -31,9 +31,9 @@ struct NumericValue<T, V>: View where T: FixedWidthInteger, V: View {
         }
         .onChange(of: input) { _, newValue in
             var input = String(newValue
-                    .filterNumCharacters(radix: radix)
-                    .removeLeadingZeroes()
-                    .suffix(MemoryLayout<T>.size * 2)
+                .filterNumCharacters(radix: radix)
+                .removeLeadingZeroes()
+                .suffix(MemoryLayout<T>.size * 2)
             )
             input = customInputFilter(input)
             if self.input == input { return }
@@ -52,6 +52,21 @@ struct NumericValue<T, V>: View where T: FixedWidthInteger, V: View {
             focused.wrappedValue = true
             return .handled
         }
+    }
+}
+
+extension String {
+    func filterNumCharacters(radix: Int) -> String {
+        switch radix {
+        case 2, 8, 10, 16:
+            let allowed = String("0123456789ABCDEF".prefix(radix))
+            return uppercased().filter { allowed.contains($0) }
+        default:
+            return ""
+        }
+    }
+    func removeLeadingZeroes() -> String {
+        replacingOccurrences(of: "^0+", with: "", options: .regularExpression)
     }
 }
 
