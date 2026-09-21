@@ -2,7 +2,7 @@ import SwiftUI
 
 import Free86
 
-/// a hack
+/// hack to run code once after app start which crashes app when called in init()
 fileprivate var started = false
 
 struct ContentView: View {
@@ -28,6 +28,11 @@ struct ContentView: View {
     @State var memoryAdddressInFocus: DWord?
     @State var scrollToMemoryAdddress: DWord = 0
 
+    // init() {
+    //     appFsm.push(parameter: device)  // crashes app
+    //     try? appFsm.transition(event: .UME)
+    // }
+
     var body: some View {
         GeometryReader { geometry in
             VStack {
@@ -43,7 +48,7 @@ struct ContentView: View {
         .onAppear {
             if started { return }
             defer { started = true }
-            appFsm.push(parameter: device)  // crashes app when called in init()
+            appFsm.push(parameter: device)  // crashes app in init()
             try? appFsm.transition(event: .UME)
         }
     }

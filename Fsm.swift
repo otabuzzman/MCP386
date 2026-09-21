@@ -106,15 +106,6 @@ class Fsm {
         try eaTable[s][e]()
     }
 
-    private func eaReject() throws {
-        if trace {
-            print("rejected : ", terminator: "")
-        }
-
-        update(withState: hState.peek() as! FsmState)
-        throw FsmError.unexpectedFsmEvent
-    }
-
     private func update(withState state: FsmState, noHistory: Bool = true) {
         if noHistory {
             hState.pop()
@@ -126,5 +117,14 @@ class Fsm {
         if trace {
             print("new state \(state) (S/E history \(hState.count)/\(hEvent.count), parameter \(eaParam.count))")
         }
+    }
+
+    private func eaReject() throws {
+        if trace {
+            print("rejected : ", terminator: "")
+        }
+
+        update(withState: hState.peek() as! FsmState)
+        throw FsmError.unexpectedFsmEvent
     }
 }
