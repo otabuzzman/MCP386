@@ -2,11 +2,16 @@ import SwiftUI
 
 import Free86
 
+/// a hack
+fileprivate var started = false
+
 struct ContentView: View {
     @State var appFsm = Fsm(startWithState: .SBM)
 
+    @Environment(Device.self) var device
+
     /// registers panel
-    @State var registerInFocus: Registers.Name?
+    @State var registerInFocus: RegistersPanel.Name?
 
     @State var registersHeight: CGFloat = 0
     var registersOffset: CGFloat {
@@ -23,37 +28,55 @@ struct ContentView: View {
     @State var memoryAdddressInFocus: DWord?
     @State var scrollToMemoryAdddress: DWord = 0
 
-    init() {
-        try? appFsm.transition(event: .UME)
-    }
-
     var body: some View {
         GeometryReader { geometry in
             VStack {
-                VStack(spacing: 0) {
-                    Registers(selectedRegister: $registerInFocus)
-                }
-                .background {
-                    GeometryReader { geometry in
-                        Color.clear
-                            .onAppear {
-                                withAnimation(.default.delay(1)) {
-                                    registersHeight = geometry.size.height
-                                }
-                            }
-                    }
-                }
-                Inspector(
-                    upper: $upper,
-                    lower: $lower
-                )
-                Memory(selectedAddress: $memoryAdddressInFocus)
+                registersPanel
+                inspectorPanel
+                memoryPanel
             }
             .frame(height: geometry.size.height - registersOffset)
             .offset(y: registersOffset)
             .gesture(moveRegisters)
         }
         .clipped(antialiased: true)
+        .onAppear {
+            if started { return }
+            defer { started = true }
+            appFsm.push(parameter: device)  // crashes app when called in init()
+            try? appFsm.transition(event: .UME)
+        }
+    }
+
+    private var registersPanel: some View {
+        VStack(spacing: 0) {
+            RegistersPanel(
+                selectedRegister: $registerInFocus
+            )
+        }
+        .background {
+            GeometryReader { geometry in
+                Color.clear
+                    .onAppear {
+                        withAnimation(.default.delay(1)) {
+                            registersHeight = geometry.size.height
+                        }
+                    }
+            }
+        }
+    }
+
+    private var inspectorPanel: some View {
+        InspectorPanel(
+            upper: $upper,
+            lower: $lower
+        )
+    }
+
+    private var memoryPanel: some View {
+        MemoryPanel(
+            selectedAddress: $memoryAdddressInFocus
+        )
     }
 
     private var moveRegisters: some Gesture {

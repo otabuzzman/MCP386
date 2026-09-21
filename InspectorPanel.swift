@@ -2,7 +2,7 @@ import SwiftUI
 
 import Free86
 
-struct Inspector: View {
+struct InspectorPanel: View {
     @Binding var upper: DWord
     @Binding var lower: DWord
 
@@ -28,6 +28,6 @@ struct Inspector: View {
     @Previewable @State var upper: UInt32 = 0xcafebabe
     @Previewable @State var lower: UInt32 = 0xdeadc0de
     @Previewable @State var device = Device()
-    Inspector(upper: $upper, lower: $lower)
+    InspectorPanel(upper: $upper, lower: $lower)
         .environment(device)
 }

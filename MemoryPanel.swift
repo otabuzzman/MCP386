@@ -2,7 +2,7 @@ import SwiftUI
 
 import Free86
 
-struct Memory: View {
+struct MemoryPanel: View {
     var scrollToAddress = 0
     @Binding var selectedAddress: DWord?
 
@@ -54,6 +54,6 @@ struct Memory: View {
 #Preview {
     @Previewable @State var device = Device()
     @Previewable @State var address: DWord?
-    Memory(scrollToAddress: 0x4711, selectedAddress: $address)
+    MemoryPanel(scrollToAddress: 0x4711, selectedAddress: $address)
         .environment(device)
 }

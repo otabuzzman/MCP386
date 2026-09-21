@@ -2,9 +2,8 @@ import SwiftUI
 
 import Free86
 
-
-struct Registers: View {
-    @Binding var selectedRegister: Registers.Name?
+struct RegistersPanel: View {
+    @Binding var selectedRegister: RegistersPanel.Name?
 
     @Environment(Device.self) var device
 
@@ -69,7 +68,7 @@ struct Registers: View {
     }
 }
 
-extension Registers {
+extension RegistersPanel {
     enum Name: String, Identifiable {
         case EAX, ECX, EDX, EBX, ESP, EBP, ESI, EDI, EFLAGS, EIP, ES, CS, SS, DS, FS, GS, GDT, LDT, TR, IDT, CR0, CR2, CR3
         /// Identifiable
@@ -79,7 +78,7 @@ extension Registers {
 
 #Preview {
     @Previewable @State var device = Device()
-    @Previewable @State var register: Registers.Name?
-    Registers(selectedRegister: $register)
+    @Previewable @State var register: RegistersPanel.Name?
+    RegistersPanel(selectedRegister: $register)
         .environment(device)
 }
