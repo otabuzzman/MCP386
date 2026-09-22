@@ -3,18 +3,17 @@ import SwiftUI
 import Free86
 
 struct InspectorPanel: View {
-    @Binding var upper: DWord
-    @Binding var lower: DWord
-
     @Environment(Device.self) var device
+    @Environment(Panels.self) var panels
 
     var body: some View {
-        DSEG7Display(value: upper, size: Constant.displayFontSize)
-        BinaryDisplay(value: $upper)
+        @Bindable var panels = panels
+        DSEG7Display(value: panels.upper, size: Constant.displayFontSize)
+        BinaryDisplay(value: $panels.upper)
             .font(Font.system(size: 11, weight: .regular))
             .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
-        DSEG7Display(value: lower, size: Constant.displayFontSize)
-        BinaryDisplay(value: $lower)
+        DSEG7Display(value: panels.lower, size: Constant.displayFontSize)
+        BinaryDisplay(value: $panels.lower)
             .font(Font.system(size: 11, weight: .regular))
             .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
         BinaryDisplay(value: .constant(device.cpu.eflags), label: Constant.bitLabelExtendedFlagsRegister)
@@ -25,9 +24,9 @@ struct InspectorPanel: View {
 }
 
 #Preview {
-    @Previewable @State var upper: UInt32 = 0xcafebabe
-    @Previewable @State var lower: UInt32 = 0xdeadc0de
     @Previewable @State var device = Device()
-    InspectorPanel(upper: $upper, lower: $lower)
+    @Previewable @State var panels = Panels()
+    InspectorPanel()
         .environment(device)
+        .environment(panels)
 }

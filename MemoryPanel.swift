@@ -4,11 +4,12 @@ import Free86
 
 struct MemoryPanel: View {
     var scrollToAddress = 0
-    @Binding var selectedAddress: DWord?
 
     @Environment(Device.self) var device
+    @Environment(Panels.self) var panels
 
     var body: some View {
+        @Bindable var panels = panels
         HStack(spacing: 0) {
             Spacer()
             ForEach(0..<4, id: \.self) { digit in
@@ -35,7 +36,7 @@ struct MemoryPanel: View {
                 Spacer()
                 HStack(spacing: 0) {
                     ForEach(0..<4) { item in
-                        if let selectedAddress = selectedAddress {
+                        if let selectedAddress = panels.memoryAdddressInFocus {
                             DSEG7Display<Byte>(value: items[item], size: Constant.elementFontSize)
                                 .foregroundStyle(selectedAddress == index + item ? Color.accentColor : Color.primary)
                         } else {
@@ -46,14 +47,15 @@ struct MemoryPanel: View {
                 }
             }
             .padding(.vertical, -4)  // ?
-            .selectable(value: DWord(index), selected: $selectedAddress)
+            .selectable(value: DWord(index), selected: $panels.memoryAdddressInFocus)
         }
     }
 }
 
 #Preview {
     @Previewable @State var device = Device()
-    @Previewable @State var address: DWord?
-    MemoryPanel(scrollToAddress: 0x4711, selectedAddress: $address)
+    @Previewable @State var panels = Panels()
+    MemoryPanel(scrollToAddress: 0x4711)
         .environment(device)
+        .environment(panels)
 }

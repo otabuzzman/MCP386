@@ -2,16 +2,13 @@ import SwiftUI
 
 import Free86
 
-/// hack to run code once after app start which crashes app when called in init()
+/// hack to run code once after app start
 fileprivate var started = false
 
 struct ContentView: View {
     @State var appFsm = Fsm(startWithState: .SBM)
-
     @Environment(Device.self) var device
-
-    /// registers panel
-    @State var registerInFocus: RegistersPanel.Name?
+    @Environment(Device.self) var panels
 
     @State var registersHeight: CGFloat = 0
     var registersOffset: CGFloat {
@@ -20,16 +17,9 @@ struct ContentView: View {
     @State var thisVisibleFraction: CGFloat = 0  // 0: hidden, 1: visible
     @State var pastVisibleFraction: CGFloat = 0
 
-    /// inspector panel
-    @State var upper: DWord = 0
-    @State var lower: DWord = 0
-
-    /// memory panel
-    @State var memoryAdddressInFocus: DWord?
-    @State var scrollToMemoryAdddress: DWord = 0
-
     // init() {
     //     appFsm.push(parameter: device)  // crashes app
+    //     appFsm.push(parameter: panels)
     //     try? appFsm.transition(event: .UME)
     // }
 
@@ -37,8 +27,8 @@ struct ContentView: View {
         GeometryReader { geometry in
             VStack {
                 registersPanel
-                inspectorPanel
-                memoryPanel
+                InspectorPanel()
+                MemoryPanel()
             }
             .frame(height: geometry.size.height - registersOffset)
             .offset(y: registersOffset)
@@ -46,18 +36,18 @@ struct ContentView: View {
         }
         .clipped(antialiased: true)
         .onAppear {
+            /// hack to run code once after app start
             if started { return }
             defer { started = true }
             appFsm.push(parameter: device)  // crashes app in init()
+            appFsm.push(parameter: panels)
             try? appFsm.transition(event: .UME)
         }
     }
 
     private var registersPanel: some View {
         VStack(spacing: 0) {
-            RegistersPanel(
-                selectedRegister: $registerInFocus
-            )
+            RegistersPanel()
         }
         .background {
             GeometryReader { geometry in
@@ -69,19 +59,6 @@ struct ContentView: View {
                     }
             }
         }
-    }
-
-    private var inspectorPanel: some View {
-        InspectorPanel(
-            upper: $upper,
-            lower: $lower
-        )
-    }
-
-    private var memoryPanel: some View {
-        MemoryPanel(
-            selectedAddress: $memoryAdddressInFocus
-        )
     }
 
     private var moveRegisters: some Gesture {

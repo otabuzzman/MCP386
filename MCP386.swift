@@ -4,6 +4,7 @@ import Foundation
 @main
 struct MCP386: App {
     @State var device = Device()
+    @State var panels = Panels()
 
     init() {
         UserDefaults.standard.registerDefaultsFromPlist()
@@ -13,6 +14,7 @@ struct MCP386: App {
         WindowGroup {
             ContentView()
                 .environment(device)
+                .environment(panels)
         }
     }
 }
