@@ -1,12 +1,16 @@
 import SwiftUI
 
+import Free86
+
 enum FsmState: Int {
-    case SBM, EXC, EXS, EXI
+    case INT, SBM, EXC, EXS, EXI, FIN
 }
 
 extension FsmState: CustomStringConvertible {
     var description: String {
         switch self {
+        case .INT:
+            return "INT"  // initial state on app start
         case .SBM:
             return "SBM"  // substitute memory
         case .EXC:
@@ -15,17 +19,21 @@ extension FsmState: CustomStringConvertible {
             return "EXS"  // examine segment register
         case .EXI:
             return "EXI"  // examine EIP register
+        case .FIN:
+            return "FIN"  // final state on app exit
         }
     }
 }
 
 enum FsmEvent: Int {
-    case UME
+    case INT, UME
 }
 
 extension FsmEvent: CustomStringConvertible {
     var description: String {
         switch self {
+        case .INT:
+            return "INT"  // initialize app
         case .UME:
             return "UME"  // update memory element
         }
@@ -66,7 +74,7 @@ extension FsmError: LocalizedError {
     }
 }
 
-class Fsm {
+class Fsm: ObservableObject {
 #if DEBUG
     private var trace = true
 #else
@@ -77,11 +85,13 @@ class Fsm {
     private var hEvent = FsmHEvent()
 
     private lazy var eaTable: EaTable = [
-        /* S/E     UME     */
-        /* SBM */ [eaReject],
-        /* EXC */ [eaReject],
-        /* EXS */ [eaReject],
-        /* EXI */ [eaReject]
+        /* S/E     INT         UME     */
+        /* INT */ [eaIntInt], [eaReject],
+        /* SBM */ [eaReject], [eaReject],
+        /* EXC */ [eaReject], [eaReject],
+        /* EXS */ [eaReject], [eaReject],
+        /* EXI */ [eaReject], [eaReject],
+        /* FIN */ [eaReject], [eaReject]
     ]
 
     private var eaParam = EaParam()
@@ -126,5 +136,24 @@ class Fsm {
 
         update(withState: hState.peek() as! FsmState)
         throw FsmError.unexpectedFsmEvent
+    }
+
+    private func eaIntInt() throws {
+        let panels = eaParam.pop() as! Panels
+        let device = eaParam.pop() as! Device
+
+        // device.cpu.reset()
+
+        let cs = DWord(device.cpu.segs[.CS].selector)
+        let ip = device.cpu.eip
+        let firstAddressAfterReset = cs << 4 + ip
+        let opcodeAtFirstAddress = device.mem[firstAddressAfterReset]
+
+        /// inspector panel
+        panels.upper = firstAddressAfterReset
+        panels.lower = DWord(opcodeAtFirstAddress)
+
+        /// memory panel
+        panels.scrollToMemoryAdddress = Int(ip)
     }
 }

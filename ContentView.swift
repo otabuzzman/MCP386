@@ -6,9 +6,9 @@ import Free86
 fileprivate var started = false
 
 struct ContentView: View {
-    @State var appFsm = Fsm(startWithState: .SBM)
+    @StateObject var appFsm = Fsm(startWithState: .INT)
     @Environment(Device.self) var device
-    @Environment(Device.self) var panels
+    @Environment(Panels.self) var panels
 
     @State var registersHeight: CGFloat = 0
     var registersOffset: CGFloat {
@@ -20,7 +20,7 @@ struct ContentView: View {
     // init() {
     //     appFsm.push(parameter: device)  // crashes app
     //     appFsm.push(parameter: panels)
-    //     try? appFsm.transition(event: .UME)
+    //     try? appFsm.transition(event: .INT)
     // }
 
     var body: some View {
@@ -28,7 +28,7 @@ struct ContentView: View {
             VStack {
                 registersPanel
                 InspectorPanel()
-                MemoryPanel()
+                MemoryPanel(scrollToAddress: panels.scrollToMemoryAdddress)
             }
             .frame(height: geometry.size.height - registersOffset)
             .offset(y: registersOffset)
@@ -41,7 +41,7 @@ struct ContentView: View {
             defer { started = true }
             appFsm.push(parameter: device)  // crashes app in init()
             appFsm.push(parameter: panels)
-            try? appFsm.transition(event: .UME)
+            try? appFsm.transition(event: .INT)
         }
     }
 

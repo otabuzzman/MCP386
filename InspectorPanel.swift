@@ -8,18 +8,36 @@ struct InspectorPanel: View {
 
     var body: some View {
         @Bindable var panels = panels
-        DSEG7Display(value: panels.upper, size: Constant.displayFontSize)
-        BinaryDisplay(value: $panels.upper)
-            .font(Font.system(size: 11, weight: .regular))
-            .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
-        DSEG7Display(value: panels.lower, size: Constant.displayFontSize)
-        BinaryDisplay(value: $panels.lower)
-            .font(Font.system(size: 11, weight: .regular))
-            .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
+        VStack {
+            DSEG7Display(value: panels.upper, size: Constant.displayFontSize)
+            BinaryDisplay(value: $panels.upper)
+                .font(Font.system(size: 11, weight: .regular))
+                .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
+        }
+        .padding(.top, 8)
+        .disabled(panels.inspectorFieldInFocus != .upper)
+        .selectable(value: .upper, selected: $panels.inspectorFieldInFocus)
+        VStack {
+            DSEG7Display(value: panels.lower, size: Constant.displayFontSize)
+            BinaryDisplay(value: $panels.lower)
+                .font(Font.system(size: 11, weight: .regular))
+                .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
+        }
+        .padding(.top, 8)
+        .disabled(panels.inspectorFieldInFocus != .lower)
+        .selectable(value: .lower, selected: $panels.inspectorFieldInFocus)
         BinaryDisplay(value: .constant(device.cpu.eflags), label: Constant.bitLabelExtendedFlagsRegister)
             .font(Font.system(size: 11, weight: .regular))
             .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
             .disabled(true)
+    }
+}
+
+extension InspectorPanel {
+    enum Field: String, Identifiable {
+        case upper, lower
+        /// Identifiable
+        var id: String { rawValue }
     }
 }
 
