@@ -15,8 +15,8 @@ struct InspectorPanel: View {
                 .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
         }
         .padding(.top, 8)
-        .disabled(panels.inspectorFieldInFocus != .upper)
-        .selectable(value: .upper, selected: $panels.inspectorFieldInFocus)
+        .disabled(panels.selectedInspectorField != .upper)
+        .selectable(value: .upper, selected: $panels.selectedInspectorField)
         VStack {
             DSEG7Display(value: panels.lower, size: Constant.displayFontSize)
             BinaryDisplay(value: $panels.lower)
@@ -24,8 +24,8 @@ struct InspectorPanel: View {
                 .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
         }
         .padding(.top, 8)
-        .disabled(panels.inspectorFieldInFocus != .lower)
-        .selectable(value: .lower, selected: $panels.inspectorFieldInFocus)
+        .disabled(panels.selectedInspectorField != .lower)
+        .selectable(value: .lower, selected: $panels.selectedInspectorField)
         BinaryDisplay(value: .constant(device.cpu.eflags), label: Constant.bitLabelExtendedFlagsRegister)
             .font(Font.system(size: 11, weight: .regular))
             .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)

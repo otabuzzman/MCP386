@@ -158,11 +158,11 @@ class Fsm: ObservableObject {
         /// inspector panel
         panels.upper = firstAddressAfterReset
         panels.lower = DWord(opcodeAtFirstAddress)
-        panels.inspectorFieldInFocus = .lower
+        panels.selectedInspectorField = .lower
 
         /// memory panel
         panels.scrollToMemoryAddress = Int(ip)
-        panels.memoryAdddressInFocus = ip
+        panels.selectedMemoryAddress = ip
     }
     /// end of app-specific actions
 }

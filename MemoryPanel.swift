@@ -36,7 +36,7 @@ struct MemoryPanel: View {
                 Spacer()
                 HStack(spacing: 0) {
                     ForEach(0..<4) { item in
-                        if let selectedAddress = panels.memoryAdddressInFocus {
+                        if let selectedAddress = panels.selectedMemoryAddress {
                             DSEG7Display<Byte>(value: items[item], size: Constant.elementFontSize)
                                 .foregroundStyle(selectedAddress == index + item ? Color.accentColor : Color.primary)
                         } else {
@@ -47,7 +47,7 @@ struct MemoryPanel: View {
                 }
             }
             .padding(.vertical, -4)  // ?
-            .selectable(value: DWord(index), selected: $panels.memoryAdddressInFocus) { lhs, rhs in
+            .selectable(value: DWord(index), selected: $panels.selectedMemoryAddress) { lhs, rhs in
                 guard let rhs = rhs else { return false }
                 return lhs == rhs & ~3
             }
