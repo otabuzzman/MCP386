@@ -22,7 +22,7 @@ struct MemoryPanel: View {
         }
         LazyList(
             items: device.mem,
-            itemsPerRow: 4,
+            itemsPerRow: 4,  // DWord
             startWithItem: scrollToAddress,
             reverseOrder: true,
             rowHeight: 32
@@ -47,7 +47,10 @@ struct MemoryPanel: View {
                 }
             }
             .padding(.vertical, -4)  // ?
-            .selectable(value: DWord(index), selected: $panels.memoryAdddressInFocus)
+            .selectable(value: DWord(index), selected: $panels.memoryAdddressInFocus) { lhs, rhs in
+                guard let rhs = rhs else { return false }
+                return lhs == rhs & ~3
+            }
         }
     }
 }

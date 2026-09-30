@@ -6,7 +6,7 @@ import Free86
 fileprivate var started = false
 
 struct ContentView: View {
-    @StateObject var appFsm = Fsm(startWithState: .INT)
+    @StateObject var appFsm = Fsm(startWithState: .OFF)
     @Environment(Device.self) var device
     @Environment(Panels.self) var panels
 
@@ -28,7 +28,7 @@ struct ContentView: View {
             VStack {
                 registersPanel
                 InspectorPanel()
-                MemoryPanel(scrollToAddress: panels.scrollToMemoryAdddress)
+                MemoryPanel(scrollToAddress: panels.scrollToMemoryAddress)
             }
             .frame(height: geometry.size.height - registersOffset)
             .offset(y: registersOffset)

@@ -21,9 +21,10 @@ struct MCP386: App {
 
 extension UserDefaults {
     func registerDefaultsFromPlist(fileName: String = "Root") {
-        guard let url = Bundle.main.url(forResource: fileName, withExtension: "plist"),
-              let data = try? Data(contentsOf: url),
-              let dict = try? PropertyListSerialization.propertyList(
+        guard
+            let url = Bundle.main.url(forResource: fileName, withExtension: "plist"),
+            let data = try? Data(contentsOf: url),
+            let dict = try? PropertyListSerialization.propertyList(
                 from: data, options: [],
                 format: nil) as? [String: Any]
         else { return }

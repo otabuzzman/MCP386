@@ -2,15 +2,16 @@ import SwiftUI
 
 import Free86
 
+/// app-specific states
 enum FsmState: Int {
-    case INT, SBM, EXC, EXS, EXI, FIN
+    case OFF, SBM, EXC, EXS, EXI
 }
 
 extension FsmState: CustomStringConvertible {
     var description: String {
         switch self {
-        case .INT:
-            return "INT"  // initial state on app start
+        case .OFF:
+            return "OFF"  // app start and finish state
         case .SBM:
             return "SBM"  // substitute memory
         case .EXC:
@@ -19,14 +20,13 @@ extension FsmState: CustomStringConvertible {
             return "EXS"  // examine segment register
         case .EXI:
             return "EXI"  // examine EIP register
-        case .FIN:
-            return "FIN"  // final state on app exit
         }
     }
 }
 
+/// app-specific events
 enum FsmEvent: Int {
-    case INT, UME
+    case INT, UPM
 }
 
 extension FsmEvent: CustomStringConvertible {
@@ -34,14 +34,11 @@ extension FsmEvent: CustomStringConvertible {
         switch self {
         case .INT:
             return "INT"  // initialize app
-        case .UME:
-            return "UME"  // update memory element
+        case .UPM:
+            return "UPM"  // update memory
         }
     }
 }
-
-typealias FsmAction = () throws -> Void
-typealias EaTable = [[FsmAction]] 
 
 struct FsmHState: Stack {
     var stack = [Any]()
@@ -81,19 +78,22 @@ class Fsm: ObservableObject {
     private var trace = false
 #endif
 
-    private var hState = FsmHState()
-    private var hEvent = FsmHEvent()
+    typealias EaTable = [[FsmAction]]
+    typealias FsmAction = () throws -> Void
 
+    /// app-specific event/ action table. EaTable maps an event in the current state
+    /// on an action yielding another (not necessarily different) state.
     private lazy var eaTable: EaTable = [
-        /* S/E     INT         UME     */
-        /* INT */ [eaIntInt], [eaReject],
+        /* S/E     INT         UPM     */
+        /* OFF */ [eaOffInt], [eaReject],
         /* SBM */ [eaReject], [eaReject],
         /* EXC */ [eaReject], [eaReject],
         /* EXS */ [eaReject], [eaReject],
         /* EXI */ [eaReject], [eaReject],
-        /* FIN */ [eaReject], [eaReject]
     ]
 
+    private var hState = FsmHState()
+    private var hEvent = FsmHEvent()
     private var eaParam = EaParam()
 
     init(startWithState state: FsmState) {
@@ -138,12 +138,18 @@ class Fsm: ObservableObject {
         throw FsmError.unexpectedFsmEvent
     }
 
-    private func eaIntInt() throws {
+    /// app-specific actions
+    private func eaOffInt() throws {
         let panels = eaParam.pop() as! Panels
         let device = eaParam.pop() as! Device
 
-        // device.cpu.reset()
+        device.cpu.reset()
 
+        /// "After RESET, address lines A{31-20} are automatically asserted for instruction fetches.
+        /// This fact, together with the initial values of CS:IP, causes instruction execution to begin
+        /// at physical address FFFFFFF0H." (PM (1986), 10.2.3)
+        ///
+        /// the app treats address lines A{31-20} set to 0, and thus starts execution at FFFF0H.
         let cs = DWord(device.cpu.segs[.CS].selector)
         let ip = device.cpu.eip
         let firstAddressAfterReset = cs << 4 + ip
@@ -152,8 +158,11 @@ class Fsm: ObservableObject {
         /// inspector panel
         panels.upper = firstAddressAfterReset
         panels.lower = DWord(opcodeAtFirstAddress)
+        panels.inspectorFieldInFocus = .lower
 
         /// memory panel
-        panels.scrollToMemoryAdddress = Int(ip)
+        panels.scrollToMemoryAddress = Int(ip)
+        panels.memoryAdddressInFocus = ip
     }
+    /// end of app-specific actions
 }
