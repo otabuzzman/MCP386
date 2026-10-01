@@ -4,7 +4,7 @@ import Free86
 
 /// app-specific states
 enum FsmState: Int {
-    case OFF, SBM, EXC, EXS, EXI
+    case OFF, UPM, EXC, EXS, EXI
 }
 
 extension FsmState: CustomStringConvertible {
@@ -12,8 +12,8 @@ extension FsmState: CustomStringConvertible {
         switch self {
         case .OFF:
             return "OFF"  // app start and finish state
-        case .SBM:
-            return "SBM"  // substitute memory
+        case .UPM:
+            return "UPM"  // update memory
         case .EXC:
             return "EXC"  // examine common register
         case .EXS:
@@ -86,7 +86,7 @@ class Fsm: ObservableObject {
     private lazy var eaTable: EaTable = [
         /* S/E     INT         UPM     */
         /* OFF */ [eaOffInt], [eaReject],
-        /* SBM */ [eaReject], [eaReject],
+        /* UPM */ [eaReject], [eaReject],
         /* EXC */ [eaReject], [eaReject],
         /* EXS */ [eaReject], [eaReject],
         /* EXI */ [eaReject], [eaReject],
@@ -163,6 +163,8 @@ class Fsm: ObservableObject {
         /// memory panel
         panels.scrollToMemoryAddress = Int(ip)
         panels.selectedMemoryAddress = ip
+
+        update(withState: .UPM)
     }
     /// end of app-specific actions
 }
