@@ -6,10 +6,7 @@ struct NumericValue<T, V>: View where T: FixedWidthInteger, V: View {
     let focused: FocusState<Bool>.Binding
 
     @ViewBuilder
-    let focusControlOverlay: (
-        _ isFocused: Bool,
-        _ setFocus: @escaping (Bool) -> Void
-    ) -> V
+    let focusControlOverlay: () -> V
 
     var customInputFilter: (String) -> String = { $0 }
     var onSubmitPerform: (() -> Void)? = nil
@@ -25,9 +22,7 @@ struct NumericValue<T, V>: View where T: FixedWidthInteger, V: View {
                 .focused(focused)
                 .opacity(0)
                 .frame(width: 0, height: 0)
-            focusControlOverlay(focused.wrappedValue) {
-                self.focused.wrappedValue = $0
-            }
+            focusControlOverlay()
         }
         .onChange(of: input) { _, newValue in
             var input = String(newValue
@@ -58,16 +53,16 @@ struct NumericValue<T, V>: View where T: FixedWidthInteger, V: View {
 #Preview {
     @Previewable @State var value: UInt16 = 0x4711
     @Previewable @FocusState var focused: Bool
-    NumericValue(value: $value, radix: 16, focused: $focused) { isFocused, setFocus in
+    NumericValue(value: $value, radix: 16, focused: $focused) {
         Text(String(value, radix: 16).uppercased())
             .font(.system(size: 96))
             .padding(12)
             .background(
                 RoundedRectangle(cornerRadius: 12)
-                    .stroke(isFocused ? .blue : .gray)
+                    .stroke(focused ? .blue : .gray)
             )
             .onTapGesture {
-                setFocus(!isFocused)
+                focused.toggle()
             }
     } customInputFilter: {
         String($0.suffix(2))
