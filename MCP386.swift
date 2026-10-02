@@ -3,6 +3,7 @@ import Foundation
 
 @main
 struct MCP386: App {
+    @StateObject var appFsm = Fsm(startWithState: .OFF)
     @State var device = Device()
     @State var panels = Panels()
 
@@ -13,6 +14,7 @@ struct MCP386: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .environmentObject(appFsm)
                 .environment(device)
                 .environment(panels)
         }

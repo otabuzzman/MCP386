@@ -11,7 +11,7 @@ class Panels {
     var selectedInspectorField: InspectorPanel.Field?
     var upper: DWord = 0
     var lower: DWord = 0
-    var numberOfInputDigits = MemoryLayout<DWord>.size * 2
+    var numberOfInputDigits = 8  // DWord
 
     /// memory panel
     var selectedMemoryAddress: DWord?

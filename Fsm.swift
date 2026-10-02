@@ -85,11 +85,11 @@ class Fsm: ObservableObject {
     /// on an action yielding another (not necessarily different) state.
     private lazy var eaTable: EaTable = [
         /* S/E     INT         UPM     */
-        /* OFF */ [eaOffInt], [eaReject],
-        /* UPM */ [eaReject], [eaReject],
-        /* EXC */ [eaReject], [eaReject],
-        /* EXS */ [eaReject], [eaReject],
-        /* EXI */ [eaReject], [eaReject],
+        /* OFF */ [eaOffInt, eaReject],
+        /* UPM */ [eaReject, eaUpmUpm],
+        /* EXC */ [eaReject, eaReject],
+        /* EXS */ [eaReject, eaReject],
+        /* EXI */ [eaReject, eaReject],
     ]
 
     private var hState = FsmHState()
@@ -158,11 +158,27 @@ class Fsm: ObservableObject {
         /// inspector panel
         panels.upper = firstAddressAfterReset
         panels.lower = DWord(opcodeAtFirstAddress)
-        panels.selectedInspectorField = .lower
+        panels.numberOfInputDigits = 2  // update memory (UPM) is byte-wise
 
         /// memory panel
-        panels.scrollToMemoryAddress = Int(ip)
-        panels.selectedMemoryAddress = ip
+        panels.scrollToMemoryAddress = Int(firstAddressAfterReset)
+        panels.selectedMemoryAddress = firstAddressAfterReset
+
+        update(withState: .UPM)
+    }
+
+    private func eaUpmUpm() throws {
+        let panels = eaParam.pop() as! Panels
+        let device = eaParam.pop() as! Device
+
+        device.mem[panels.upper] = Byte(panels.lower)
+
+        /// inspector panel
+        panels.upper = panels.upper + 1
+        panels.lower = DWord(device.mem[panels.upper])
+
+        /// memory panel
+        panels.selectedMemoryAddress = panels.upper
 
         update(withState: .UPM)
     }

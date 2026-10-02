@@ -3,8 +3,25 @@ import SwiftUI
 import Free86
 
 struct InspectorPanel: View {
+    @EnvironmentObject var appFsm: Fsm
     @Environment(Device.self) var device
     @Environment(Panels.self) var panels
+
+    @FocusState var upperInFocus: Bool
+    @FocusState var lowerInFocus: Bool
+
+    private var lowerNumberValue: some View {
+        @Bindable var panels = panels
+        return NumericValue(value: $panels.lower, radix: 16, focused: $lowerInFocus) {
+            DSEG7Display(value: panels.lower, size: Constant.displayFontSize)
+        } customInputFilter: {
+            return String($0.suffix(panels.numberOfInputDigits))
+        } onSubmitPerform: {
+            appFsm.push(parameter: device)
+            appFsm.push(parameter: panels)
+            try? appFsm.transition(event: .UPM)
+        }
+    }
 
     var body: some View {
         @Bindable var panels = panels
@@ -18,7 +35,7 @@ struct InspectorPanel: View {
         .disabled(panels.selectedInspectorField != .upper)
         .selectable(value: .upper, selected: $panels.selectedInspectorField)
         VStack {
-            DSEG7Display(value: panels.lower, size: Constant.displayFontSize)
+            lowerNumberValue
             BinaryDisplay(value: $panels.lower)
                 .font(Font.system(size: 11, weight: .regular))
                 .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
@@ -26,6 +43,15 @@ struct InspectorPanel: View {
         .padding(.top, 8)
         .disabled(panels.selectedInspectorField != .lower)
         .selectable(value: .lower, selected: $panels.selectedInspectorField)
+        .onChange(of: panels.selectedInspectorField) {
+            if panels.selectedInspectorField == .lower {
+                upperInFocus = false
+                lowerInFocus = true
+            } else {
+                upperInFocus = true
+                lowerInFocus = false
+            }
+        }
         BinaryDisplay(value: .constant(device.cpu.eflags), label: Constant.bitLabelExtendedFlagsRegister)
             .font(Font.system(size: 11, weight: .regular))
             .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)

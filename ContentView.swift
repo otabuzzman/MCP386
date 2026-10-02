@@ -6,7 +6,7 @@ import Free86
 fileprivate var started = false
 
 struct ContentView: View {
-    @StateObject var appFsm = Fsm(startWithState: .OFF)
+    @EnvironmentObject var appFsm: Fsm
     @Environment(Device.self) var device
     @Environment(Panels.self) var panels
 
