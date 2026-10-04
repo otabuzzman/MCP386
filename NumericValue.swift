@@ -31,13 +31,10 @@ struct NumericValue<T, V>: View where T: FixedWidthInteger, V: View {
                 .suffix(MemoryLayout<T>.size * 2)
             )
             input = customInputFilter(input)
-            if self.input == input { return }
             value = T(input, radix: radix) ?? 0
         }
         .onChange(of: value) { _, newValue in
-            let input = String(newValue, radix: radix).uppercased()
-            if self.input == input { return }
-            self.input = input
+            input = String(newValue, radix: radix).uppercased()
         }
         .onAppear {
             input = String(value, radix: radix).uppercased()
