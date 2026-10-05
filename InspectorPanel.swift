@@ -7,12 +7,11 @@ struct InspectorPanel: View {
     @Environment(Device.self) var device
     @Environment(Panels.self) var panels
 
-    @FocusState var upperInFocus: Bool
-    @FocusState var lowerInFocus: Bool
+    @FocusState var fieldInFocus: InspectorPanel.Field?
 
     private var lowerNumberValue: some View {
         @Bindable var panels = panels
-        return NumericValue(value: $panels.lower, radix: 16, focused: $lowerInFocus) {
+        return NumericValue(value: $panels.lower, radix: 16, focused: $fieldInFocus, equals: .lower) {
             DSEG7Display(value: panels.lower, size: Constant.displayFontSize)
         } customInputFilter: {
             return String($0.suffix(panels.numberOfInputDigits))
@@ -45,11 +44,9 @@ struct InspectorPanel: View {
         .selectable(value: .lower, selected: $panels.selectedInspectorField)
         .onChange(of: panels.selectedInspectorField) {
             if panels.selectedInspectorField == .lower {
-                upperInFocus = false
-                lowerInFocus = true
+                fieldInFocus = .lower
             } else {
-                upperInFocus = true
-                lowerInFocus = false
+                fieldInFocus = .upper
             }
         }
         BinaryDisplay(value: .constant(device.cpu.eflags), label: Constant.bitLabelExtendedFlagsRegister)
@@ -68,9 +65,11 @@ extension InspectorPanel {
 }
 
 #Preview {
+    @Previewable @StateObject var appFsm = Fsm(startWithState: .OFF)
     @Previewable @State var device = Device()
     @Previewable @State var panels = Panels()
     InspectorPanel()
+        .environmentObject(appFsm)
         .environment(device)
         .environment(panels)
 }

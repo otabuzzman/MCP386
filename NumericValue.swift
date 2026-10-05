@@ -1,9 +1,10 @@
 import SwiftUI
 
-struct NumericValue<T, V>: View where T: FixedWidthInteger, V: View {
+struct NumericValue<T, F, V>: View where T: FixedWidthInteger, F: Hashable, V: View {
     @Binding var value: T
     var radix = 10
-    let focused: FocusState<Bool>.Binding
+    let focused: FocusState<F>.Binding
+    let equals: F
 
     @ViewBuilder
     let focusControlOverlay: () -> V
@@ -19,7 +20,7 @@ struct NumericValue<T, V>: View where T: FixedWidthInteger, V: View {
             TextField("", text: $input)
                 .keyboardType(.asciiCapable)
                 .autocorrectionDisabled()
-                .focused(focused)
+                .focused(focused, equals: equals)
                 .opacity(0)
                 .frame(width: 0, height: 0)
             focusControlOverlay()
@@ -41,7 +42,7 @@ struct NumericValue<T, V>: View where T: FixedWidthInteger, V: View {
         }
         .onKeyPress(.return) {
             onSubmitPerform?()
-            focused.wrappedValue = true
+            focused.wrappedValue = equals
             return .handled
         }
     }
@@ -50,7 +51,7 @@ struct NumericValue<T, V>: View where T: FixedWidthInteger, V: View {
 #Preview {
     @Previewable @State var value: UInt16 = 0x4711
     @Previewable @FocusState var focused: Bool
-    NumericValue(value: $value, radix: 16, focused: $focused) {
+    NumericValue(value: $value, radix: 16, focused: $focused, equals: true) {
         Text(String(value, radix: 16).uppercased())
             .font(.system(size: 96))
             .padding(12)
