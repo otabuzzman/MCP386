@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct Constant {
-    @MainActor static var memoryListSelectionRange: (Int, Int) {
+    @MainActor static var memoryListSelectionRange: (lowerBound: Int, upperBound: Int) {
         #if os(iOS)
         if UIDevice.current.userInterfaceIdiom == .pad {
             return (3, 25 + 3)
