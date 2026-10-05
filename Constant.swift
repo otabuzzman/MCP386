@@ -1,6 +1,17 @@
 import SwiftUI
 
 struct Constant {
+    @MainActor static var memoryListSelectionRange: (Int, Int) {
+        #if os(iOS)
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            return (3, 25 + 3)
+        } else {
+            return (1, 13 + 1)
+        }
+        #else
+        return (3, 25 + 3)
+        #endif
+    }
     @MainActor static var displayFontSize: CGFloat {
         #if os(iOS)
         if UIDevice.current.userInterfaceIdiom == .pad {

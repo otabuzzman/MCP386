@@ -8,6 +8,7 @@ struct LazyList<Items: RandomAccessCollection, Content: View>: View {
     var startWithItem = 0
     var reverseOrder = false
     let rowHeight: CGFloat
+
     @ViewBuilder
     var content: (Int, [Items.Element]) -> Content
 
@@ -88,14 +89,12 @@ struct LazyList<Items: RandomAccessCollection, Content: View>: View {
             .onAppear {
                 scrollToStartItemIndex()
                 let rowIndex = computeRowIndex(for: startWithItem)
-                DispatchQueue.main.async {
-                    proxy.scrollTo(rowIndex, anchor: reverseOrder ? .bottom : .top)
-                }
+                proxy.scrollTo(rowIndex, anchor: reverseOrder ? .bottom : .top)
             }
             .onChange(of: startWithItem) {
                 scrollToStartItemIndex()
                 let rowIndex = computeRowIndex(for: startWithItem)
-                DispatchQueue.main.async {
+                withAnimation(.easeOut(duration: 0.5)) {
                     proxy.scrollTo(rowIndex, anchor: reverseOrder ? .bottom : .top)
                 }
             }

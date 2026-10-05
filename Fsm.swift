@@ -4,7 +4,7 @@ import Free86
 
 /// app-specific states
 enum FsmState: Int {
-    case OFF, UPM, EXC, EXS, EXI
+    case OFF, UPM
 }
 
 extension FsmState: CustomStringConvertible {
@@ -14,19 +14,13 @@ extension FsmState: CustomStringConvertible {
             return "OFF"  // app start and finish state
         case .UPM:
             return "UPM"  // update memory
-        case .EXC:
-            return "EXC"  // examine common register
-        case .EXS:
-            return "EXS"  // examine segment register
-        case .EXI:
-            return "EXI"  // examine EIP register
         }
     }
 }
 
 /// app-specific events
 enum FsmEvent: Int {
-    case INT, UPM
+    case INT, FNT, UPM
 }
 
 extension FsmEvent: CustomStringConvertible {
@@ -34,6 +28,8 @@ extension FsmEvent: CustomStringConvertible {
         switch self {
         case .INT:
             return "INT"  // initialize app
+        case .FNT:
+            return "FNT"  // finish initialization
         case .UPM:
             return "UPM"  // update memory
         }
@@ -71,6 +67,7 @@ extension FsmError: LocalizedError {
     }
 }
 
+@MainActor
 class Fsm: ObservableObject {
 #if DEBUG
     private var trace = true
@@ -84,12 +81,9 @@ class Fsm: ObservableObject {
     /// app-specific event/ action table. EaTable maps an event in the current state
     /// on an action yielding another (not necessarily different) state.
     private lazy var eaTable: EaTable = [
-        /* S/E     INT         UPM     */
-        /* OFF */ [eaOffInt, eaReject],
-        /* UPM */ [eaReject, eaUpmUpm],
-        /* EXC */ [eaReject, eaReject],
-        /* EXS */ [eaReject, eaReject],
-        /* EXI */ [eaReject, eaReject],
+        /* S/E     INT       FNT         UPM     */
+        /* OFF */ [eaOffInt, eaOffFnt, eaReject],
+        /* UPM */ [eaReject, eaReject, eaUpmUpm],
     ]
 
     private var hState = FsmHState()
@@ -160,11 +154,9 @@ class Fsm: ObservableObject {
         panels.lower = DWord(opcodeAtFirstAddress)
         panels.numberOfInputDigits = 2  // update memory (UPM) is byte-wise
 
-        /// memory panel
-        panels.scrollToMemoryAddress = Int(firstAddressAfterReset)
-        panels.selectedMemoryAddress = firstAddressAfterReset
+        eaParam.push(firstAddressAfterReset)
 
-        update(withState: .UPM)
+        update(withState: .OFF)
     }
 
     private func eaUpmUpm() throws {
@@ -179,6 +171,20 @@ class Fsm: ObservableObject {
 
         /// memory panel
         panels.selectedMemoryAddress = panels.upper
+        if panels.upper > panels.scrollToMemoryAddress + Constant.memoryListSelectionRange.1 * 4 - 1 {
+            panels.scrollToMemoryAddress = Int(panels.upper) - Constant.memoryListSelectionRange.0 * 4
+        }
+
+        update(withState: .UPM)
+    }
+
+    private func eaOffFnt() throws {
+        let panels = eaParam.pop() as! Panels
+        let firstAddressAfterReset = eaParam.pop() as! DWord
+
+        /// memory panel
+        panels.scrollToMemoryAddress = Int(firstAddressAfterReset) - Constant.memoryListSelectionRange.0 * 4
+        panels.selectedMemoryAddress = firstAddressAfterReset
 
         update(withState: .UPM)
     }
