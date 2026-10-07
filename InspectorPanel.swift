@@ -18,7 +18,7 @@ struct InspectorPanel: View {
         } onSubmitPerform: {
             appFsm.push(parameter: device)
             appFsm.push(parameter: panels)
-            try? appFsm.transition(event: .UPM)
+            try? appFsm.transition(event: .UPD)
         }
     }
 

@@ -4,7 +4,7 @@ import Free86
 
 /// app-specific states
 enum FsmState: Int {
-    case OFF, UPM
+    case OFF, UPM, UPR
 }
 
 extension FsmState: CustomStringConvertible {
@@ -14,13 +14,15 @@ extension FsmState: CustomStringConvertible {
             return "OFF"  // app start and finish state
         case .UPM:
             return "UPM"  // update memory
+        case .UPR:
+            return "UPR"  // update fregister
         }
     }
 }
 
 /// app-specific events
 enum FsmEvent: Int {
-    case INT, FNT, UPM
+    case INT, FNT, UPD, LDM, LDR
 }
 
 extension FsmEvent: CustomStringConvertible {
@@ -30,8 +32,12 @@ extension FsmEvent: CustomStringConvertible {
             return "INT"  // initialize app
         case .FNT:
             return "FNT"  // finish initialization
-        case .UPM:
-            return "UPM"  // update memory
+        case .UPD:
+            return "UPD"  // update memory or register
+        case .LDM:
+            return "LDM"  // load inspector from memory
+        case .LDR:
+            return "LDR"  // load inspector from register
         }
     }
 }
@@ -81,9 +87,10 @@ class Fsm: ObservableObject {
     /// app-specific event/ action table. EaTable maps an event in the current state
     /// on an action yielding another (not necessarily different) state.
     private lazy var eaTable: EaTable = [
-        /* S/E     INT       FNT         UPM     */
-        /* OFF */ [eaOffInt, eaOffFnt, eaReject],
-        /* UPM */ [eaReject, eaReject, eaUpmUpm],
+        /* S/E     INT       FNT       UPD       LDM       LDR     */
+        /* OFF */ [eaOffInt, eaOffFnt, eaReject, eaOffFnt, eaOffFnt],
+        /* UPM */ [eaReject, eaReject, eaUpmUpd, eaUpmLdm, eaReject],
+        /* UPR */ [eaReject, eaReject, eaReject, eaReject, eaReject]
     ]
 
     private var hState = FsmHState()
@@ -133,33 +140,17 @@ class Fsm: ObservableObject {
     }
 
     /// app-specific actions
-    private func eaOffInt() throws {
+    private func eaUpmLdm() throws {
         let panels = eaParam.pop() as! Panels
         let device = eaParam.pop() as! Device
 
-        device.cpu.reset()
+        panels.upper = panels.selectedMemoryAddress ?? 0xDEADC0DE
+        panels.lower = DWord(device.mem[panels.upper])
 
-        /// "After RESET, address lines A{31-20} are automatically asserted for instruction fetches.
-        /// This fact, together with the initial values of CS:IP, causes instruction execution to begin
-        /// at physical address FFFFFFF0H." (PM (1986), 10.2.3)
-        ///
-        /// the app treats address lines A{31-20} set to 0, and thus starts execution at FFFF0H.
-        let cs = DWord(device.cpu.segs[.CS].selector)
-        let ip = device.cpu.eip
-        let firstAddressAfterReset = cs << 4 + ip
-        let opcodeAtFirstAddress = device.mem[firstAddressAfterReset]
-
-        /// inspector panel
-        panels.upper = firstAddressAfterReset
-        panels.lower = DWord(opcodeAtFirstAddress)
-        panels.numberOfInputDigits = 2  // update memory (UPM) is byte-wise
-
-        eaParam.push(firstAddressAfterReset)
-
-        update(withState: .OFF)
+        update(withState: .UPM)
     }
 
-    private func eaUpmUpm() throws {
+    private func eaUpmUpd() throws {
         let panels = eaParam.pop() as! Panels
         let device = eaParam.pop() as! Device
 
@@ -187,6 +178,32 @@ class Fsm: ObservableObject {
         panels.selectedMemoryAddress = firstAddressAfterReset
 
         update(withState: .UPM)
+    }
+
+    private func eaOffInt() throws {
+        let panels = eaParam.pop() as! Panels
+        let device = eaParam.pop() as! Device
+
+        device.cpu.reset()
+
+        /// "After RESET, address lines A{31-20} are automatically asserted for instruction fetches.
+        /// This fact, together with the initial values of CS:IP, causes instruction execution to begin
+        /// at physical address FFFFFFF0H." (PM (1986), 10.2.3)
+        ///
+        /// the app treats address lines A{31-20} set to 0, and thus starts execution at FFFF0H.
+        let cs = DWord(device.cpu.segs[.CS].selector)
+        let ip = device.cpu.eip
+        let firstAddressAfterReset = cs << 4 + ip
+        let opcodeAtFirstAddress = device.mem[firstAddressAfterReset]
+
+        /// inspector panel
+        panels.upper = firstAddressAfterReset
+        panels.lower = DWord(opcodeAtFirstAddress)
+        panels.numberOfInputDigits = 2  // update memory (UPM) is byte-wise
+
+        eaParam.push(firstAddressAfterReset)
+
+        update(withState: .OFF)
     }
     /// end of app-specific actions
 }

@@ -10,6 +10,7 @@ struct SelectableModifier<T: Identifiable & Equatable>: ViewModifier {
     let value: T
     let selected: Binding<T?>
     var equality: (T, T?) -> Bool
+    var action: (() -> Void)?
 
     func body(content: Content) -> some View {
         content
@@ -19,16 +20,18 @@ struct SelectableModifier<T: Identifiable & Equatable>: ViewModifier {
                     .stroke(equality(value, selected.wrappedValue) ? Color.accentColor : Color.clear)
             )
             .onTapGesture {
-                let newValue = equality(value, selected.wrappedValue) ? nil : value
+                if equality(value, selected.wrappedValue) { return }
                 withAnimation {
-                    selected.wrappedValue = newValue
+                    selected.wrappedValue = value
+                } completion: {
+                    action?()
                 }
-            }
+           }
     }
 }
 
 extension View {
-    func selectable<T>(value: T, selected: Binding<T?>, equality: @escaping (T, T?) -> Bool = { $0 == $1 }) -> some View where T: Identifiable & Equatable {
-        self.modifier(SelectableModifier(value: value, selected: selected, equality: equality))
+    func selectable<T>(value: T, selected: Binding<T?>, equality: @escaping (T, T?) -> Bool = { $0 == $1 }, action: (() -> Void)? = nil) -> some View where T: Identifiable & Equatable {
+        self.modifier(SelectableModifier(value: value, selected: selected, equality: equality, action: action))
     }
 }

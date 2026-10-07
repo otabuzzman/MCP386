@@ -5,6 +5,7 @@ import Free86
 struct MemoryPanel: View {
     var scrollToAddress = 0
 
+    @EnvironmentObject var appFsm: Fsm
     @Environment(Device.self) var device
     @Environment(Panels.self) var panels
 
@@ -50,6 +51,10 @@ struct MemoryPanel: View {
             .selectable(value: DWord(index), selected: $panels.selectedMemoryAddress) { lhs, rhs in
                 guard let rhs = rhs else { return false }
                 return lhs == rhs & ~3
+            } action: {
+                appFsm.push(parameter: device)
+                appFsm.push(parameter: panels)
+                try? appFsm.transition(event: .LDM)
             }
         }
     }
