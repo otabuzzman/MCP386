@@ -88,7 +88,7 @@ class Fsm: ObservableObject {
     /// on an action yielding another (not necessarily different) state.
     private lazy var eaTable: EaTable = [
         /* S/E     INT       FNT       UPD       LDM       LDR     */
-        /* OFF */ [eaOffInt, eaOffFnt, eaReject, eaOffFnt, eaOffFnt],
+        /* OFF */ [eaOffInt, eaOffFnt, eaReject, eaReject, eaReject],
         /* UPM */ [eaReject, eaReject, eaUpmUpd, eaUpmLdm, eaReject],
         /* UPR */ [eaReject, eaReject, eaReject, eaReject, eaReject]
     ]
