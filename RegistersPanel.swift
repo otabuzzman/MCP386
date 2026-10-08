@@ -3,6 +3,7 @@ import SwiftUI
 import Free86
 
 struct RegistersPanel: View {
+    @EnvironmentObject var appFsm: Fsm
     @Environment(Device.self) var device
     @Environment(Panels.self) var panels
 

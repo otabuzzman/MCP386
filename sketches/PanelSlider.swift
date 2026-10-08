@@ -49,7 +49,7 @@ struct PanelSlider<Upper: View, Lower: View>: View {
                         } else if height < -100 {
                             thisVisibleFraction = 0  // swipe up
                         } else {
-                            thisVisibleFraction = thisVisibleFraction > 0.5 ? 1 : 0 // snap to nearest state
+                            thisVisibleFraction = thisVisibleFraction > 0.5 ? 1 : 0  // snap to nearest state
                         }
                     } else {
                         if thisVisibleFraction > 1 {
