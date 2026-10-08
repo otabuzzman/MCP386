@@ -162,9 +162,6 @@ class Fsm: ObservableObject {
 
         /// memory panel
         panels.selectedMemoryAddress = panels.upper
-        if panels.upper > panels.scrollToMemoryAddress + Constant.memoryListSelectionRange.upperBound * 4 - 1 {
-            panels.scrollToMemoryAddress = Int(panels.upper) - Constant.memoryListSelectionRange.lowerBound * 4
-        }
 
         update(withState: .UPM)
     }
@@ -174,7 +171,7 @@ class Fsm: ObservableObject {
         let firstAddressAfterReset = eaParam.pop() as! DWord
 
         /// memory panel
-        panels.scrollToMemoryAddress = Int(firstAddressAfterReset) - Constant.memoryListSelectionRange.lowerBound * 4
+        panels.scrollToMemoryAddress = Int(firstAddressAfterReset)
         panels.selectedMemoryAddress = firstAddressAfterReset
 
         update(withState: .UPM)
