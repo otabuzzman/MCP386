@@ -24,10 +24,11 @@ struct MemoryPanel: View {
         LazyList(
             items: device.mem,
             itemsPerRow: 4,  // DWord
+            visibleRows: $panels.visibleMemoryDWords,
             startWithItem: scrollToAddress,
             reverseOrder: true,
             rowHeight: 32
-        ) { index, items in
+        ) { index, dwords in
             HStack {
                 Text(String(format: "#%08X", index))
                     .font(
@@ -36,12 +37,12 @@ struct MemoryPanel: View {
                     )
                 Spacer()
                 HStack(spacing: 0) {
-                    ForEach(0..<4) { item in
+                    ForEach(0..<4) { dword in
                         if let selectedAddress = panels.selectedMemoryAddress {
-                            DSEG7Display<Byte>(value: items[item], size: Constant.elementFontSize)
-                                .foregroundStyle(selectedAddress == index + item ? Color.accentColor : Color.primary)
+                            DSEG7Display<Byte>(value: dwords[dword], size: Constant.elementFontSize)
+                                .foregroundStyle(selectedAddress == index + dword ? Color.accentColor : Color.primary)
                         } else {
-                            DSEG7Display<Byte>(value: items[item], size: Constant.elementFontSize)
+                            DSEG7Display<Byte>(value: dwords[dword], size: Constant.elementFontSize)
                                 .foregroundStyle(Color.primary)
                         }
                     }

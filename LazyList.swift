@@ -5,6 +5,7 @@ import UIKit
 struct LazyList<Items: RandomAccessCollection, Content: View>: View {
     let items: Items
     var itemsPerRow = 1
+    var visibleRows: Binding<Range<Int>>  // updated by view (not read)
     var startWithItem = 0
     var reverseOrder = false
     let rowHeight: CGFloat
@@ -16,8 +17,6 @@ struct LazyList<Items: RandomAccessCollection, Content: View>: View {
         guard items.count > 0, itemsPerRow > 0 else { return 0 }
         return (items.count + itemsPerRow - 1) / itemsPerRow
     }
-
-    @State private var visibleRowIndices: Range<Int> = 0..<1
 
     struct RowRecord: Identifiable {
         let rowId: Int
@@ -31,11 +30,11 @@ struct LazyList<Items: RandomAccessCollection, Content: View>: View {
     var visibleRowRecords: [RowRecord] {
         guard totalRowCount > 0 else { return [] }
         let lowerBound = min(
-            max(0, visibleRowIndices.lowerBound),
+            max(0, visibleRows.wrappedValue.lowerBound),
             totalRowCount - 1
         )
         let upperBound = max(
-            min(totalRowCount, visibleRowIndices.upperBound),
+            min(totalRowCount, visibleRows.wrappedValue.upperBound),
             lowerBound + 1
         )
         return (lowerBound..<upperBound).map { offset in
@@ -104,7 +103,7 @@ struct LazyList<Items: RandomAccessCollection, Content: View>: View {
                     computeVisibleRowsRange(in: geometry.visibleRect)
                 },
                 action: { _, newValue in
-                    visibleRowIndices = newValue
+                    visibleRows.wrappedValue = newValue
                 }
             )
         }
@@ -139,9 +138,9 @@ struct LazyList<Items: RandomAccessCollection, Content: View>: View {
     func scrollToStartItemIndex() {
         guard totalRowCount > 0 else { return }
         let rowIndex = computeRowIndex(for: startWithItem)
-        let lowerBound = min(rowIndex, totalRowCount - visibleRowIndices.count)
-        let upperBound = min(totalRowCount, lowerBound + visibleRowIndices.count)
-        visibleRowIndices = lowerBound..<upperBound
+        let lowerBound = min(rowIndex, totalRowCount - visibleRows.wrappedValue.count)
+        let upperBound = min(totalRowCount, lowerBound + visibleRows.wrappedValue.count)
+        visibleRows.wrappedValue = lowerBound..<upperBound
     }
 }
 
@@ -213,9 +212,11 @@ struct ScrollToTopDisabler: UIViewRepresentable {
 
 #Preview {
     @Previewable @State var items: [UInt8] = (0..<1024 * 1024).enumerated().map { index, _ in .init(0x42) }
+    @Previewable @State var visibleRows = 0..<1
     LazyList(
         items: items,
         itemsPerRow: 4,
+        visibleRows: $visibleRows,
         startWithItem: 128,
         reverseOrder: true,
         rowHeight: 42

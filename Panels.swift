@@ -16,4 +16,5 @@ class Panels {
     /// memory panel
     var selectedMemoryAddress: DWord?
     var scrollToMemoryAddress = 0
+    var visibleMemoryDWords = 0..<1
 }
