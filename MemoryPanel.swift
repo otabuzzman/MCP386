@@ -28,28 +28,28 @@ struct MemoryPanel: View {
             startWithItem: scrollToAddress,
             reverseOrder: true,
             rowHeight: 32
-        ) { index, dwords in
+        ) { address, dword in
             HStack {
-                Text(String(format: "#%08X", index))
+                Text(String(format: "#%08X", address))
                     .font(
                         .system(size: Constant.addressFontSize)
                         .monospaced()
                     )
                 Spacer()
                 HStack(spacing: 0) {
-                    ForEach(0..<4) { dword in
+                    ForEach(0..<4) { byte in
                         if let selectedAddress = panels.selectedMemoryAddress {
-                            DSEG7Display<Byte>(value: dwords[dword], size: Constant.elementFontSize)
-                                .foregroundStyle(selectedAddress == index + dword ? Color.accentColor : Color.primary)
+                            DSEG7Display<Byte>(value: dword[byte], size: Constant.elementFontSize)
+                                .foregroundStyle(selectedAddress == address + byte ? Color.accentColor : Color.primary)
                         } else {
-                            DSEG7Display<Byte>(value: dwords[dword], size: Constant.elementFontSize)
+                            DSEG7Display<Byte>(value: dword[byte], size: Constant.elementFontSize)
                                 .foregroundStyle(Color.primary)
                         }
                     }
                 }
             }
             .padding(.vertical, -4)  // ?
-            .selectable(value: DWord(index), selected: $panels.selectedMemoryAddress) { lhs, rhs in
+            .selectable(value: DWord(address), selected: $panels.selectedMemoryAddress) { lhs, rhs in
                 guard let rhs = rhs else { return false }
                 return lhs == rhs & ~3
             } action: {
