@@ -231,4 +231,7 @@ struct ScrollToTopDisabler: UIViewRepresentable {
             }
         }
     }
+    .onAppear {
+        print(visibleRows.count)
+    }
 }
