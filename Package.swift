@@ -10,8 +10,8 @@ import AppleProductTypes
 let package = Package(
     name: "MCP386",
     platforms: [
-        .macOS("26.0"),
-        .iOS("26.0")
+        .macOS("27.0"),
+        .iOS("27.0")
     ],
     products: [
         .iOSApplication(
