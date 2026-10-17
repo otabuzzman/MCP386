@@ -42,7 +42,8 @@ let package = Package(
         .executableTarget(
             name: "AppModule",
             dependencies: [
-                .product(name: "Free86", package: "free86")
+                "Free86",
+                "Zydis"
             ],
             path: ".",
             resources: [
@@ -51,6 +52,10 @@ let package = Package(
             swiftSettings: [
                 .enableUpcomingFeature("BareSlashRegexLiterals")
             ]
+        ),
+        .binaryTarget(
+            name: "Zydis",
+            path: "Zydis.xcframework"
         )
     ],
     swiftLanguageVersions: [.version("5.9")]

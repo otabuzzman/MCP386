@@ -1,0 +1,4 @@
+module Zydis {
+    header "Zydis/Zydis.h"
+    export *
+}
