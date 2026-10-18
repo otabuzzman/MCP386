@@ -1,22 +1,23 @@
 import SwiftUI
 
-#if canImport(Zydis)
 import Free86
+
+#if canImport(Zydis)
 import Zydis
 
 struct MnemonicPanel: View {
-    @EnvironmentObject var appFsm: Fsm
+    var disassemblyStartAddress: DWord
+
     @Environment(Device.self) var device
-    @Environment(Panels.self) var panels
 
     private var disassemble: String {
         var bytes = [ZyanU8](repeating: 0, count: 0x20).enumerated().map { offset, _ in
-            device.mem[panels.upper + DWord(offset)]
+            device.mem[disassemblyStartAddress + DWord(offset)]
         }
         var instruction = ZydisDisassembledInstruction()
         let zyan_status = ZydisDisassembleIntel(
             ZYDIS_MACHINE_MODE_LONG_64,
-            ZyanU64(panels.upper),
+            ZyanU64(disassemblyStartAddress),
             &bytes, bytes.count,
             &instruction
         )
@@ -24,6 +25,11 @@ struct MnemonicPanel: View {
     }
 
     var body: some View {
+        Text(disassemble.uppercased())
+            .font(
+                .system(size: Constant.addressFontSize)
+                .monospaced()
+            )
     }
 }
 extension ZydisDisassembledInstruction {
@@ -39,10 +45,12 @@ extension ZydisDisassembledInstruction {
 }
 
 #Preview {
-    MnemonicPanel()
+    MnemonicPanel(disassemblyStartAddress: 0x000ffff0)
 }
 #else  // Swift Playground
 struct MnemonicPanel: View {
+    var disassemblyStartAddress: DWord
+
     var body: some View {
         EmptyView()
     }

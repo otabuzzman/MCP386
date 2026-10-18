@@ -193,6 +193,9 @@ class Fsm: ObservableObject {
         let firstAddressAfterReset = cs << 4 + ip
         let opcodeAtFirstAddress = device.mem[firstAddressAfterReset]
 
+        /// mnemonic panel
+        panels.disassemblyStartAddress = firstAddressAfterReset
+
         /// inspector panel
         panels.upper = firstAddressAfterReset
         panels.lower = DWord(opcodeAtFirstAddress)
