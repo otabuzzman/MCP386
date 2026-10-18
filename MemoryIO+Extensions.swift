@@ -1,3 +1,4 @@
+import Foundation
 import Free86
 
 extension MemoryIO<DWord> {
@@ -6,6 +7,17 @@ extension MemoryIO<DWord> {
         self.init(defaultBank: DefaultBank<A>())
         for addr in stride(from: 0, to: capacity, by: A.bankSize) {
             self.register(bank: RAMBank<A>(), at: addr)
+        }
+    }
+    func load(_ text: String, at address: DWord) throws {
+        let data: Data
+        if let file = Bundle.main.url(forResource: text, withExtension: "") {
+            data = try Data(contentsOf: file)
+        } else {
+            data = text.data(using: .ascii)!
+        }
+        for (offset, byte) in data.enumerated() {
+            self[address + DWord(offset)] = Byte(byte)
         }
     }
 }

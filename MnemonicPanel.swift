@@ -16,7 +16,7 @@ struct MnemonicPanel: View {
         }
         var instruction = ZydisDisassembledInstruction()
         let zyan_status = ZydisDisassembleIntel(
-            ZYDIS_MACHINE_MODE_LONG_64,
+            ZYDIS_MACHINE_MODE_REAL_16,
             ZyanU64(disassemblyStartAddress),
             &bytes, bytes.count,
             &instruction
@@ -25,7 +25,7 @@ struct MnemonicPanel: View {
     }
 
     var body: some View {
-        Text(disassemble.uppercased())
+        Text(disassemble)
             .font(
                 .system(size: Constant.addressFontSize)
                 .monospaced()

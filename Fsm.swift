@@ -201,6 +201,9 @@ class Fsm: ObservableObject {
         panels.lower = DWord(opcodeAtFirstAddress)
         panels.numberOfInputDigits = 2  // update memory (UPM) is byte-wise
 
+        /// load some machine codes
+        try device.mem.load("bootstrap.bin",  at: 0x000f0000)
+
         eaParam.push(firstAddressAfterReset)
 
         update(withState: .OFF)
