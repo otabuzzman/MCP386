@@ -1,7 +1,6 @@
 import SwiftUI
 
 import Free86
-import Zydis
 
 struct InspectorPanel: View {
     @EnvironmentObject var appFsm: Fsm
@@ -9,20 +8,6 @@ struct InspectorPanel: View {
     @Environment(Panels.self) var panels
 
     @FocusState var fieldInFocus: InspectorPanel.Field?
-
-    private var disassemble: String {
-        var bytes = [ZyanU8](repeating: 0, count: 0x20).enumerated().map { offset, _ in
-            device.mem[panels.upper + DWord(offset)]
-        }
-        var instruction = ZydisDisassembledInstruction()
-        let zyan_status = ZydisDisassembleIntel(
-            ZYDIS_MACHINE_MODE_LONG_64,
-            ZyanU64(panels.upper),
-            &bytes, bytes.count,
-            &instruction
-        )
-        return zyan_status & 0x80000000 == 0 ? instruction.mnemonic : "inv"
-    }
 
     private var lowerNumberValue: some View {
         @Bindable var panels = panels
@@ -76,28 +61,6 @@ extension InspectorPanel {
         case upper, lower
         /// Identifiable
         var id: String { rawValue }
-    }
-}
-
-extension ZydisDisassembledInstruction {
-    var mnemonic: String {
-        /// https://forums.swift.org/t/c-char-array-to-swift-string/59749/4
-        withUnsafePointer(to: self.text) {
-            guard
-                let cString = $0.pointer(to: \.0)
-            else { return "" }
-            return String(cString: cString)
-        }
-    }
-}
-
-/// https://developer.apple.com/forums/thread/72120?answerId=699159022#699159022h
-extension UnsafePointer {
-    func pointer<Property>(to property: KeyPath<Pointee, Property>) -> UnsafePointer<Property>? {
-        guard
-            let offset = MemoryLayout<Pointee>.offset(of: property)
-        else { return nil }
-        return (UnsafeRawPointer(self) + offset).assumingMemoryBound(to: Property.self)
     }
 }
 

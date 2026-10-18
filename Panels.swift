@@ -13,6 +13,8 @@ class Panels {
     var lower: DWord = 0
     var numberOfInputDigits = 8  // DWord
 
+    /// mnemonic panel
+
     /// memory panel
     var selectedMemoryAddress: DWord?
     var scrollToMemoryAddress = 0
