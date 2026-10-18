@@ -11,16 +11,15 @@ struct MnemonicPanel: View {
     @Environment(Device.self) var device
 
     private var disassemble: String {
+        let mode = device.cpu.segs[.CS].shadow.isFlagRaised(.D) ?
+            ZYDIS_MACHINE_MODE_LONG_COMPAT_32 :
+            ZYDIS_MACHINE_MODE_REAL_16
+        let address = ZyanU64(disassemblyStartAddress)
         var bytes = [ZyanU8](repeating: 0, count: 0x20).enumerated().map { offset, _ in
             device.mem[disassemblyStartAddress + DWord(offset)]
         }
         var instruction = ZydisDisassembledInstruction()
-        let zyan_status = ZydisDisassembleIntel(
-            ZYDIS_MACHINE_MODE_REAL_16,
-            ZyanU64(disassemblyStartAddress),
-            &bytes, bytes.count,
-            &instruction
-        )
+        let zyan_status = ZydisDisassembleIntel(mode, address, &bytes, bytes.count, &instruction)
         return zyan_status & 0x80000000 == 0 ? instruction.mnemonic : "inv"
     }
 
