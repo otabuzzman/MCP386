@@ -57,6 +57,10 @@ struct MemoryPanel: View {
                 try? appFsm.transition(event: .LDM)
             }
         }
+        .onScrollPhaseChange {
+            guard $0 == .interacting, $1 == .idle else { return }  // manual scrolling
+            panels.scrollToMemoryAddress = panels.visibleMemoryDWords.lowerBound * 4
+        }
     }
 }
 
