@@ -26,7 +26,6 @@ struct MemoryPanel: View {
             itemsPerRow: 4,  // DWord
             visibleRows: $panels.visibleMemoryDWords,
             startWithItem: scrollToAddress,
-            reverseOrder: true,
             rowHeight: 32
         ) { address, dword in
             HStack {
