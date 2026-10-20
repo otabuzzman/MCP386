@@ -2,33 +2,50 @@ import SwiftUI
 
 import Free86
 
+typealias Instruction = (mnemonic: String, length: Int)
+
 #if canImport(Zydis)
 import Zydis
 
 struct MnemonicPanel: View {
-    var disassemblyStartAddress: DWord
+    var instructionAddress: DWord
+    var instruction: Binding<Instruction>  // updated by view (not read)
 
     @Environment(Device.self) var device
 
-    private var disassemble: String {
+    private var disassemble: Instruction {
         let mode = device.cpu.segs[.CS].shadow.isFlagRaised(.D) ?
             ZYDIS_MACHINE_MODE_LONG_COMPAT_32 :
             ZYDIS_MACHINE_MODE_REAL_16
-        let address = ZyanU64(disassemblyStartAddress)
+        let address = ZyanU64(instructionAddress)
         var bytes = [ZyanU8](repeating: 0, count: 0x20).enumerated().map { offset, _ in
-            device.mem[disassemblyStartAddress + DWord(offset)]
+            device.mem[Int(instructionAddress + DWord(offset))]
         }
         var instruction = ZydisDisassembledInstruction()
-        let zyan_status = ZydisDisassembleIntel(mode, address, &bytes, bytes.count, &instruction)
-        return zyan_status & 0x80000000 == 0 ? instruction.mnemonic : "inv"
+        let zyan_status = ZydisDisassembleIntel(
+            mode,
+            address,
+            &bytes,
+            bytes.count,
+            &instruction
+        ) & 0x80000000 == 0
+        return zyan_status ? (instruction.mnemonic, Int(instruction.info.length)) : ("inv", 0)
     }
 
     var body: some View {
-        Text(disassemble)
+        Text(instruction.wrappedValue.mnemonic)
             .font(
                 .system(size: Constant.addressFontSize)
                 .monospaced()
             )
+            .padding(4)
+            .background(
+                RoundedRectangle(cornerRadius: 4)
+                    .stroke(.orange)
+            )
+            .onAppear {
+                instruction.wrappedValue = disassemble
+            }
     }
 }
 extension ZydisDisassembledInstruction {
@@ -44,14 +61,23 @@ extension ZydisDisassembledInstruction {
 }
 
 #Preview {
-    MnemonicPanel(disassemblyStartAddress: 0x000ffff0)
+    @Previewable @State var device = Device()
+    @Previewable @State var panels = Panels()
+    @Previewable @State var instruction: Instruction = ("", 0)
+    MnemonicPanel(instructionAddress: 0x000ffff0, instruction: $instruction)
+        .environment(device)
+        .environment(panels)
+        .onAppear {
+            print(instruction)
+        }
 }
 #else  // Swift Playground
 struct MnemonicPanel: View {
-    var disassemblyStartAddress: DWord
+    var instructionAddress: DWord
 
     var body: some View {
         EmptyView()
     }
 }
 #endif  // canImport(Zydis)
+

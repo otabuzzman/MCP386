@@ -202,7 +202,7 @@ class Fsm: ObservableObject {
         let opcodeAtFirstAddress = device.mem[firstAddressAfterReset]
 
         /// mnemonic panel
-        panels.disassemblyStartAddress = firstAddressAfterReset
+        panels.instructionAddress = firstAddressAfterReset
 
         /// inspector panel
         panels.upper = firstAddressAfterReset

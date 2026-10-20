@@ -9,6 +9,12 @@ struct MemoryPanel: View {
     @Environment(Device.self) var device
     @Environment(Panels.self) var panels
 
+    func isByteOfInstruction(_ address: Int) -> Bool {
+        let instructionAddressOffset = address - Int(panels.instructionAddress)
+        guard instructionAddressOffset >= 0 else { return false }
+        return instructionAddressOffset < panels.instruction.length
+    }
+
     var body: some View {
         @Bindable var panels = panels
         HStack(spacing: 0) {
@@ -37,13 +43,19 @@ struct MemoryPanel: View {
                 Spacer()
                 HStack(spacing: 0) {
                     ForEach(0..<4) { byte in
-                        if let selectedAddress = panels.selectedMemoryAddress {
-                            DSEG7Display<Byte>(value: dword[byte], size: Constant.elementFontSize)
-                                .foregroundStyle(selectedAddress == address + byte ? Color.accentColor : Color.primary)
-                        } else {
-                            DSEG7Display<Byte>(value: dword[byte], size: Constant.elementFontSize)
-                                .foregroundStyle(Color.primary)
+                        Group {
+                            if let selectedAddress = panels.selectedMemoryAddress {
+                                DSEG7Display<Byte>(value: dword[byte], size: Constant.elementFontSize)
+                                    .foregroundStyle(selectedAddress == address + byte ? Color.accentColor : Color.primary)
+                            } else {
+                                DSEG7Display<Byte>(value: dword[byte], size: Constant.elementFontSize)
+                                    .foregroundStyle(Color.primary)
+                            }
                         }
+                        .background(
+                            RoundedRectangle(cornerRadius: 4)
+                                .stroke(isByteOfInstruction(address + byte) ? Color.orange : Color.clear, lineWidth: 1)
+                        )
                     }
                 }
             }

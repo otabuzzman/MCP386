@@ -24,11 +24,15 @@ struct ContentView: View {
     // }
 
     var body: some View {
+        @Bindable var panels = panels
         GeometryReader { geometry in
             VStack {
                 registersPanel
                 InspectorPanel()
-                MnemonicPanel(disassemblyStartAddress: panels.disassemblyStartAddress)
+                MnemonicPanel(
+                    instructionAddress: panels.instructionAddress,
+                    instruction: $panels.instruction
+                )
                 MemoryPanel(scrollToAddress: panels.scrollToMemoryAddress)
             }
             .frame(height: geometry.size.height - registersOffset)

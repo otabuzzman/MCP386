@@ -14,7 +14,8 @@ class Panels {
     var numberOfInputDigits = 8  // DWord
 
     /// mnemonic panel
-    var disassemblyStartAddress: DWord = 0
+    var instructionAddress: DWord = 0
+    var instruction: Instruction = ("", 0)
 
     /// memory panel
     var selectedMemoryAddress: DWord?
