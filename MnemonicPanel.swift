@@ -1,11 +1,11 @@
 import SwiftUI
 
 import Free86
-
-typealias Instruction = (mnemonic: String, length: Int)
-
 #if canImport(Zydis)
 import Zydis
+#endif
+
+typealias Instruction = (mnemonic: String, length: Int)
 
 struct MnemonicPanel: View {
     var instructionAddress: DWord
@@ -14,6 +14,7 @@ struct MnemonicPanel: View {
     @Environment(Device.self) var device
 
     private var disassemble: Instruction {
+        #if canImport(Zydis)
         let mode = device.cpu.segs[.CS].shadow.isFlagRaised(.D) ?
             ZYDIS_MACHINE_MODE_LONG_COMPAT_32 :
             ZYDIS_MACHINE_MODE_REAL_16
@@ -29,7 +30,10 @@ struct MnemonicPanel: View {
             bytes.count,
             &instruction
         ) & 0x80000000 == 0
-        return zyan_status ? (instruction.mnemonic, Int(instruction.info.length)) : ("inv", 0)
+        return zyan_status ? (instruction.mnemonic, Int(instruction.info.length)) : ("inv", 1)
+        #else
+        return ("n/a", 1)
+        #endif  // canImport(Zydis)
     }
 
     var body: some View {
@@ -48,6 +52,8 @@ struct MnemonicPanel: View {
             }
     }
 }
+
+#if canImport(Zydis)
 extension ZydisDisassembledInstruction {
     var mnemonic: String {
         /// https://forums.swift.org/t/c-char-array-to-swift-string/59749/4
@@ -59,6 +65,7 @@ extension ZydisDisassembledInstruction {
         }
     }
 }
+#endif // canImport(Zydi)
 
 #Preview {
     @Previewable @State var device = Device()
@@ -71,13 +78,3 @@ extension ZydisDisassembledInstruction {
             print(instruction)
         }
 }
-#else  // Swift Playground
-struct MnemonicPanel: View {
-    var instructionAddress: DWord
-
-    var body: some View {
-        EmptyView()
-    }
-}
-#endif  // canImport(Zydis)
-
