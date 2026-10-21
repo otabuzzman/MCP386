@@ -37,19 +37,37 @@ struct MnemonicPanel: View {
     }
 
     var body: some View {
-        Text(instruction.wrappedValue.mnemonic)
-            .font(
-                .system(size: Constant.addressFontSize)
-                .monospaced()
-            )
-            .padding(4)
-            .background(
-                RoundedRectangle(cornerRadius: 4)
-                    .stroke(.orange)
-            )
-            .onAppear {
-                instruction.wrappedValue = disassemble
+        HStack {
+            Text(instruction.wrappedValue.mnemonic)
+                .font(
+                    .system(size: Constant.addressFontSize)
+                    .monospaced()
+                )
+                .padding(4)
+                .background(
+                    RoundedRectangle(cornerRadius: 4)
+                        .stroke(.orange)
+                )
+                .onAppear {
+                    instruction.wrappedValue = disassemble
+                }
+            Image(systemName: "memorychip")
+            Group {
+                Button {
+                } label: {
+                    Image(systemName: "chevron.compact.backward")
+                }
+                Button {
+                } label: {
+                    Image(systemName: "chevron.compact.forward")
+                }
             }
+            Image(systemName: "cpu")
+            Button {
+            } label: {
+                Image(systemName: "chevron.compact.forward")
+            }
+        }
     }
 }
 
