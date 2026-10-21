@@ -11,18 +11,18 @@ extension FsmState: CustomStringConvertible {
     var description: String {
         switch self {
         case .OFF:
-            return "OFF"  // app start and finish state
+            return "OFF"  // app start state
         case .UPM:
             return "UPM"  // update memory
         case .UPR:
-            return "UPR"  // update fregister
+            return "UPR"  // update register
         }
     }
 }
 
 /// app-specific events
 enum FsmEvent: Int {
-    case INT, FNT, UPD, LDM, LDR
+    case INT, FNT, SMT, LDM, LDR
 }
 
 extension FsmEvent: CustomStringConvertible {
@@ -32,12 +32,12 @@ extension FsmEvent: CustomStringConvertible {
             return "INT"  // initialize app
         case .FNT:
             return "FNT"  // finish initialization
-        case .UPD:
-            return "UPD"  // update memory or register
+        case .SMT:
+            return "SMT"  // submit
         case .LDM:
-            return "LDM"  // load inspector from memory
+            return "LDM"  // load from memory
         case .LDR:
-            return "LDR"  // load inspector from register
+            return "LDR"  // load from register
         }
     }
 }
@@ -89,7 +89,7 @@ class Fsm: ObservableObject {
     private lazy var eaTable: EaTable = [
         /* S/E     INT       FNT       UPD       LDM       LDR     */
         /* OFF */ [eaOffInt, eaOffFnt, eaReject, eaReject, eaReject],
-        /* UPM */ [eaReject, eaReject, eaUpmUpd, eaUpmLdm, eaReject],
+        /* UPM */ [eaReject, eaReject, eaUpmSmt, eaUpmLdm, eaReject],
         /* UPR */ [eaReject, eaReject, eaReject, eaReject, eaReject]
     ]
 
@@ -150,7 +150,7 @@ class Fsm: ObservableObject {
         update(withState: .UPM)
     }
 
-    private func eaUpmUpd() throws {
+    private func eaUpmSmt() throws {
         let panels = eaParam.pop() as! Panels
         let device = eaParam.pop() as! Device
 

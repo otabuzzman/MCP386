@@ -18,7 +18,7 @@ struct InspectorPanel: View {
         } onSubmitPerform: {
             appFsm.push(parameter: device)
             appFsm.push(parameter: panels)
-            try? appFsm.transition(event: .UPD)
+            try? appFsm.transition(event: .SMT)
         }
     }
 
@@ -58,7 +58,7 @@ struct InspectorPanel: View {
 
 extension InspectorPanel {
     enum Field: String, Identifiable {
-        case upper, lower
+        case none, upper, lower
         /// Identifiable
         var id: String { rawValue }
     }
