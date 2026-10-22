@@ -89,8 +89,8 @@ class Fsm: ObservableObject {
     private lazy var eaTable: EaTable = [
         /* S/E     INT       FNT       UPD       LDM       LDR     */
         /* OFF */ [eaOffInt, eaOffFnt, eaReject, eaReject, eaReject],
-        /* UPM */ [eaReject, eaReject, eaUpmSmt, eaUpmLdm, eaReject],
-        /* UPR */ [eaReject, eaReject, eaReject, eaReject, eaReject]
+        /* UPM */ [eaReject, eaReject, eaUpmSmt, eaUpxLdm, eaUpxLdr],
+        /* UPR */ [eaReject, eaReject, eaUprSmt, eaUpxLdm, eaUpxLdr]
     ]
 
     private var hState = FsmHState()
@@ -140,10 +140,87 @@ class Fsm: ObservableObject {
     }
 
     /// app-specific actions
-    private func eaUpmLdm() throws {
+    private func eaUprSmt() throws {
         let panels = eaParam.pop() as! Panels
         let device = eaParam.pop() as! Device
 
+        switch panels.selectedRegister {
+        case .EAX, .ECX, .EDX, .EBX, .ESP, .EBP, .ESI, .EDI:
+            break
+        case .ES, .CS, .SS, .DS, .FS, .GS:
+            break
+        case .EIP:
+            break
+        case .GDT:
+            break
+        case .LDT:
+            break
+        case .TR:
+            break
+        case .IDT:
+            break
+        case .CR0:
+            break
+        case .CR2:
+            break
+        case .CR3:
+            break
+        default:
+            break  // exhaustive
+        }
+
+        update(withState: .UPR)
+    }
+
+    private func eaUpxLdr() throws {
+        let panels = eaParam.pop() as! Panels
+        let device = eaParam.pop() as! Device
+
+        /// registers panel
+        panels.selectedMemoryAddress = nil
+
+        switch panels.selectedRegister {
+        case .EAX, .ECX, .EDX, .EBX, .ESP, .EBP, .ESI, .EDI:
+            let register = panels.selectedRegister!.rawValue  // save to force-unwrap
+            panels.lower = device.cpu.regs[register]
+            panels.numberOfInputDigits = 8
+        case .ES, .CS, .SS, .DS, .FS, .GS:
+            break
+        case .EIP:
+            panels.lower = device.cpu.eip
+            panels.numberOfInputDigits = 8
+        case .GDT:
+            break
+        case .LDT:
+            break
+        case .TR:
+            break
+        case .IDT:
+            break
+        case .CR0:
+            panels.lower = device.cpu.cr0
+            panels.numberOfInputDigits = 8
+        case .CR2:
+            panels.lower = device.cpu.cr2
+            panels.numberOfInputDigits = 8
+        case .CR3:
+            panels.lower = device.cpu.cr3
+            panels.numberOfInputDigits = 8
+        default:
+            break  // exhaustive
+        }
+
+        update(withState: .UPR)
+    }
+
+    private func eaUpxLdm() throws {
+        let panels = eaParam.pop() as! Panels
+        let device = eaParam.pop() as! Device
+
+        /// registers panel
+        panels.selectedRegister = nil
+
+        /// inspector panel
         panels.upper = panels.selectedMemoryAddress ?? 0xDEADC0DE
         panels.lower = DWord(device.mem[panels.upper])
 
@@ -180,7 +257,6 @@ class Fsm: ObservableObject {
 
         /// memory panel
         panels.scrollToMemoryAddress = Int(firstAddressAfterReset)
-        panels.selectedMemoryAddress = firstAddressAfterReset
 
         update(withState: .UPM)
     }

@@ -58,7 +58,7 @@ struct InspectorPanel: View {
 
 extension InspectorPanel {
     enum Field: String, Identifiable {
-        case none, upper, lower
+        case upper, lower
         /// Identifiable
         var id: String { rawValue }
     }
