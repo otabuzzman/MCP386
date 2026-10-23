@@ -4,7 +4,7 @@ import Free86
 
 /// app-specific states
 enum FsmState: Int {
-    case OFF, UPM, UPR
+    case OFF, UPM, UPR, MNE
 }
 
 extension FsmState: CustomStringConvertible {
@@ -16,13 +16,15 @@ extension FsmState: CustomStringConvertible {
             return "UPM"  // update memory
         case .UPR:
             return "UPR"  // update register
+        case .MNE:
+            return "MNE"  // mnemonic state
         }
     }
 }
 
 /// app-specific events
 enum FsmEvent: Int {
-    case INT, FNT, SMT, LDM, LDR
+    case INT, FNT, SMT, LDM, LDR, MIP, MNN, MEX
 }
 
 extension FsmEvent: CustomStringConvertible {
@@ -38,6 +40,12 @@ extension FsmEvent: CustomStringConvertible {
             return "LDM"  // load from memory
         case .LDR:
             return "LDR"  // load from register
+        case .MIP:
+            return "MIP"  // update mnemonic from EIP
+        case .MNN:
+            return "MNF"  // next instruction in memory
+        case .MEX:
+            return "MEX"  // run instruction at EIP
         }
     }
 }
@@ -87,10 +95,11 @@ class Fsm: ObservableObject {
     /// app-specific event/ action table. EaTable maps an event in the current state
     /// on an action yielding another (not necessarily different) state.
     private lazy var eaTable: EaTable = [
-        /* S/E     INT       FNT       UPD       LDM       LDR     */
-        /* OFF */ [eaOffInt, eaOffFnt, eaReject, eaReject, eaReject],
-        /* UPM */ [eaReject, eaReject, eaUpmSmt, eaUpxLdm, eaUpxLdr],
-        /* UPR */ [eaReject, eaReject, eaUprSmt, eaUpxLdm, eaUpxLdr]
+        /* S/E     INT       FNT       UPD       LDM       LDR       MIP       MNF       MEX     */
+        /* OFF */ [eaOffInt, eaOffFnt, eaReject, eaReject, eaReject, eaReject, eaReject, eaReject],
+        /* UPM */ [eaReject, eaReject, eaUpmSmt, eaUpxLdm, eaUpxLdr, eaReject, eaReject, eaReject],
+        /* UPR */ [eaReject, eaReject, eaUprSmt, eaUpxLdm, eaUpxLdr, eaReject, eaReject, eaReject],
+        /* MNE */ [eaReject, eaReject, eaReject, eaReject, eaReject, eaReject, eaReject, eaReject]
     ]
 
     private var hState = FsmHState()
@@ -141,8 +150,8 @@ class Fsm: ObservableObject {
 
     /// app-specific actions
     private func eaUprSmt() throws {
-        let panels = eaParam.pop() as! Panels
-        let device = eaParam.pop() as! Device
+        let panels = eaParam.peek() as! Panels
+        let device = eaParam.peek(.lastButOne) as! Device
 
         switch panels.selectedRegister {
         case .EAX, .ECX, .EDX, .EBX, .ESP, .EBP, .ESI, .EDI:
@@ -173,8 +182,8 @@ class Fsm: ObservableObject {
     }
 
     private func eaUpxLdr() throws {
-        let panels = eaParam.pop() as! Panels
-        let device = eaParam.pop() as! Device
+        let panels = eaParam.peek() as! Panels
+        let device = eaParam.peek(.lastButOne) as! Device
 
         /// registers panel
         panels.selectedMemoryAddress = nil
@@ -214,8 +223,8 @@ class Fsm: ObservableObject {
     }
 
     private func eaUpxLdm() throws {
-        let panels = eaParam.pop() as! Panels
-        let device = eaParam.pop() as! Device
+        let panels = eaParam.peek() as! Panels
+        let device = eaParam.peek(.lastButOne) as! Device
 
         /// registers panel
         panels.selectedRegister = nil
@@ -228,8 +237,8 @@ class Fsm: ObservableObject {
     }
 
     private func eaUpmSmt() throws {
-        let panels = eaParam.pop() as! Panels
-        let device = eaParam.pop() as! Device
+        let panels = eaParam.peek() as! Panels
+        let device = eaParam.peek(.lastButOne) as! Device
 
         device.mem[panels.upper] = Byte(panels.lower)
 
@@ -252,8 +261,8 @@ class Fsm: ObservableObject {
     }
 
     private func eaOffFnt() throws {
-        let panels = eaParam.pop() as! Panels
         let firstAddressAfterReset = eaParam.pop() as! DWord
+        let panels = eaParam.peek() as! Panels
 
         /// memory panel
         panels.scrollToMemoryAddress = Int(firstAddressAfterReset)
@@ -262,8 +271,8 @@ class Fsm: ObservableObject {
     }
 
     private func eaOffInt() throws {
-        let panels = eaParam.pop() as! Panels
-        let device = eaParam.pop() as! Device
+        let panels = eaParam.peek() as! Panels
+        let device = eaParam.peek(.lastButOne) as! Device
 
         device.cpu.reset()
 

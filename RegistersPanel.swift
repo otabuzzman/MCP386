@@ -8,8 +8,6 @@ struct RegistersPanel: View {
     @Environment(Panels.self) var panels
 
     private var transition: Void {
-        appFsm.push(parameter: device)
-        appFsm.push(parameter: panels)
         try? appFsm.transition(event: .LDR)
     }
 

@@ -64,8 +64,6 @@ struct MemoryPanel: View {
                 guard let rhs = rhs else { return false }
                 return lhs == rhs & ~3
             } action: {
-                appFsm.push(parameter: device)
-                appFsm.push(parameter: panels)
                 try? appFsm.transition(event: .LDM)
             }
         }

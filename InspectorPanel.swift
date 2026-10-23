@@ -16,8 +16,6 @@ struct InspectorPanel: View {
         } customInputFilter: {
             return String($0.suffix(panels.numberOfInputDigits))
         } onSubmitPerform: {
-            appFsm.push(parameter: device)
-            appFsm.push(parameter: panels)
             try? appFsm.transition(event: .SMT)
         }
     }

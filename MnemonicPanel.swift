@@ -11,6 +11,7 @@ struct MnemonicPanel: View {
     var instructionAddress: DWord
     var instruction: Binding<Instruction>  // updated by view (not read)
 
+    @EnvironmentObject var appFsm: Fsm
     @Environment(Device.self) var device
 
     private var disassemble: Instruction {
@@ -40,7 +41,7 @@ struct MnemonicPanel: View {
         HStack {
             Text(instruction.wrappedValue.mnemonic)
                 .font(
-                    .system(size: Constant.addressFontSize)
+                    .system(size: Constant.mnemonicFontSize)
                     .monospaced()
                 )
                 .padding(4)
@@ -51,21 +52,27 @@ struct MnemonicPanel: View {
                 .onAppear {
                     instruction.wrappedValue = disassemble
                 }
-            Image(systemName: "memorychip")
-            Group {
-                Button {
-                } label: {
-                    Image(systemName: "chevron.compact.backward")
-                }
-                Button {
-                } label: {
+            Button {
+                try? appFsm.transition(event: .MIP)
+            } label: {
+                Image(systemName: "house")
+            }
+            Button {
+                try? appFsm.transition(event: .MNN)
+            } label: {
+                HStack(spacing: 0) {
+                    Image(systemName: "memorychip")
+                        .rotationEffect(Angle(degrees: 90))
                     Image(systemName: "chevron.compact.forward")
                 }
             }
-            Image(systemName: "cpu")
             Button {
+                try? appFsm.transition(event: .MEX)
             } label: {
-                Image(systemName: "chevron.compact.forward")
+                HStack(spacing: 0) {
+                    Image(systemName: "cpu")
+                    Image(systemName: "chevron.compact.forward")
+                }
             }
         }
     }

@@ -1,6 +1,17 @@
 import SwiftUI
 
 struct Constant {
+    @MainActor static var mnemonicFontSize: CGFloat {
+        #if os(iOS)
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            return 32.0
+        } else {
+            return 18.0
+        }
+        #else
+        return 32.0
+        #endif
+    }
     @MainActor static var displayFontSize: CGFloat {
         #if os(iOS)
         if UIDevice.current.userInterfaceIdiom == .pad {
