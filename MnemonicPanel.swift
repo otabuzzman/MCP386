@@ -8,20 +8,18 @@ import Zydis
 typealias Instruction = (mnemonic: String, length: Int)
 
 struct MnemonicPanel: View {
-    var instructionAddress: DWord
-    var instruction: Binding<Instruction>  // updated by view (not read)
-
     @EnvironmentObject var appFsm: Fsm
     @Environment(Device.self) var device
+    @Environment(Panels.self) var panels
 
     private var disassemble: Instruction {
         #if canImport(Zydis)
         let mode = device.cpu.segs[.CS].shadow.isFlagRaised(.D) ?
             ZYDIS_MACHINE_MODE_LONG_COMPAT_32 :
             ZYDIS_MACHINE_MODE_REAL_16
-        let address = ZyanU64(instructionAddress)
+        let address = ZyanU64(panels.instructionAddress)
         var bytes = [ZyanU8](repeating: 0, count: 0x20).enumerated().map { offset, _ in
-            device.mem[Int(instructionAddress + DWord(offset))]
+            device.mem[Int(panels.instructionAddress + DWord(offset))]
         }
         var instruction = ZydisDisassembledInstruction()
         let zyan_status = ZydisDisassembleIntel(
@@ -39,7 +37,7 @@ struct MnemonicPanel: View {
 
     var body: some View {
         HStack {
-            Text(instruction.wrappedValue.mnemonic)
+            Text(panels.instruction.mnemonic)
                 .font(
                     .system(size: Constant.mnemonicFontSize)
                     .monospaced()
@@ -50,7 +48,7 @@ struct MnemonicPanel: View {
                         .stroke(.orange)
                 )
                 .onAppear {
-                    instruction.wrappedValue = disassemble
+                    panels.instruction = disassemble
                 }
             Button {
                 try? appFsm.transition(event: .MNN)
@@ -90,11 +88,10 @@ extension ZydisDisassembledInstruction {
 #Preview {
     @Previewable @State var device = Device()
     @Previewable @State var panels = Panels()
-    @Previewable @State var instruction: Instruction = ("", 0)
-    MnemonicPanel(instructionAddress: 0x000ffff0, instruction: $instruction)
+    MnemonicPanel()
         .environment(device)
         .environment(panels)
         .onAppear {
-            print(instruction)
+            print(panels.instruction)
         }
 }

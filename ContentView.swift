@@ -29,10 +29,7 @@ struct ContentView: View {
             VStack {
                 registersPanel
                 InspectorPanel()
-                MnemonicPanel(
-                    instructionAddress: panels.instructionAddress,
-                    instruction: $panels.instruction
-                )
+                MnemonicPanel()
                 MemoryPanel(scrollToAddress: panels.scrollToMemoryAddress)
             }
             .frame(height: geometry.size.height - registersOffset)
