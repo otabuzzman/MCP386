@@ -53,11 +53,6 @@ struct MnemonicPanel: View {
                     instruction.wrappedValue = disassemble
                 }
             Button {
-                try? appFsm.transition(event: .MIP)
-            } label: {
-                Image(systemName: "house")
-            }
-            Button {
                 try? appFsm.transition(event: .MNN)
             } label: {
                 HStack(spacing: 0) {

@@ -24,7 +24,7 @@ extension FsmState: CustomStringConvertible {
 
 /// app-specific events
 enum FsmEvent: Int {
-    case INT, FNT, SMT, LDM, LDR, MIP, MNN, MEX
+    case INT, FNT, SMT, LDM, LDR, MNN, MEX
 }
 
 extension FsmEvent: CustomStringConvertible {
@@ -40,12 +40,10 @@ extension FsmEvent: CustomStringConvertible {
             return "LDM"  // load from memory
         case .LDR:
             return "LDR"  // load from register
-        case .MIP:
-            return "MIP"  // update mnemonic from EIP
         case .MNN:
-            return "MNF"  // next instruction in memory
+            return "MNN"  // next instruction in memory
         case .MEX:
-            return "MEX"  // run instruction at EIP
+            return "MEX"  // execute instruction at EIP
         }
     }
 }
@@ -95,11 +93,11 @@ class Fsm: ObservableObject {
     /// app-specific event/ action table. EaTable maps an event in the current state
     /// on an action yielding another (not necessarily different) state.
     private lazy var eaTable: EaTable = [
-        /* S/E     INT       FNT       UPD       LDM       LDR       MIP       MNF       MEX     */
-        /* OFF */ [eaOffInt, eaOffFnt, eaReject, eaReject, eaReject, eaReject, eaReject, eaReject],
-        /* UPM */ [eaReject, eaReject, eaUpmSmt, eaUpxLdm, eaUpxLdr, eaReject, eaReject, eaReject],
-        /* UPR */ [eaReject, eaReject, eaUprSmt, eaUpxLdm, eaUpxLdr, eaReject, eaReject, eaReject],
-        /* MNE */ [eaReject, eaReject, eaReject, eaReject, eaReject, eaReject, eaReject, eaReject]
+        /* S/E     INT       FNT       UPD       LDM       LDR       MNN       MEX     */
+        /* OFF */ [eaOffInt, eaOffFnt, eaReject, eaReject, eaReject, eaReject, eaReject],
+        /* UPM */ [eaReject, eaReject, eaUpmSmt, eaUpxLdm, eaUpxLdr, eaReject, eaReject],
+        /* UPR */ [eaReject, eaReject, eaUprSmt, eaUpxLdm, eaUpxLdr, eaReject, eaReject],
+        /* MNE */ [eaReject, eaReject, eaReject, eaReject, eaReject, eaReject, eaReject]
     ]
 
     private var hState = FsmHState()
