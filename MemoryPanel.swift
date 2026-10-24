@@ -3,8 +3,6 @@ import SwiftUI
 import Free86
 
 struct MemoryPanel: View {
-    var scrollToAddress = 0
-
     @EnvironmentObject var appFsm: Fsm
     @Environment(Device.self) var device
     @Environment(Panels.self) var panels
@@ -31,7 +29,7 @@ struct MemoryPanel: View {
             items: device.mem,
             itemsPerRow: 4,  // DWord
             visibleRows: $panels.visibleMemoryDWords,
-            startWithItem: scrollToAddress,
+            startWithItem: panels.scrollToMemoryAddress,
             rowHeight: 32
         ) { address, dword in
             HStack {
@@ -77,7 +75,7 @@ struct MemoryPanel: View {
 #Preview {
     @Previewable @State var device = Device()
     @Previewable @State var panels = Panels()
-    MemoryPanel(scrollToAddress: 0x4711)
+    MemoryPanel()
         .environment(device)
         .environment(panels)
 }

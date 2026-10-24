@@ -30,7 +30,7 @@ struct ContentView: View {
                 registersPanel
                 InspectorPanel()
                 MnemonicPanel()
-                MemoryPanel(scrollToAddress: panels.scrollToMemoryAddress)
+                MemoryPanel()
             }
             .frame(height: geometry.size.height - registersOffset)
             .offset(y: registersOffset)
