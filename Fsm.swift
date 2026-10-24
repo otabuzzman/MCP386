@@ -230,6 +230,7 @@ class Fsm: ObservableObject {
         /// inspector panel
         panels.upper = panels.selectedMemoryAddress ?? 0xDEADC0DE
         panels.lower = DWord(device.mem[panels.upper])
+        panels.numberOfInputDigits = 2  // update memory (UPM) is byte-wise
 
         update(withState: .UPM)
     }
@@ -262,6 +263,9 @@ class Fsm: ObservableObject {
         let firstAddressAfterReset = eaParam.pop() as! DWord
         let panels = eaParam.peek() as! Panels
 
+        /// inspector panel
+        panels.numberOfInputDigits = 2  // update memory (UPM) is byte-wise
+
         /// memory panel
         panels.scrollToMemoryAddress = Int(firstAddressAfterReset)
 
@@ -274,6 +278,9 @@ class Fsm: ObservableObject {
 
         device.cpu.reset()
 
+        /// registers panel
+        updateRegistersPanel(panels, device)
+
         /// "After RESET, address lines A{31-20} are automatically asserted for instruction fetches.
         /// This fact, together with the initial values of CS:IP, causes instruction execution to begin
         /// at physical address FFFFFFF0H." (PM (1986), 10.2.3)
@@ -284,13 +291,12 @@ class Fsm: ObservableObject {
         let firstAddressAfterReset = cs << 4 + ip
         let opcodeAtFirstAddress = device.mem[firstAddressAfterReset]
 
-        /// mnemonic panel
-        panels.instructionAddress = firstAddressAfterReset
-
         /// inspector panel
         panels.upper = firstAddressAfterReset
         panels.lower = DWord(opcodeAtFirstAddress)
-        panels.numberOfInputDigits = 2  // update memory (UPM) is byte-wise
+
+        /// mnemonic panel
+        panels.instructionAddress = firstAddressAfterReset
 
         /// load sample machine code program
         try device.mem.load("bootstrap.bin",  at: 0x000f0000)
