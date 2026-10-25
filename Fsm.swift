@@ -188,16 +188,32 @@ class Fsm: ObservableObject {
         /// registers panel
         panels.selectedMemoryAddress = nil
 
+        /// inspector panel
+        panels.upperDisabled = true
+        panels.lowerDisabled = false
+        panels.numberOfInputDigits = 8
+
         switch panels.selectedRegister {
-        case .EAX, .ECX, .EDX, .EBX, .ESP, .EBP, .ESI, .EDI:
-            let register = panels.selectedRegister!.rawValue  // save to force-unwrap
-            panels.lower = device.cpu.regs[register]
-            panels.numberOfInputDigits = 8
+        case .EAX:
+            panels.lower = panels.eax
+        case .ECX:
+            panels.lower = panels.ecx
+        case .EDX:
+            panels.lower = panels.edx
+        case .EBX:
+            panels.lower = panels.ebx
+        case .ESP:
+            panels.lower = panels.esp
+        case .EBP:
+            panels.lower = panels.ebp
+        case .ESI:
+            panels.lower = panels.esi
+        case .EDI:
+            panels.lower = panels.edi
         case .ES, .CS, .SS, .DS, .FS, .GS:
             break
         case .EIP:
-            panels.lower = device.cpu.eip
-            panels.numberOfInputDigits = 8
+            break
         case .GDT:
             break
         case .LDT:
@@ -207,14 +223,11 @@ class Fsm: ObservableObject {
         case .IDT:
             break
         case .CR0:
-            panels.lower = device.cpu.cr0
-            panels.numberOfInputDigits = 8
+            break
         case .CR2:
-            panels.lower = device.cpu.cr2
-            panels.numberOfInputDigits = 8
+            break
         case .CR3:
-            panels.lower = device.cpu.cr3
-            panels.numberOfInputDigits = 8
+            break
         default:
             break  // exhaustive
         }
