@@ -16,7 +16,7 @@ struct InspectorPanel: View {
         } customInputFilter: {
             return String($0.suffix(panels.numberOfInputDigits))
         } onSubmitPerform: {
-            try? appFsm.transition(event: .SMT)
+            try? appFsm.transition(event: .SBL)
         }
     }
 
@@ -29,8 +29,8 @@ struct InspectorPanel: View {
                 .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
         }
         .padding(.top, 8)
-        .disabled(panels.selectedInspectorField != .upper)
-        .selectable(value: .upper, selected: $panels.selectedInspectorField)
+        .selectable(value: .upper, selected: $panels.selectedInspectorField, action: { fieldInFocus = .upper })
+        .disabled(panels.upperDisabled)
         VStack {
             lowerNumberValue
             BinaryDisplay(value: $panels.lower)
@@ -38,15 +38,8 @@ struct InspectorPanel: View {
                 .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
         }
         .padding(.top, 8)
-        .disabled(panels.selectedInspectorField != .lower)
-        .selectable(value: .lower, selected: $panels.selectedInspectorField)
-        .onChange(of: panels.selectedInspectorField) {
-            if panels.selectedInspectorField == .lower {
-                fieldInFocus = .lower
-            } else {
-                fieldInFocus = .upper
-            }
-        }
+        .selectable(value: .lower, selected: $panels.selectedInspectorField, action: { fieldInFocus = .lower })
+        .disabled(panels.lowerDisabled)
         BinaryDisplay(value: .constant(device.cpu.eflags), label: Constant.bitLabelExtendedFlagsRegister)
             .font(Font.system(size: 11, weight: .regular))
             .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)

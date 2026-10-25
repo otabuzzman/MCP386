@@ -5,35 +5,12 @@ import Free86
 import Zydis
 #endif
 
-typealias Instruction = (mnemonic: String, length: Int)
+typealias Instruction = (address: DWord, mnemonic: String, length: Int)
 
 struct MnemonicPanel: View {
     @EnvironmentObject var appFsm: Fsm
     @Environment(Device.self) var device
     @Environment(Panels.self) var panels
-
-    private var disassemble: Instruction {
-        #if canImport(Zydis)
-        let mode = device.cpu.segs[.CS].shadow.isFlagRaised(.D) ?
-            ZYDIS_MACHINE_MODE_LONG_COMPAT_32 :
-            ZYDIS_MACHINE_MODE_REAL_16
-        let address = ZyanU64(panels.instructionAddress)
-        var bytes = [ZyanU8](repeating: 0, count: 0x20).enumerated().map { offset, _ in
-            device.mem[Int(panels.instructionAddress + DWord(offset))]
-        }
-        var instruction = ZydisDisassembledInstruction()
-        let zyan_status = ZydisDisassembleIntel(
-            mode,
-            address,
-            &bytes,
-            bytes.count,
-            &instruction
-        ) & 0x80000000 == 0
-        return zyan_status ? (instruction.mnemonic, Int(instruction.info.length)) : ("inv", 1)
-        #else
-        return ("n/a", 1)
-        #endif  // canImport(Zydis)
-    }
 
     var body: some View {
         HStack {
@@ -47,9 +24,6 @@ struct MnemonicPanel: View {
                     RoundedRectangle(cornerRadius: 4)
                         .stroke(.orange)
                 )
-                .onAppear {
-                    panels.instruction = disassemble
-                }
             Button {
                 try? appFsm.transition(event: .MNN)
             } label: {
@@ -69,6 +43,28 @@ struct MnemonicPanel: View {
             }
         }
     }
+}
+
+func disassemble(address: DWord, _ panels: Panels, _ device: Device) -> Instruction {
+    #if canImport(Zydis)
+    let mode = device.cpu.segs[.CS].shadow.isFlagRaised(.D) ?
+        ZYDIS_MACHINE_MODE_LONG_COMPAT_32 :
+        ZYDIS_MACHINE_MODE_REAL_16
+    var bytes = [ZyanU8](repeating: 0, count: 0x20).enumerated().map { offset, _ in
+        device.mem[Int(address + DWord(offset))]
+    }
+    var instruction = ZydisDisassembledInstruction()
+    let zyan_status = ZydisDisassembleIntel(
+        mode,
+        ZyanU64(address),
+        &bytes,
+        bytes.count,
+        &instruction
+    ) & 0x80000000 == 0
+    return zyan_status ? (address, instruction.mnemonic, Int(instruction.info.length)) : (0, "inv", 1)
+    #else
+    return (0, "n/a", 1)
+    #endif  // canImport(Zydis)
 }
 
 #if canImport(Zydis)

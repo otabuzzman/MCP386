@@ -8,7 +8,7 @@ struct MemoryPanel: View {
     @Environment(Panels.self) var panels
 
     private func isByteOfInstruction(at address: Int) -> Bool {
-        let instructionAddressOffset = address - Int(panels.instructionAddress)
+        let instructionAddressOffset = address - Int(panels.instruction.address)
         guard instructionAddressOffset >= 0 else { return false }
         return instructionAddressOffset < panels.instruction.length
     }

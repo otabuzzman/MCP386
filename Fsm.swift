@@ -24,7 +24,7 @@ extension FsmState: CustomStringConvertible {
 
 /// app-specific events
 enum FsmEvent: Int {
-    case INT, FNT, SMT, LDM, LDR, MNN, MEX
+    case INT, FNT, SBU, SBL, LDM, LDR, MNN, MEX
 }
 
 extension FsmEvent: CustomStringConvertible {
@@ -34,8 +34,10 @@ extension FsmEvent: CustomStringConvertible {
             return "INT"  // initialize app
         case .FNT:
             return "FNT"  // finish initialization
-        case .SMT:
-            return "SMT"  // submit
+        case .SBU:
+            return "SBU"  // submit upper
+        case .SBL:
+            return "SBL"  // submit lower
         case .LDM:
             return "LDM"  // load from memory
         case .LDR:
@@ -93,11 +95,11 @@ class Fsm: ObservableObject {
     /// app-specific event/ action table. EaTable maps an event in the current state
     /// on an action yielding another (not necessarily different) state.
     private lazy var eaTable: EaTable = [
-        /* S/E     INT       FNT       UPD       LDM       LDR       MNN       MEX     */
-        /* OFF */ [eaOffInt, eaOffFnt, eaReject, eaReject, eaReject, eaReject, eaReject],
-        /* UPM */ [eaReject, eaReject, eaUpmSmt, eaUpxLdm, eaUpxLdr, eaReject, eaReject],
-        /* UPR */ [eaReject, eaReject, eaUprSmt, eaUpxLdm, eaUpxLdr, eaReject, eaReject],
-        /* MNE */ [eaReject, eaReject, eaReject, eaReject, eaReject, eaReject, eaReject]
+        /* S/E     INT       FNT       SBU       SBL       LDM       LDR       MNN       MEX     */
+        /* OFF */ [eaOffInt, eaOffFnt, eaReject, eaReject, eaReject, eaReject, eaReject, eaReject],
+        /* UPM */ [eaReject, eaReject, eaReject, eaUpmSbl, eaUpxLdm, eaUpxLdr, eaReject, eaReject],
+        /* UPR */ [eaReject, eaReject, eaReject, eaUprSbl, eaUpxLdm, eaUpxLdr, eaReject, eaReject],
+        /* MNE */ [eaReject, eaReject, eaReject, eaReject, eaReject, eaReject, eaReject, eaReject]
     ]
 
     private var hState = FsmHState()
@@ -147,7 +149,7 @@ class Fsm: ObservableObject {
     }
 
     /// app-specific actions
-    private func eaUprSmt() throws {
+    private func eaUprSbl() throws {
         let panels = eaParam.peek() as! Panels
         let device = eaParam.peek(.lastButOne) as! Device
 
@@ -235,7 +237,7 @@ class Fsm: ObservableObject {
         update(withState: .UPM)
     }
 
-    private func eaUpmSmt() throws {
+    private func eaUpmSbl() throws {
         let panels = eaParam.peek() as! Panels
         let device = eaParam.peek(.lastButOne) as! Device
 
@@ -262,12 +264,18 @@ class Fsm: ObservableObject {
     private func eaOffFnt() throws {
         let firstAddressAfterReset = eaParam.pop() as! DWord
         let panels = eaParam.peek() as! Panels
+        let device = eaParam.peek(.lastButOne) as! Device
 
         /// inspector panel
         panels.numberOfInputDigits = 2  // update memory (UPM) is byte-wise
+        panels.upperDisabled = true
+        panels.lowerDisabled = false
 
         /// memory panel
         panels.scrollToMemoryAddress = Int(firstAddressAfterReset)
+
+        /// mnemonic panel
+        panels.instruction = disassemble(address: firstAddressAfterReset, panels, device)
 
         update(withState: .UPM)
     }
@@ -294,9 +302,6 @@ class Fsm: ObservableObject {
         /// inspector panel
         panels.upper = firstAddressAfterReset
         panels.lower = DWord(opcodeAtFirstAddress)
-
-        /// mnemonic panel
-        panels.instructionAddress = firstAddressAfterReset
 
         /// load sample machine code program
         try device.mem.load("bootstrap.bin",  at: 0x000f0000)

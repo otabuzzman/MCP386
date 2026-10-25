@@ -25,13 +25,13 @@ struct RegistersPanel: View {
                     .selectable(value: .CR3, selected: $panels.selectedRegister, action: { transition })
                 DSEG7Display(value: panels.cr2, size: Constant.elementFontSize)
                     .selectable(value: .CR2, selected: $panels.selectedRegister, action: { transition })
-                DSEG7Display(value: panels.idt, size: Constant.elementFontSize)
+                DSEG7Display(value: panels.idt.shadow.base, size: Constant.elementFontSize)
                     .selectable(value: .IDT, selected: $panels.selectedRegister)
-                DSEG7Display(value: panels.tr, size: Constant.elementFontSize)
+                DSEG7Display(value: panels.tr.selector, size: Constant.elementFontSize)
                     .selectable(value: .TR, selected: $panels.selectedRegister)
-                DSEG7Display(value: panels.ldt, size: Constant.elementFontSize)
+                DSEG7Display(value: panels.ldt.selector, size: Constant.elementFontSize)
                     .selectable(value: .LDT, selected: $panels.selectedRegister)
-                DSEG7Display(value:panels.gdt, size: Constant.elementFontSize)
+                DSEG7Display(value:panels.gdt.shadow.base, size: Constant.elementFontSize)
                     .selectable(value: .GDT, selected: $panels.selectedRegister)
                 DSEG7Display(value: panels.esi, size: Constant.elementFontSize)
                     .selectable(value: .ESI, selected: $panels.selectedRegister, action: { transition })
@@ -46,17 +46,17 @@ struct RegistersPanel: View {
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 0) {
-                DSEG7Display(value: panels.gs, size: Constant.elementFontSize)
+                DSEG7Display(value: panels.gs.selector, size: Constant.elementFontSize)
                     .selectable(value: .GS, selected: $panels.selectedRegister)
-                DSEG7Display(value: panels.fs, size: Constant.elementFontSize)
+                DSEG7Display(value: panels.fs.selector, size: Constant.elementFontSize)
                     .selectable(value: .FS, selected: $panels.selectedRegister)
-                DSEG7Display(value: panels.ds, size: Constant.elementFontSize)
+                DSEG7Display(value: panels.ds.selector, size: Constant.elementFontSize)
                     .selectable(value: .DS, selected: $panels.selectedRegister)
-                DSEG7Display(value: panels.ss, size: Constant.elementFontSize)
+                DSEG7Display(value: panels.ss.selector, size: Constant.elementFontSize)
                     .selectable(value: .SS, selected: $panels.selectedRegister)
-                DSEG7Display(value: panels.cs, size: Constant.elementFontSize)
+                DSEG7Display(value: panels.cs.selector, size: Constant.elementFontSize)
                     .selectable(value: .CS, selected: $panels.selectedRegister)
-                DSEG7Display(value: panels.es, size: Constant.elementFontSize)
+                DSEG7Display(value: panels.es.selector, size: Constant.elementFontSize)
                     .selectable(value: .ES, selected: $panels.selectedRegister)
                 DSEG7Display(value: panels.ebx, size: Constant.elementFontSize)
                     .selectable(value: .EBX, selected: $panels.selectedRegister, action: { transition })
@@ -74,43 +74,68 @@ struct RegistersPanel: View {
 }
 
 extension RegistersPanel {
-    enum Field: Int, Identifiable {
+    enum Field: Int, Identifiable, CaseIterable {
         case EAX, ECX, EDX, EBX, ESP, EBP, ESI, EDI, EFLAGS, EIP, ES, CS, SS, DS, FS, GS, GDT, LDT, TR, IDT, CR0, CR2, CR3
         /// Identifiable
         var id: Int { rawValue }
     }
 }
 
-func updateRegistersPanel(_ panels: Panels, _ device: Device) {
-    /// general registers
-    panels.eax = device.cpu.regs[.EAX]
-    panels.ecx = device.cpu.regs[.ECX]
-    panels.edx = device.cpu.regs[.EDX]
-    panels.ebx = device.cpu.regs[.EBX]
-    panels.esp = device.cpu.regs[.ESP]
-    panels.ebp = device.cpu.regs[.EBP]
-    panels.esi = device.cpu.regs[.ESI]
-    panels.edi = device.cpu.regs[.EDI]
-    /// flags register
-    panels.eflags = device.cpu.eflags
-    /// instruction pointer
-    panels.eip = device.cpu.eip
-    /// segment registers
-    panels.es = device.cpu.segs[.ES].selector
-    panels.cs = device.cpu.segs[.CS].selector
-    panels.ss = device.cpu.segs[.SS].selector
-    panels.ds = device.cpu.segs[.DS].selector
-    panels.fs = device.cpu.segs[.FS].selector
-    panels.gs = device.cpu.segs[.GS].selector
-    /// descriptor table registers
-    panels.gdt = device.cpu.gdt.selector
-    panels.ldt = device.cpu.ldt.selector
-    panels.tr = device.cpu.tr.selector
-    panels.idt = device.cpu.idt.selector
-    /// control registers
-    panels.cr0 = device.cpu.cr0
-    panels.cr2 = device.cpu.cr2
-    panels.cr3 = device.cpu.cr3
+func updateRegistersPanel(_ panels: Panels, _ device: Device, _ field: RegistersPanel.Field? = nil) {
+    if let register = field {
+        switch register {
+        case .EAX:
+            panels.eax = device.cpu.regs[.EAX]
+        case .ECX:
+            panels.ecx = device.cpu.regs[.ECX]
+        case .EDX:
+            panels.edx = device.cpu.regs[.EDX]
+        case .EBX:
+            panels.ebx = device.cpu.regs[.EBX]
+        case .ESP:
+            panels.esp = device.cpu.regs[.ESP]
+        case .EBP:
+            panels.ebp = device.cpu.regs[.EBP]
+        case .ESI:
+            panels.esi = device.cpu.regs[.ESI]
+        case .EDI:
+            panels.edi = device.cpu.regs[.EDI]
+        case .EFLAGS:
+            panels.eflags = device.cpu.eflags
+        case .EIP:
+            panels.eip = device.cpu.eip
+        case .ES:
+            panels.es = device.cpu.segs[.ES]
+        case .CS:
+            panels.cs = device.cpu.segs[.CS]
+        case .SS:
+            panels.ss = device.cpu.segs[.SS]
+        case .DS:
+            panels.ds = device.cpu.segs[.DS]
+        case .FS:
+            panels.fs = device.cpu.segs[.FS]
+        case .GS:
+            panels.gs = device.cpu.segs[.GS]
+        case .GDT:
+            panels.gdt = device.cpu.gdt
+        case .LDT:
+            panels.ldt = device.cpu.ldt
+        case .TR:
+            panels.tr = device.cpu.tr
+        case .IDT:
+            panels.idt = device.cpu.idt
+        case .CR0:
+            panels.cr0 = device.cpu.cr0
+        case .CR2:
+            panels.cr2 = device.cpu.cr2
+        case .CR3:
+            panels.cr3 = device.cpu.cr3
+        }
+    } else {
+        for field in RegistersPanel.Field.allCases {
+            updateRegistersPanel(panels, device, field)
+        }
+    }
 }
 
 #Preview {
