@@ -24,7 +24,7 @@ struct InspectorPanel: View {
         @Bindable var panels = panels
         VStack {
             DSEG7Display(value: panels.upper, size: Constant.displayFontSize)
-            BinaryDisplay(value: $panels.upper)
+            BinaryDisplay(value: $panels.upper, label: panels.upperBitLabel)
                 .font(Font.system(size: 11, weight: .regular))
                 .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
         }
@@ -33,7 +33,7 @@ struct InspectorPanel: View {
         .disabled(panels.upperDisabled)
         VStack {
             lowerNumberValue
-            BinaryDisplay(value: $panels.lower)
+            BinaryDisplay(value: $panels.lower, label: panels.lowerBitLabel)
                 .font(Font.system(size: 11, weight: .regular))
                 .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
         }
@@ -43,7 +43,6 @@ struct InspectorPanel: View {
         BinaryDisplay(value: .constant(device.cpu.eflags), label: Constant.bitLabelExtendedFlagsRegister)
             .font(Font.system(size: 11, weight: .regular))
             .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
-            .disabled(true)
     }
 }
 

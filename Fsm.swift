@@ -153,7 +153,7 @@ class Fsm: ObservableObject {
         let panels = eaParam.peek() as! Panels
         let device = eaParam.peek(.lastButOne) as! Device
 
-        switch panels.selectedRegister {
+        switch panels.selectedRegisterField {
         case .EAX, .ECX, .EDX, .EBX, .ESP, .EBP, .ESI, .EDI:
             break
         case .ES, .CS, .SS, .DS, .FS, .GS:
@@ -189,11 +189,14 @@ class Fsm: ObservableObject {
         panels.selectedMemoryAddress = nil
 
         /// inspector panel
+        panels.selectedInspectorField = nil
+        panels.upperBitLabel = nil
         panels.upperDisabled = true
+        panels.lowerBitLabel = nil
         panels.lowerDisabled = false
         panels.numberOfInputDigits = 8
 
-        switch panels.selectedRegister {
+        switch panels.selectedRegisterField {
         case .EAX:
             panels.lower = panels.eax
         case .ECX:
@@ -210,8 +213,36 @@ class Fsm: ObservableObject {
             panels.lower = panels.esi
         case .EDI:
             panels.lower = panels.edi
-        case .ES, .CS, .SS, .DS, .FS, .GS:
-            break
+        case .ES:
+            panels.lowerDisabled = true
+            panels.upperBitLabel = Constant.bitLabelDataSegmentDescriptor
+            panels.upper = panels.es.shadow.upper
+            panels.lower = panels.es.shadow.lower
+        case .CS:
+            panels.lowerDisabled = true
+            panels.upperBitLabel = Constant.bitLabelCodeSegmentDescriptor
+            panels.upper = panels.cs.shadow.upper
+            panels.lower = panels.cs.shadow.lower
+        case .SS:
+            panels.lowerDisabled = true
+            panels.upperBitLabel = Constant.bitLabelDataSegmentDescriptor
+            panels.upper = panels.ss.shadow.upper
+            panels.lower = panels.ss.shadow.lower
+        case .DS:
+            panels.lowerDisabled = true
+            panels.upperBitLabel = Constant.bitLabelDataSegmentDescriptor
+            panels.upper = panels.ds.shadow.upper
+            panels.lower = panels.ds.shadow.lower
+        case .FS:
+            panels.lowerDisabled = true
+            panels.upperBitLabel = Constant.bitLabelDataSegmentDescriptor
+            panels.upper = panels.fs.shadow.upper
+            panels.lower = panels.fs.shadow.lower
+        case .GS:
+            panels.lowerDisabled = true
+            panels.upperBitLabel = Constant.bitLabelDataSegmentDescriptor
+            panels.upper = panels.gs.shadow.upper
+            panels.lower = panels.gs.shadow.lower
         case .EIP:
             break
         case .GDT:
@@ -240,10 +271,13 @@ class Fsm: ObservableObject {
         let device = eaParam.peek(.lastButOne) as! Device
 
         /// registers panel
-        panels.selectedRegister = nil
+        panels.selectedRegisterField = nil
 
         /// inspector panel
+        panels.selectedInspectorField = nil
+        panels.upperBitLabel = nil
         panels.upper = panels.selectedMemoryAddress ?? 0xDEADC0DE
+        panels.lowerBitLabel = nil
         panels.lower = DWord(device.mem[panels.upper])
         panels.numberOfInputDigits = 2  // update memory (UPM) is byte-wise
 

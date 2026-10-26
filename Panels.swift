@@ -5,7 +5,7 @@ import Free86
 @Observable
 class Panels {
     /// registers panel
-    var selectedRegister: RegistersPanel.Field?
+    var selectedRegisterField: RegistersPanel.Field?
     /// general registers
     var eax = GeneralRegister(0)
     var ecx = GeneralRegister(0)
@@ -39,8 +39,10 @@ class Panels {
     /// inspector panel
     var selectedInspectorField: InspectorPanel.Field?
     var upper: DWord = 0
+    var upperBitLabel: [Int:String]?
     var upperDisabled = true
     var lower: DWord = 0
+    var lowerBitLabel: [Int:String]?
     var lowerDisabled = true
     var numberOfInputDigits = 8  // DWord
 
