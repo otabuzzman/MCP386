@@ -40,9 +40,11 @@ class Panels {
     var selectedInspectorField: InspectorPanel.Field?
     var upper: DWord = 0
     var upperBitLabel: [Int:String]?
+    var upperBitGroupLabel: [String] = []
     var upperDisabled = true
     var lower: DWord = 0
     var lowerBitLabel: [Int:String]?
+    var lowerBitGroupLabel: [String] = []
     var lowerDisabled = true
     var numberOfInputDigits = 8  // DWord
 

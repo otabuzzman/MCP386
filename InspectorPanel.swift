@@ -27,6 +27,10 @@ struct InspectorPanel: View {
             BinaryDisplay(value: $panels.upper, label: panels.upperBitLabel)
                 .font(Font.system(size: 11, weight: .regular))
                 .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
+                .overlay(content: {
+                    BitGroupLabel(label: panels.upperBitGroupLabel)
+                        .padding(.top, 12)
+                })
         }
         .padding(.top, 8)
         .selectable(value: .upper, selected: $panels.selectedInspectorField, action: { fieldInFocus = .upper })
@@ -36,6 +40,10 @@ struct InspectorPanel: View {
             BinaryDisplay(value: $panels.lower, label: panels.lowerBitLabel)
                 .font(Font.system(size: 11, weight: .regular))
                 .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
+                .overlay(content: {
+                    BitGroupLabel(label: panels.lowerBitGroupLabel)
+                        .padding(.top, 12)
+                })
         }
         .padding(.top, 8)
         .selectable(value: .lower, selected: $panels.selectedInspectorField, action: { fieldInFocus = .lower })

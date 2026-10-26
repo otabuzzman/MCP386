@@ -65,8 +65,15 @@ struct Constant {
         8: "A",
         9: "R",
         10: "C",
+        11: "t",
         12: "S",
+        13: "d",
+        14: "d",
         15: "P",
+        16: "l",
+        17: "l",
+        18: "l",
+        19: "l",
         22: "D",
         23: "G",
         ]
@@ -74,9 +81,28 @@ struct Constant {
         8: "A",
         9: "W",
         10: "E",
+        11: "t",
         12: "S",
+        13: "d",
+        14: "d",
         15: "P",
+        16: "l",
+        17: "l",
+        18: "l",
+        19: "l",
         22: "D",
         23: "G",
         ]
+    static let bitGroupLabelEAX: [String] = ["EAX"]
+    static let bitGroupLabelECX: [String] = ["ECX"]
+    static let bitGroupLabelEDX: [String] = ["EDX"]
+    static let bitGroupLabelEBX: [String] = ["EBX"]
+    static let bitGroupLabelESP: [String] = ["ESP"]
+    static let bitGroupLabelEBP: [String] = ["EBP"]
+    static let bitGroupLabelESI: [String] = ["ESI"]
+    static let bitGroupLabelEDI: [String] = ["EDI"]
+    static let bitGroupLabelDescriptorUpper: [String] = ["base", "", "base"]
+    static let bitGroupLabelDescriptorLower: [String] = ["base", "limit"]
+    static let bitGroupLabelTableRegisterUpper: [String] = ["", "limit"]
+    static let bitGroupLabelTableRegisterLower: [String] = ["base address"]
 }

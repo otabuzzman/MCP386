@@ -1,0 +1,82 @@
+import SwiftUI
+
+struct BitGroupLabel: View {
+    let label: [String]
+    var lineWidth: CGFloat = 2
+    var lineColor = Color(.systemGray4)
+
+    private var innerDelimiter: some View {
+        Rectangle().fill(lineColor).frame(width: lineWidth)
+    }
+    private var outerDelimiter: some View {
+        HStack(spacing: 0) {
+            innerDelimiter
+            Spacer()
+            innerDelimiter
+        }
+    }
+
+    var body: some View {
+        GeometryReader { geometry in
+            let frameWidth = geometry.size.width
+           
+            ZStack {
+                switch label.count {
+                case 1:
+                    outerDelimiter
+                    let groupWidth = frameWidth
+
+                    Text(label[0])
+                        .frame(width: groupWidth)
+                case 2:
+                    let groupWidth = frameWidth / 2
+
+                    outerDelimiter
+                    HStack(spacing: 0) {
+                        Text(label[0])
+                            .frame(width: groupWidth)
+                        innerDelimiter
+                        Text(label[1])
+                            .frame(width: groupWidth)
+                    }
+                case 3:
+                    let groupWidth = frameWidth / 4
+                   
+                    outerDelimiter
+                    HStack(spacing: 0) {
+                        Text(label[0])
+                            .frame(width: groupWidth)
+                        innerDelimiter
+                        Text(label[1])
+                            .frame(width: groupWidth * 2)
+                        innerDelimiter
+                        Text(label[2])
+                            .frame(width: groupWidth)
+                    }
+                default:
+                    EmptyView()
+                }
+            }
+            .monospaced()
+        }
+    }
+}
+
+#Preview {
+    VStack {
+        Group {
+            BitGroupLabel(label: [])
+                .background(Color.orange.opacity(0.1))
+            BitGroupLabel(label: ["DWord"])
+                .background(Color.orange.opacity(0.1))
+            BitGroupLabel(label: ["Word", "Word"])
+                .background(Color.orange.opacity(0.1))
+            BitGroupLabel(label: ["Byte", "Word", "Byte"])
+                .background(Color.orange.opacity(0.1))
+            BitGroupLabel(label: ["Byte", "", "Byte"])
+                .background(Color.orange.opacity(0.1))
+        }
+        .frame(height: 24)
+    }
+    .padding()
+}

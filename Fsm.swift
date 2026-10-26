@@ -191,68 +191,106 @@ class Fsm: ObservableObject {
         /// inspector panel
         panels.selectedInspectorField = nil
         panels.upperBitLabel = nil
+        panels.upperBitGroupLabel = []
         panels.upperDisabled = true
         panels.lowerBitLabel = nil
+        panels.lowerBitGroupLabel = []
         panels.lowerDisabled = false
         panels.numberOfInputDigits = 8
 
         switch panels.selectedRegisterField {
         case .EAX:
+            panels.lowerBitGroupLabel = Constant.bitGroupLabelEAX
             panels.lower = panels.eax
         case .ECX:
+            panels.lowerBitGroupLabel = Constant.bitGroupLabelECX
             panels.lower = panels.ecx
         case .EDX:
+            panels.lowerBitGroupLabel = Constant.bitGroupLabelEDX
             panels.lower = panels.edx
         case .EBX:
+            panels.lowerBitGroupLabel = Constant.bitGroupLabelEBX
             panels.lower = panels.ebx
         case .ESP:
+            panels.lowerBitGroupLabel = Constant.bitGroupLabelESP
             panels.lower = panels.esp
         case .EBP:
+            panels.lowerBitGroupLabel = Constant.bitGroupLabelEBP
             panels.lower = panels.ebp
         case .ESI:
+            panels.lowerBitGroupLabel = Constant.bitGroupLabelESI
             panels.lower = panels.esi
         case .EDI:
+            panels.lowerBitGroupLabel = Constant.bitGroupLabelEDI
             panels.lower = panels.edi
         case .ES:
             panels.lowerDisabled = true
             panels.upperBitLabel = Constant.bitLabelDataSegmentDescriptor
+            panels.upperBitGroupLabel = Constant.bitGroupLabelDescriptorUpper
+            panels.lowerBitGroupLabel = Constant.bitGroupLabelDescriptorLower
             panels.upper = panels.es.shadow.upper
             panels.lower = panels.es.shadow.lower
         case .CS:
             panels.lowerDisabled = true
             panels.upperBitLabel = Constant.bitLabelCodeSegmentDescriptor
+            panels.upperBitGroupLabel = Constant.bitGroupLabelDescriptorUpper
+            panels.lowerBitGroupLabel = Constant.bitGroupLabelDescriptorLower
             panels.upper = panels.cs.shadow.upper
             panels.lower = panels.cs.shadow.lower
         case .SS:
             panels.lowerDisabled = true
             panels.upperBitLabel = Constant.bitLabelDataSegmentDescriptor
+            panels.upperBitGroupLabel = Constant.bitGroupLabelDescriptorUpper
+            panels.lowerBitGroupLabel = Constant.bitGroupLabelDescriptorLower
             panels.upper = panels.ss.shadow.upper
             panels.lower = panels.ss.shadow.lower
         case .DS:
             panels.lowerDisabled = true
             panels.upperBitLabel = Constant.bitLabelDataSegmentDescriptor
+            panels.upperBitGroupLabel = Constant.bitGroupLabelDescriptorUpper
+            panels.lowerBitGroupLabel = Constant.bitGroupLabelDescriptorLower
             panels.upper = panels.ds.shadow.upper
             panels.lower = panels.ds.shadow.lower
         case .FS:
             panels.lowerDisabled = true
+            panels.upperBitGroupLabel = Constant.bitGroupLabelDescriptorUpper
+            panels.lowerBitGroupLabel = Constant.bitGroupLabelDescriptorLower
             panels.upperBitLabel = Constant.bitLabelDataSegmentDescriptor
             panels.upper = panels.fs.shadow.upper
             panels.lower = panels.fs.shadow.lower
         case .GS:
             panels.lowerDisabled = true
             panels.upperBitLabel = Constant.bitLabelDataSegmentDescriptor
+            panels.upperBitGroupLabel = Constant.bitGroupLabelDescriptorUpper
+            panels.lowerBitGroupLabel = Constant.bitGroupLabelDescriptorLower
             panels.upper = panels.gs.shadow.upper
             panels.lower = panels.gs.shadow.lower
         case .EIP:
             break
         case .GDT:
-            break
+            panels.lowerDisabled = true
+            panels.upperBitGroupLabel = Constant.bitGroupLabelTableRegisterUpper
+            panels.lowerBitGroupLabel = Constant.bitGroupLabelTableRegisterLower
+            panels.upper = panels.gdt.shadow.limit
+            panels.lower = panels.gdt.shadow.base
         case .LDT:
-            break
+            panels.lowerDisabled = true
+            panels.upperBitGroupLabel = Constant.bitGroupLabelDescriptorUpper
+            panels.lowerBitGroupLabel = Constant.bitGroupLabelDescriptorLower
+            panels.upper = panels.ldt.shadow.upper
+            panels.lower = panels.ldt.shadow.lower
         case .TR:
-            break
+            panels.lowerDisabled = true
+            panels.upperBitGroupLabel = Constant.bitGroupLabelDescriptorUpper
+            panels.lowerBitGroupLabel = Constant.bitGroupLabelDescriptorLower
+            panels.upper = panels.tr.shadow.upper
+            panels.lower = panels.tr.shadow.lower
         case .IDT:
-            break
+            panels.lowerDisabled = true
+            panels.upperBitGroupLabel = Constant.bitGroupLabelTableRegisterUpper
+            panels.lowerBitGroupLabel = Constant.bitGroupLabelTableRegisterLower
+            panels.upper = panels.idt.shadow.limit
+            panels.lower = panels.idt.shadow.base
         case .CR0:
             break
         case .CR2:
@@ -276,8 +314,10 @@ class Fsm: ObservableObject {
         /// inspector panel
         panels.selectedInspectorField = nil
         panels.upperBitLabel = nil
+        panels.upperBitGroupLabel = []
         panels.upper = panels.selectedMemoryAddress ?? 0xDEADC0DE
         panels.lowerBitLabel = nil
+        panels.lowerBitGroupLabel = []
         panels.lower = DWord(device.mem[panels.upper])
         panels.numberOfInputDigits = 2  // update memory (UPM) is byte-wise
 
