@@ -3,7 +3,7 @@ import SwiftUI
 struct BitGroupLabel: View {
     let label: [String]
     var lineWidth: CGFloat = 2
-    var lineColor = Color(.systemGray4)
+    var lineColor = Color(.systemGray6)
 
     private var innerDelimiter: some View {
         Rectangle().fill(lineColor).frame(width: lineWidth)
@@ -18,14 +18,14 @@ struct BitGroupLabel: View {
 
     var body: some View {
         GeometryReader { geometry in
-            let frameWidth = geometry.size.width
+            let frameWidth = geometry.size.width - 2 * lineWidth
            
             ZStack {
                 switch label.count {
                 case 1:
-                    outerDelimiter
                     let groupWidth = frameWidth
 
+                    outerDelimiter
                     Text(label[0])
                         .frame(width: groupWidth)
                 case 2:
@@ -40,7 +40,7 @@ struct BitGroupLabel: View {
                             .frame(width: groupWidth)
                     }
                 case 3:
-                    let groupWidth = frameWidth / 4
+                    let groupWidth = (frameWidth - 2 * lineWidth) / 4
                    
                     outerDelimiter
                     HStack(spacing: 0) {
@@ -48,7 +48,7 @@ struct BitGroupLabel: View {
                             .frame(width: groupWidth)
                         innerDelimiter
                         Text(label[1])
-                            .frame(width: groupWidth * 2)
+                            .frame(width: 2 * (groupWidth + lineWidth))
                         innerDelimiter
                         Text(label[2])
                             .frame(width: groupWidth)
