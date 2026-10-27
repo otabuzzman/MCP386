@@ -4,7 +4,7 @@ import Free86
 
 /// app-specific states
 enum FsmState: Int {
-    case OFF, UPM, UPR, MNE
+    case OFF, UPM, UPR
 }
 
 extension FsmState: CustomStringConvertible {
@@ -16,8 +16,6 @@ extension FsmState: CustomStringConvertible {
             return "UPM"  // update memory
         case .UPR:
             return "UPR"  // update register
-        case .MNE:
-            return "MNE"  // mnemonic state
         }
     }
 }
@@ -97,9 +95,8 @@ class Fsm: ObservableObject {
     private lazy var eaTable: EaTable = [
         /* S/E     INT       FNT       SBU       SBL       LDM       LDR       MNN       MEX     */
         /* OFF */ [eaOffInt, eaOffFnt, eaReject, eaReject, eaReject, eaReject, eaReject, eaReject],
-        /* UPM */ [eaReject, eaReject, eaReject, eaUpmSbl, eaUpxLdm, eaUpxLdr, eaReject, eaReject],
-        /* UPR */ [eaReject, eaReject, eaReject, eaUprSbl, eaUpxLdm, eaUpxLdr, eaReject, eaReject],
-        /* MNE */ [eaReject, eaReject, eaReject, eaReject, eaReject, eaReject, eaReject, eaReject]
+        /* UPM */ [eaReject, eaReject, eaReject, eaUpmSbl, eaUpxLdm, eaUpxLdr, eaUpxMnn, eaReject],
+        /* UPR */ [eaReject, eaReject, eaReject, eaUprSbl, eaUpxLdm, eaUpxLdr, eaUpxMnn, eaReject]
     ]
 
     private var hState = FsmHState()
@@ -149,6 +146,16 @@ class Fsm: ObservableObject {
     }
 
     /// app-specific actions
+    private func eaUpxMnn() throws {
+        let panels = eaParam.peek() as! Panels
+        let device = eaParam.peek(.lastButOne) as! Device
+
+        let address = panels.instruction.address + DWord(panels.instruction.length)
+        panels.instruction = disassemble(address: address, panels, device)
+
+        update(withState: hState.peek() as! FsmState)
+    }
+
     private func eaUprSbl() throws {
         let panels = eaParam.peek() as! Panels
         let device = eaParam.peek(.lastButOne) as! Device
@@ -275,12 +282,17 @@ class Fsm: ObservableObject {
             panels.lower = panels.gdt.shadow.base
         case .LDT:
             panels.lowerDisabled = true
+            let upper = panels.ldt.shadow.upper
+            let lower = panels.ldt.shadow.lower
+            let type = SegmentDescriptor(upper, lower).isDataSegment
+            panels.upperBitLabel = type ? Constant.bitLabelDataSegmentDescriptor : Constant.bitLabelCodeSegmentDescriptor
             panels.upperBitGroupLabel = Constant.bitGroupLabelDescriptorUpper
             panels.lowerBitGroupLabel = Constant.bitGroupLabelDescriptorLower
-            panels.upper = panels.ldt.shadow.upper
-            panels.lower = panels.ldt.shadow.lower
+            panels.upper = upper
+            panels.lower = lower
         case .TR:
             panels.lowerDisabled = true
+            panels.upperBitLabel = Constant.bitLabelSystemSegmentDescriptor
             panels.upperBitGroupLabel = Constant.bitGroupLabelDescriptorUpper
             panels.lowerBitGroupLabel = Constant.bitGroupLabelDescriptorLower
             panels.upper = panels.tr.shadow.upper
@@ -314,10 +326,9 @@ class Fsm: ObservableObject {
         /// inspector panel
         panels.selectedInspectorField = nil
         panels.upperBitLabel = nil
-        panels.upperBitGroupLabel = []
+        panels.upperBitGroupLabel = Constant.bitGroupLabelMemoryUpdate
         panels.upper = panels.selectedMemoryAddress ?? 0xDEADC0DE
         panels.lowerBitLabel = nil
-        panels.lowerBitGroupLabel = []
         panels.lower = DWord(device.mem[panels.upper])
         panels.numberOfInputDigits = 2  // update memory (UPM) is byte-wise
 
@@ -332,6 +343,7 @@ class Fsm: ObservableObject {
 
         /// inspector panel
         panels.upper = panels.upper + 1
+        panels.upperBitGroupLabel = Constant.bitGroupLabelMemoryUpdate
         panels.lower = DWord(device.mem[panels.upper])
 
         /// memory panel
@@ -356,6 +368,7 @@ class Fsm: ObservableObject {
         /// inspector panel
         panels.numberOfInputDigits = 2  // update memory (UPM) is byte-wise
         panels.upperDisabled = true
+        panels.upperBitGroupLabel = Constant.bitGroupLabelMemoryUpdate
         panels.lowerDisabled = false
 
         /// memory panel
@@ -398,4 +411,10 @@ class Fsm: ObservableObject {
         update(withState: .OFF)
     }
     /// end of app-specific actions
+}
+
+extension SegmentDescriptor {
+    init(_ upper: DWord, _ lower: DWord) {
+        self.init(QWord(upper << 32) | QWord(lower))
+    }
 }

@@ -93,6 +93,22 @@ struct Constant {
         22: "D",
         23: "G",
         ]
+    static let bitLabelSystemSegmentDescriptor: [Int:String] = [
+        8: "t",
+        9: "t",
+        10: "t",
+        11: "t",
+        12: "S",
+        13: "d",
+        14: "d",
+        15: "P",
+        16: "l",
+        17: "l",
+        18: "l",
+        19: "l",
+        22: "D",
+        23: "G",
+        ]
     static let bitGroupLabelEAX: [String] = ["EAX"]
     static let bitGroupLabelECX: [String] = ["ECX"]
     static let bitGroupLabelEDX: [String] = ["EDX"]
@@ -105,4 +121,5 @@ struct Constant {
     static let bitGroupLabelDescriptorLower: [String] = ["base", "limit"]
     static let bitGroupLabelTableRegisterUpper: [String] = ["", "limit"]
     static let bitGroupLabelTableRegisterLower: [String] = ["base address"]
+    static let bitGroupLabelMemoryUpdate: [String] = ["Physical address"]
 }
