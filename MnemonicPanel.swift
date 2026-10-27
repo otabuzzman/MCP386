@@ -27,19 +27,18 @@ struct MnemonicPanel: View {
             Button {
                 try? appFsm.transition(event: .MNN)
             } label: {
-                HStack(spacing: 0) {
-                    Image(systemName: "memorychip")
-                        .rotationEffect(Angle(degrees: 90))
-                    Image(systemName: "chevron.compact.forward")
-                }
+                Image(systemName: "text.line.magnify")
+                    .resizable()
+                    .foregroundStyle(.orange)
+                    .frame(width: 38, height: 32)
             }
             Button {
                 try? appFsm.transition(event: .MEX)
             } label: {
-                HStack(spacing: 0) {
-                    Image(systemName: "cpu")
-                    Image(systemName: "chevron.compact.forward")
-                }
+                Image(systemName: "cpu")
+                    .resizable()
+                    .foregroundStyle(.orange)
+                    .frame(width: 38, height: 38)
             }
         }
     }
@@ -80,6 +79,18 @@ extension ZydisDisassembledInstruction {
     }
 }
 #endif // canImport(Zydi)
+
+func execute(_ device: Device) async throws {
+    do {
+        try await device.cpu.fetchDecodeExecute(cycles: 1)
+        if device.cpu.halted {
+        }
+    } catch let interrupt as Interrupt {
+        device.cpu.interrupt = interrupt
+    } catch {
+        throw error
+    }
+}
 
 #Preview {
     @Previewable @State var device = Device()

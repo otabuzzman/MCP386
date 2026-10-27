@@ -95,8 +95,8 @@ class Fsm: ObservableObject {
     private lazy var eaTable: EaTable = [
         /* S/E     INT       FNT       SBU       SBL       LDM       LDR       MNN       MEX     */
         /* OFF */ [eaOffInt, eaOffFnt, eaReject, eaReject, eaReject, eaReject, eaReject, eaReject],
-        /* UPM */ [eaReject, eaReject, eaReject, eaUpmSbl, eaUpxLdm, eaUpxLdr, eaUpxMnn, eaReject],
-        /* UPR */ [eaReject, eaReject, eaReject, eaUprSbl, eaUpxLdm, eaUpxLdr, eaUpxMnn, eaReject]
+        /* UPM */ [eaReject, eaReject, eaReject, eaUpmSbl, eaUpxLdm, eaUpxLdr, eaUpxMnn, eaUpxMex],
+        /* UPR */ [eaReject, eaReject, eaReject, eaUprSbl, eaUpxLdm, eaUpxLdr, eaUpxMnn, eaUpxMex]
     ]
 
     private var hState = FsmHState()
@@ -146,6 +146,19 @@ class Fsm: ObservableObject {
     }
 
     /// app-specific actions
+    private func eaUpxMex() throws {
+        let panels = eaParam.peek() as! Panels
+        let device = eaParam.peek(.lastButOne) as! Device
+
+        // try? await execute(device)
+        updateRegistersPanel(panels, device)
+
+        let address = panels.instruction.address + DWord(panels.instruction.length)
+        panels.instruction = disassemble(address: address, panels, device)
+
+        update(withState: hState.peek() as! FsmState)
+    }
+
     private func eaUpxMnn() throws {
         let panels = eaParam.peek() as! Panels
         let device = eaParam.peek(.lastButOne) as! Device
