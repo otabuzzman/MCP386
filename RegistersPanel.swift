@@ -33,7 +33,7 @@ struct RegistersPanel: View {
                     .selectable(value: .TR, selected: $panels.selectedRegisterField, action: { transition })
                 DSEG7Display(value: panels.ldt.selector, size: Constant.elementFontSize)
                     .selectable(value: .LDT, selected: $panels.selectedRegisterField, action: { transition })
-                DSEG7Display(value: Word(panels.gdt.shadow.base), size: Constant.elementFontSize)
+                DSEG7Display(value: Word(panels.gdt.shadow.limit), size: Constant.elementFontSize)
                     .selectable(value: .GDT, selected: $panels.selectedRegisterField, action: { transition })
                 DSEG7Display(value: panels.esi, size: Constant.elementFontSize)
                     .selectable(value: .ESI, selected: $panels.selectedRegisterField, action: { transition })
