@@ -14,6 +14,7 @@ struct MnemonicPanel: View {
 
     var body: some View {
         HStack {
+            Spacer()
             Text(panels.instruction.mnemonic)
                 .font(
                     .system(size: Constant.mnemonicFontSize)
@@ -46,7 +47,7 @@ struct MnemonicPanel: View {
 
 func disassemble(address: DWord, _ panels: Panels, _ device: Device) -> Instruction {
     #if canImport(Zydis)
-    let mode = device.cpu.segs[.CS].shadow.isFlagRaised(.D) ?
+    let mode = device.cpu.is32Bit ?
         ZYDIS_MACHINE_MODE_LONG_COMPAT_32 :
         ZYDIS_MACHINE_MODE_REAL_16
     var bytes = [ZyanU8](repeating: 0, count: 0x20).enumerated().map { offset, _ in

@@ -153,7 +153,19 @@ class Fsm: ObservableObject {
         try? Task.synchronous { try? await execute(device) }
         updateRegistersPanel(panels, device)
 
-        let address = panels.instruction.address + DWord(panels.instruction.length)
+        var address: DWord
+        if device.cpu.is32Bit {
+            address = panels.cs.shadow.base + panels.eip
+            if device.cpu.cr0.isPagingEnabled {
+                do {
+                    address = try device.cpu.tlbLookup(linear: address, writable: false)
+                } catch {
+                    throw error
+                }
+            }
+        } else {  // is16Bit
+            address = DWord(panels.cs.selector) << 4 + panels.eip
+        }
         panels.instruction = disassemble(address: address, panels, device)
 
         update(withState: hState.peek() as! FsmState)
@@ -424,6 +436,15 @@ class Fsm: ObservableObject {
         update(withState: .OFF)
     }
     /// end of app-specific actions
+}
+
+extension Free86 {
+    var is16Bit: Bool {
+        cr0.isRealOrV86Mode || !is32Bit
+    }
+    var is32Bit: Bool {
+        cr0.isProtectedMode && segs[.CS].shadow.isFlagRaised(.D)
+    }
 }
 
 extension SegmentDescriptor {
