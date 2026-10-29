@@ -150,7 +150,7 @@ class Fsm: ObservableObject {
         let panels = eaParam.peek() as! Panels
         let device = eaParam.peek(.lastButOne) as! Device
 
-        try? Task.synchronous { try? await execute(device) }
+        try Task.synchronous { try await execute(device) }
         updateRegistersPanel(panels, device)
 
         var address: DWord

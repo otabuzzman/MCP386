@@ -17,6 +17,8 @@ let package = Package(
         .iOSApplication(
             name: "MCP386",
             targets: ["AppModule"],
+            bundleIdentifier: "com.otabuzzman.mcp386.ios",
+            teamIdentifier: "28FV44657B",
             displayVersion: "1.0.1",
             bundleVersion: "1",
             appIcon: .placeholder(icon: .note),

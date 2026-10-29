@@ -31,7 +31,7 @@ struct MnemonicPanel: View {
                 Image(systemName: "text.line.magnify")
                     .resizable()
                     .foregroundStyle(.orange)
-                    .frame(width: 38, height: 32)
+                    .frame(width: Constant.mnemonicNextButtonWidth, height: Constant.mnemonicNextButtonHeight)
             }
             Button {
                 try? appFsm.transition(event: .MEX)
@@ -39,7 +39,7 @@ struct MnemonicPanel: View {
                 Image(systemName: "cpu")
                     .resizable()
                     .foregroundStyle(.orange)
-                    .frame(width: 38, height: 38)
+                    .frame(width: Constant.mnemonicExecuteButtonSize, height: Constant.mnemonicExecuteButtonSize)
             }
         }
     }
@@ -86,8 +86,8 @@ func execute(_ device: Device) async throws {
         try await device.cpu.fetchDecodeExecute(cycles: 1)
         if device.cpu.halted {
         }
-    } catch let interrupt as Interrupt {
-        device.cpu.interrupt = interrupt
+    } catch let exception as Interrupt {
+        // ...
     } catch {
         throw error
     }
