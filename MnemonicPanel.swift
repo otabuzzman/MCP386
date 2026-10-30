@@ -81,14 +81,14 @@ extension ZydisDisassembledInstruction {
 }
 #endif // canImport(Zydi)
 
-func execute(_ device: Device) async throws {
+func execute(_ panels: Panels, _ device: Device) async throws {
     do {
         try await device.cpu.fetchDecodeExecute(cycles: 1)
         if device.cpu.halted {
             return
         }
     } catch let exception as Interrupt {
-        return
+        panels.exception = exception
     } catch let event as Free86.Event {
         return
     } catch {

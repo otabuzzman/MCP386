@@ -35,6 +35,8 @@ class Panels {
     var cr0 = CR0(0)
     var cr2 = LinearAddress(0)
     var cr3 = CR3(0)
+    /// internal exception or fault
+    var exception = Interrupt(0)
 
     /// inspector panel
     var selectedInspectorField: InspectorPanel.Field?
