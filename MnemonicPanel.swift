@@ -85,9 +85,12 @@ func execute(_ device: Device) async throws {
     do {
         try await device.cpu.fetchDecodeExecute(cycles: 1)
         if device.cpu.halted {
+            return
         }
     } catch let exception as Interrupt {
-        // ...
+        return
+    } catch let event as Free86.Event {
+        return
     } catch {
         throw error
     }
