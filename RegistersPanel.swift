@@ -17,15 +17,15 @@ struct RegistersPanel: View {
         BinaryDisplay(value: .constant(panels.cr0), label: Constant.bitLabelCR0)
             .font(Font.system(size: 11, weight: .regular))
             .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
-            .selectable(value: .CR0, selected: $panels.selectedRegisterField,)
+            .padding(4)
             .disabled(true)
         HStack {
             VStack(alignment: .leading, spacing: 0) {  // top left column
                 DSEG7Display(value: panels.cr3, size: Constant.elementFontSize)
-                    .selectable(value: .CR3, selected: $panels.selectedRegisterField)
+                    .padding(4)
                     .disabled(true)
                 DSEG7Display(value: panels.cr2, size: Constant.elementFontSize)
-                    .selectable(value: .CR2, selected: $panels.selectedRegisterField)
+                    .padding(4)
                     .disabled(true)
                 HStack {
                     DSEG7Display(value: panels.idt.shadow.base, size: Constant.elementFontSize)
@@ -38,6 +38,7 @@ struct RegistersPanel: View {
                 }
                 .selectable(value: .GDT, selected: $panels.selectedRegisterField, action: { transition })
                 ZStack(alignment: .trailing) {
+                    /// invisible view to stretch ZStack to required DWord width
                     DSEG7Display<DWord>(value: 0, size: Constant.elementFontSize)
                         .padding(4)
                         .opacity(0)
@@ -92,7 +93,7 @@ struct RegistersPanel: View {
                 DSEG7Display(value: panels.eax, size: Constant.elementFontSize)
                     .selectable(value: .EAX, selected: $panels.selectedRegisterField, action: { transition })
                 DSEG7Display(value: panels.eip, size: Constant.elementFontSize)
-                    .selectable(value: .EIP, selected: $panels.selectedRegisterField)
+                    .padding(4)
                     .disabled(true)
             }
         }
