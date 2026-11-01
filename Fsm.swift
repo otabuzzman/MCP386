@@ -150,6 +150,7 @@ class Fsm: ObservableObject {
         let panels = eaParam.peek() as! Panels
         let device = eaParam.peek(.lastButOne) as! Device
 
+        /// registers panel
         try Task.synchronous { try await execute(panels, device) }
         updateRegistersPanel(panels, device)
 
@@ -166,7 +167,14 @@ class Fsm: ObservableObject {
         } else {  // is16Bit
             address = DWord(panels.cs.selector) << 4 + panels.eip
         }
+
+        /// mnemonic panel
         panels.instruction = disassemble(address: address, panels, device)
+
+        /// memory panel
+        if !panels.visibleMemoryDWords.contains(Int(address + 4) / 4) {
+            panels.scrollToMemoryAddress = Int(address)
+        }
 
         update(withState: hState.peek() as! FsmState)
     }
@@ -175,8 +183,14 @@ class Fsm: ObservableObject {
         let panels = eaParam.peek() as! Panels
         let device = eaParam.peek(.lastButOne) as! Device
 
+        /// registers panel
         let address = panels.instruction.address + DWord(panels.instruction.length)
         panels.instruction = disassemble(address: address, panels, device)
+
+        /// memory panel
+        if !panels.visibleMemoryDWords.contains(Int(address + 4) / 4) {
+            panels.scrollToMemoryAddress = Int(address)
+        }
 
         update(withState: hState.peek() as! FsmState)
     }

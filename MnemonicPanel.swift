@@ -28,7 +28,7 @@ struct MnemonicPanel: View {
             Button {
                 try? appFsm.transition(event: .MNN)
             } label: {
-                Image(systemName: "text.line.magnify")
+                Image(systemName: "text.page")
                     .resizable()
                     .foregroundStyle(.orange)
                     .frame(width: Constant.mnemonicNextButtonWidth, height: Constant.mnemonicNextButtonHeight)
