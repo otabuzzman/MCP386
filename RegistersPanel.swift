@@ -7,8 +7,8 @@ struct RegistersPanel: View {
     @Environment(Device.self) var device
     @Environment(Panels.self) var panels
 
-    private var transition: Void {
-        try? appFsm.transition(event: .LDR)
+    private func transition(_ event: FsmEvent = .LDR) {
+        try? appFsm.transition(event: event)
     }
 
     var body: some View {
@@ -31,12 +31,12 @@ struct RegistersPanel: View {
                     DSEG7Display(value: panels.idt.shadow.base, size: Constant.elementFontSize)
                     DSEG7Display(value: Word(panels.idt.shadow.limit), size: Constant.elementFontSize)
                 }
-                .selectable(value: .IDT, selected: $panels.selectedRegisterField, action: { transition })
+                .selectable(value: .IDT, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
                 HStack {
                     DSEG7Display(value: panels.gdt.shadow.base, size: Constant.elementFontSize)
                     DSEG7Display(value: Word(panels.gdt.shadow.limit), size: Constant.elementFontSize)
                 }
-                .selectable(value: .GDT, selected: $panels.selectedRegisterField, action: { transition })
+                .selectable(value: .GDT, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
                 ZStack(alignment: .trailing) {
                     /// invisible view to stretch ZStack to required DWord width
                     DSEG7Display<DWord>(value: 0, size: Constant.elementFontSize)
@@ -44,54 +44,54 @@ struct RegistersPanel: View {
                         .opacity(0)
                     VStack(spacing: 0) {
                         DSEG7Display(value: panels.ldt.selector, size: Constant.elementFontSize)
-                            .selectable(value: .LDT, selected: $panels.selectedRegisterField, action: { transition })
+                            .selectable(value: .LDT, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
                         DSEG7Display(value: panels.tr.selector, size: Constant.elementFontSize)
-                            .selectable(value: .TR, selected: $panels.selectedRegisterField, action: { transition })
+                            .selectable(value: .TR, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
                     }
                 }
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 0) {  // top right column
                 DSEG7Display(value: panels.gs.selector, size: Constant.elementFontSize)
-                    .selectable(value: .GS, selected: $panels.selectedRegisterField, action: { transition })
+                    .selectable(value: .GS, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
                 DSEG7Display(value: panels.fs.selector, size: Constant.elementFontSize)
-                    .selectable(value: .FS, selected: $panels.selectedRegisterField, action: { transition })
+                    .selectable(value: .FS, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
                 DSEG7Display(value: panels.ds.selector, size: Constant.elementFontSize)
-                    .selectable(value: .DS, selected: $panels.selectedRegisterField, action: { transition })
+                    .selectable(value: .DS, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
                 DSEG7Display(value: panels.ss.selector, size: Constant.elementFontSize)
-                    .selectable(value: .SS, selected: $panels.selectedRegisterField, action: { transition })
+                    .selectable(value: .SS, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
                 DSEG7Display(value: panels.cs.selector, size: Constant.elementFontSize)
-                    .selectable(value: .CS, selected: $panels.selectedRegisterField, action: { transition })
+                    .selectable(value: .CS, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
                 DSEG7Display(value: panels.es.selector, size: Constant.elementFontSize)
-                    .selectable(value: .ES, selected: $panels.selectedRegisterField, action: { transition })
+                    .selectable(value: .ES, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
             }
         }
         HStack {
             VStack(alignment: .leading, spacing: 0) {  // bottom left column
                 DSEG7Display(value: panels.esi, size: Constant.elementFontSize)
-                    .selectable(value: .ESI, selected: $panels.selectedRegisterField, action: { transition })
+                    .selectable(value: .ESI, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
                 DSEG7Display(value: panels.edi, size: Constant.elementFontSize)
-                    .selectable(value: .EDI, selected: $panels.selectedRegisterField, action: { transition })
+                    .selectable(value: .EDI, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
                 HStack {
                     DSEG7Display(value: panels.exception.errorCode, size: Constant.elementFontSize)
                     DSEG7Display(value: panels.exception.id, size: Constant.elementFontSize)
                 }
                 .padding(4)
                 DSEG7Display(value: panels.ebp, size: Constant.elementFontSize)
-                    .selectable(value: .EBP, selected: $panels.selectedRegisterField, action: { transition })
+                    .selectable(value: .EBP, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
                 DSEG7Display(value: panels.esp, size: Constant.elementFontSize)
-                    .selectable(value: .ESP, selected: $panels.selectedRegisterField, action: { transition })
+                    .selectable(value: .ESP, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 0) {  // bottom right column
                 DSEG7Display(value: panels.ebx, size: Constant.elementFontSize)
-                    .selectable(value: .EBX, selected: $panels.selectedRegisterField, action: { transition })
+                    .selectable(value: .EBX, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
                 DSEG7Display(value: panels.edx, size: Constant.elementFontSize)
-                    .selectable(value: .EDX, selected: $panels.selectedRegisterField, action: { transition })
+                    .selectable(value: .EDX, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
                 DSEG7Display(value: panels.ecx, size: Constant.elementFontSize)
-                    .selectable(value: .ECX, selected: $panels.selectedRegisterField, action: { transition })
+                    .selectable(value: .ECX, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
                 DSEG7Display(value: panels.eax, size: Constant.elementFontSize)
-                    .selectable(value: .EAX, selected: $panels.selectedRegisterField, action: { transition })
+                    .selectable(value: .EAX, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
                 DSEG7Display(value: panels.eip, size: Constant.elementFontSize)
                     .padding(4)
                     .disabled(true)
@@ -102,7 +102,15 @@ struct RegistersPanel: View {
 
 extension RegistersPanel {
     enum Field: Int, Identifiable, CaseIterable {
-        case EAX, ECX, EDX, EBX, ESP, EBP, ESI, EDI, EFLAGS, EIP, ES, CS, SS, DS, FS, GS, GDT, LDT, TR, IDT, CR0, CR2, CR3
+        case EAX, ECX, EDX, EBX, ESP, EBP, ESI, EDI, EFLAGS, EIP, ES, CS, SS, DS, FS, GS, IDT, GDT, LDT, TR, CR0, CR2, CR3
+        var isSegmentRegister: Bool {
+            switch self {
+            case .ES, .CS, .SS, .DS, .FS, .GS, .IDT, .GDT:
+                return true
+            default:
+                return false
+            }
+        }
         /// Identifiable
         var id: Int { rawValue }
     }

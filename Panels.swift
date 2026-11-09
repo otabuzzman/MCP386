@@ -44,11 +44,12 @@ class Panels {
     var upperBitLabel: [Int:String]?
     var upperBitGroupLabel: [String] = []
     var upperDisabled = true
+    var upperInputDigits = 8  // DWord
     var lower: DWord = 0
     var lowerBitLabel: [Int:String]?
     var lowerBitGroupLabel: [String] = []
     var lowerDisabled = true
-    var numberOfInputDigits = 8  // DWord
+    var lowerInputDigits = 8  // DWord
 
     /// mnemonic panel
     //var instructionAddress: DWord = 0

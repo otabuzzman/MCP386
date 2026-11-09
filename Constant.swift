@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct Constant {
-    @MainActor static var mnemonicNextButtonHeight: CGFloat {
+    @MainActor static var mnemonicNextButtonSize: CGFloat {
         #if os(iOS)
         if UIDevice.current.userInterfaceIdiom == .pad {
             return 32.0
@@ -10,17 +10,6 @@ struct Constant {
         }
         #else
         return 32.0
-        #endif
-    }
-    @MainActor static var mnemonicNextButtonWidth: CGFloat {
-        #if os(iOS)
-        if UIDevice.current.userInterfaceIdiom == .pad {
-            return 38
-        } else {
-            return 30.0
-        }
-        #else
-        return 38.0
         #endif
     }
     @MainActor static var mnemonicExecuteButtonSize: CGFloat {
@@ -39,7 +28,7 @@ struct Constant {
         if UIDevice.current.userInterfaceIdiom == .pad {
             return 32.0
         } else {
-            return 18.0
+            return 20.0
         }
         #else
         return 32.0
@@ -70,7 +59,20 @@ struct Constant {
         return 24.0
         #endif
     }
-
+    static let bitLabelPageTableEntry: [Int:String] = [
+        0: "P",
+        1: "RW",
+        2: "US",
+        5: "A",
+        6: "D",
+        12: "pa",  // 12-31
+        ]
+    static let bitLabelSelector: [Int:String] = [
+        0: "r",
+        1: "r",
+        2: "TI",
+        3: "i",  // 3-15
+        ]
     static let bitLabelExtendedFlagsRegister: [Int:String] = [
         0: "CF",
         2: "PF",
@@ -84,7 +86,6 @@ struct Constant {
         14: "NT",
         16: "RF",
         17: "VM",
-        31: "31",
         ]
     static let bitLabelCR0: [Int:String] = [
         0: "PE",
@@ -154,5 +155,7 @@ struct Constant {
     static let bitGroupLabelDescriptorLower: [String] = ["base", "limit"]
     static let bitGroupLabelTableRegisterUpper: [String] = ["", "limit"]
     static let bitGroupLabelTableRegisterLower: [String] = ["base address"]
-    static let bitGroupLabelMemoryUpdate: [String] = ["Physical address"]
+    static let bitGroupLabelMemoryUpdate: [String] = ["physical address"]
+    static let bitGroupLabelPageTableEntry: [String] = ["PTE"]
+    static let bitGroupLabelPageDirectoryEntry: [String] = ["PDE"]
 }

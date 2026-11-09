@@ -9,21 +9,31 @@ struct InspectorPanel: View {
 
     @FocusState var fieldInFocus: InspectorPanel.Field?
 
+    private var upperNumberValue: some View {
+        @Bindable var panels = panels
+        return NumericValue(value: $panels.upper, radix: 16, focused: $fieldInFocus, equals: .upper) {
+            DSEG7Display(value: panels.upper, size: Constant.displayFontSize)
+        } customInputFilter: {
+            return String($0.suffix(panels.upperInputDigits))
+        } onSubmitPerform: {
+            try? appFsm.transition(event: .SBM)
+        }
+    }
     private var lowerNumberValue: some View {
         @Bindable var panels = panels
         return NumericValue(value: $panels.lower, radix: 16, focused: $fieldInFocus, equals: .lower) {
             DSEG7Display(value: panels.lower, size: Constant.displayFontSize)
         } customInputFilter: {
-            return String($0.suffix(panels.numberOfInputDigits))
+            return String($0.suffix(panels.lowerInputDigits))
         } onSubmitPerform: {
-            try? appFsm.transition(event: .SBL)
+            try? appFsm.transition(event: .SBM)
         }
     }
 
     var body: some View {
         @Bindable var panels = panels
         VStack {
-            DSEG7Display(value: panels.upper, size: Constant.displayFontSize)
+            upperNumberValue
             BinaryDisplay(value: $panels.upper, label: panels.upperBitLabel)
                 .font(Font.system(size: 11, weight: .regular))
                 .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
@@ -33,7 +43,7 @@ struct InspectorPanel: View {
                 })
         }
         .padding(.top, 8)
-        .selectable(value: .upper, selected: $panels.selectedInspectorField, action: { fieldInFocus = .upper })
+        .selectable(value: .upper, selected: $panels.selectedInspectorField, action: { _ in fieldInFocus = .upper })
         .disabled(panels.upperDisabled)
         VStack {
             lowerNumberValue
@@ -46,7 +56,7 @@ struct InspectorPanel: View {
                 })
         }
         .padding(.top, 8)
-        .selectable(value: .lower, selected: $panels.selectedInspectorField, action: { fieldInFocus = .lower })
+        .selectable(value: .lower, selected: $panels.selectedInspectorField, action: { _ in fieldInFocus = .lower })
         .disabled(panels.lowerDisabled)
         BinaryDisplay(value: .constant(device.cpu.eflags), label: Constant.bitLabelExtendedFlagsRegister)
             .font(Font.system(size: 11, weight: .regular))

@@ -47,12 +47,12 @@ struct MemoryPanel: View {
                                     .foregroundStyle(selectedAddress == address + byte ? Color.accentColor : Color.primary)
                             } else {
                                 DSEG7Display<Byte>(value: dword[byte], size: Constant.elementFontSize)
-                                    .foregroundStyle(Color.primary)
+                                    .foregroundStyle(.primary)
                             }
                         }
                         .background(
                             RoundedRectangle(cornerRadius: 4)
-                                .stroke(isByteOfInstruction(at: address + byte) ? Color.orange : Color.clear, lineWidth: 1)
+                                .stroke(isByteOfInstruction(at: address + byte) ? .orange : .clear, lineWidth: 1)
                         )
                     }
                 }
@@ -61,7 +61,7 @@ struct MemoryPanel: View {
             .selectable(value: DWord(address), selected: $panels.selectedMemoryAddress) { lhs, rhs in
                 guard let rhs = rhs else { return false }
                 return lhs == rhs & ~3
-            } action: {
+            } action: { _ in
                 try? appFsm.transition(event: .LDM)
             }
         }

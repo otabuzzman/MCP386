@@ -102,7 +102,7 @@ private struct LowerItems: View {
                     Text("Element \(index)")
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding()
-                        .background(index.isMultiple(of: 2) ? Color.gray.opacity(0.08) : Color.clear)
+                        .background(index.isMultiple(of: 2) ? .gray.opacity(0.08) : .clear)
                 }
             }
         }

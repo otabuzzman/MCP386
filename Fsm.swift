@@ -4,7 +4,7 @@ import Free86
 
 /// app-specific states
 enum FsmState: Int {
-    case OFF, UPM, UPR
+    case OFF, UPM, UGR, USS, USD, UMR
 }
 
 extension FsmState: CustomStringConvertible {
@@ -14,15 +14,21 @@ extension FsmState: CustomStringConvertible {
             return "OFF"  // app start state
         case .UPM:
             return "UPM"  // update memory
-        case .UPR:
-            return "UPR"  // update register
+        case .UGR:
+            return "UGR"  // update general register
+        case .USS:
+            return "USS"  // update segment selector
+        case .USD:
+            return "USD"  // update segment descriptor
+        case .UMR:
+            return "UMR"  // update memory control register
         }
     }
 }
 
 /// app-specific events
 enum FsmEvent: Int {
-    case INT, FNT, SBU, SBL, LDM, LDR, MNN, MEX
+    case INT, FNT, SBM, LDM, LDR, SLD, MNN, MEX
 }
 
 extension FsmEvent: CustomStringConvertible {
@@ -32,14 +38,14 @@ extension FsmEvent: CustomStringConvertible {
             return "INT"  // initialize app
         case .FNT:
             return "FNT"  // finish initialization
-        case .SBU:
-            return "SBU"  // submit upper
-        case .SBL:
-            return "SBL"  // submit lower
+        case .SBM:
+            return "SBM"  // submit
         case .LDM:
             return "LDM"  // load from memory
         case .LDR:
             return "LDR"  // load from register
+        case .SLD:
+            return "SLD"  // successive load from r/ m
         case .MNN:
             return "MNN"  // next instruction in memory
         case .MEX:
@@ -93,10 +99,13 @@ class Fsm: ObservableObject {
     /// app-specific event/ action table. EaTable maps an event in the current state
     /// on an action yielding another (not necessarily different) state.
     private lazy var eaTable: EaTable = [
-        /* S/E     INT       FNT       SBU       SBL       LDM       LDR       MNN       MEX     */
+        /* S/E     INT       FNT       SBM       LDM       LDR       SLD       MNN       MEX     */
         /* OFF */ [eaOffInt, eaOffFnt, eaReject, eaReject, eaReject, eaReject, eaReject, eaReject],
-        /* UPM */ [eaReject, eaReject, eaReject, eaUpmSbl, eaUpxLdm, eaUpxLdr, eaUpxMnn, eaUpxMex],
-        /* UPR */ [eaReject, eaReject, eaReject, eaUprSbl, eaUpxLdm, eaUpxLdr, eaUpxMnn, eaUpxMex]
+        /* UPM */ [eaReject, eaReject, eaUpmSbm, eaUpxLdm, eaUpxLdr, eaReject, eaUpxMnn, eaUpxMex],
+        /* UGR */ [eaReject, eaReject, eaUprSbm, eaUpxLdm, eaUpxLdr, eaReject, eaUpxMnn, eaUpxMex],
+        /* USS */ [eaReject, eaReject, eaReject, eaReject, eaReject, eaUpxLdr, eaReject, eaReject],
+        /* USD */ [eaReject, eaReject, eaReject, eaReject, eaUpxLdr, eaUsdSld, eaReject, eaReject],
+        /* UMR */ [eaReject, eaReject, eaReject, eaReject, eaUpxLdr, eaReject, eaReject, eaReject]
     ]
 
     private var hState = FsmHState()
@@ -195,7 +204,7 @@ class Fsm: ObservableObject {
         update(withState: hState.peek() as! FsmState)
     }
 
-    private func eaUprSbl() throws {
+    private func eaUprSbm() throws {
         let panels = eaParam.peek() as! Panels
         let device = eaParam.peek(.lastButOne) as! Device
 
@@ -203,8 +212,6 @@ class Fsm: ObservableObject {
         case .EAX, .ECX, .EDX, .EBX, .ESP, .EBP, .ESI, .EDI:
             break
         case .ES, .CS, .SS, .DS, .FS, .GS:
-            break
-        case .EIP:
             break
         case .GDT:
             break
@@ -214,35 +221,64 @@ class Fsm: ObservableObject {
             break
         case .IDT:
             break
-        case .CR0:
-            break
-        case .CR2:
-            break
-        case .CR3:
-            break
         default:
             break  // exhaustive
         }
 
-        update(withState: .UPR)
+        update(withState: hState.peek() as! FsmState)
+    }
+
+    private func eaUsdSld() throws {
+        let panels = eaParam.peek() as! Panels
+        let device = eaParam.peek(.lastButOne) as! Device
+
+        /// inspector panel
+        panels.selectedInspectorField = nil
+        panels.upperDisabled = true
+        panels.lowerBitLabel = Constant.bitLabelSelector
+        panels.lowerBitGroupLabel = []
+        panels.lowerInputDigits = 4
+
+        switch panels.selectedRegisterField {
+        case .ES:
+            panels.lower = DWord(panels.es.selector)
+        case .CS:
+            panels.lower = DWord(panels.cs.selector)
+        case .SS:
+            panels.lower = DWord(panels.ss.selector)
+        case .DS:
+            panels.lower = DWord(panels.ds.selector)
+        case .FS:
+            panels.lower = DWord(panels.fs.selector)
+        case .GS:
+            panels.lower = DWord(panels.gs.selector)
+        case .LDT:
+            panels.lower = DWord(panels.ldt.selector)
+        case .TR:
+            panels.lower = DWord(panels.tr.selector)
+        default:
+            break  // exhaustive
+        }
+
+        update(withState: .USS)
     }
 
     private func eaUpxLdr() throws {
         let panels = eaParam.peek() as! Panels
         let device = eaParam.peek(.lastButOne) as! Device
 
-        /// registers panel
-        panels.selectedMemoryAddress = nil
+        var newState = FsmState.UGR
 
         /// inspector panel
         panels.selectedInspectorField = nil
         panels.upperBitLabel = nil
         panels.upperBitGroupLabel = []
         panels.upperDisabled = true
+        panels.upperInputDigits = 8
         panels.lowerBitLabel = nil
         panels.lowerBitGroupLabel = []
         panels.lowerDisabled = false
-        panels.numberOfInputDigits = 8
+        panels.lowerInputDigits = 8
 
         switch panels.selectedRegisterField {
         case .EAX:
@@ -270,57 +306,71 @@ class Fsm: ObservableObject {
             panels.lowerBitGroupLabel = Constant.bitGroupLabelEDI
             panels.lower = panels.edi
         case .ES:
-            panels.lowerDisabled = true
+            panels.upperDisabled = false
             panels.upperBitLabel = Constant.bitLabelDataSegmentDescriptor
             panels.upperBitGroupLabel = Constant.bitGroupLabelDescriptorUpper
             panels.lowerBitGroupLabel = Constant.bitGroupLabelDescriptorLower
             panels.upper = panels.es.shadow.upper
             panels.lower = panels.es.shadow.lower
+            newState = .USD
         case .CS:
-            panels.lowerDisabled = true
+            panels.upperDisabled = false
             panels.upperBitLabel = Constant.bitLabelCodeSegmentDescriptor
             panels.upperBitGroupLabel = Constant.bitGroupLabelDescriptorUpper
             panels.lowerBitGroupLabel = Constant.bitGroupLabelDescriptorLower
             panels.upper = panels.cs.shadow.upper
             panels.lower = panels.cs.shadow.lower
+            newState = .USD
         case .SS:
-            panels.lowerDisabled = true
+            panels.upperDisabled = false
             panels.upperBitLabel = Constant.bitLabelDataSegmentDescriptor
             panels.upperBitGroupLabel = Constant.bitGroupLabelDescriptorUpper
             panels.lowerBitGroupLabel = Constant.bitGroupLabelDescriptorLower
             panels.upper = panels.ss.shadow.upper
             panels.lower = panels.ss.shadow.lower
+            newState = .USD
         case .DS:
-            panels.lowerDisabled = true
+            panels.upperDisabled = false
             panels.upperBitLabel = Constant.bitLabelDataSegmentDescriptor
             panels.upperBitGroupLabel = Constant.bitGroupLabelDescriptorUpper
             panels.lowerBitGroupLabel = Constant.bitGroupLabelDescriptorLower
             panels.upper = panels.ds.shadow.upper
             panels.lower = panels.ds.shadow.lower
+            newState = .USD
         case .FS:
-            panels.lowerDisabled = true
+            panels.upperDisabled = false
             panels.upperBitGroupLabel = Constant.bitGroupLabelDescriptorUpper
             panels.lowerBitGroupLabel = Constant.bitGroupLabelDescriptorLower
             panels.upperBitLabel = Constant.bitLabelDataSegmentDescriptor
             panels.upper = panels.fs.shadow.upper
             panels.lower = panels.fs.shadow.lower
+            newState = .USD
         case .GS:
-            panels.lowerDisabled = true
+            panels.upperDisabled = false
             panels.upperBitLabel = Constant.bitLabelDataSegmentDescriptor
             panels.upperBitGroupLabel = Constant.bitGroupLabelDescriptorUpper
             panels.lowerBitGroupLabel = Constant.bitGroupLabelDescriptorLower
             panels.upper = panels.gs.shadow.upper
             panels.lower = panels.gs.shadow.lower
-        case .EIP:
-            break
+            newState = .USD
+        case .IDT:
+            panels.upperDisabled = false
+            panels.upperInputDigits = 4
+            panels.upperBitGroupLabel = Constant.bitGroupLabelTableRegisterUpper
+            panels.lowerBitGroupLabel = Constant.bitGroupLabelTableRegisterLower
+            panels.upper = panels.idt.shadow.limit
+            panels.lower = panels.idt.shadow.base
+            newState = .UMR
         case .GDT:
-            panels.lowerDisabled = true
+            panels.upperDisabled = false
+            panels.upperInputDigits = 4
             panels.upperBitGroupLabel = Constant.bitGroupLabelTableRegisterUpper
             panels.lowerBitGroupLabel = Constant.bitGroupLabelTableRegisterLower
             panels.upper = panels.gdt.shadow.limit
             panels.lower = panels.gdt.shadow.base
+            newState = .UMR
         case .LDT:
-            panels.lowerDisabled = true
+            panels.upperDisabled = false
             let upper = panels.ldt.shadow.upper
             let lower = panels.ldt.shadow.lower
             let type = SegmentDescriptor(upper, lower).isDataSegment
@@ -329,30 +379,23 @@ class Fsm: ObservableObject {
             panels.lowerBitGroupLabel = Constant.bitGroupLabelDescriptorLower
             panels.upper = upper
             panels.lower = lower
+            newState = .USD
         case .TR:
-            panels.lowerDisabled = true
+            panels.upperDisabled = false
             panels.upperBitLabel = Constant.bitLabelSystemSegmentDescriptor
             panels.upperBitGroupLabel = Constant.bitGroupLabelDescriptorUpper
             panels.lowerBitGroupLabel = Constant.bitGroupLabelDescriptorLower
             panels.upper = panels.tr.shadow.upper
             panels.lower = panels.tr.shadow.lower
-        case .IDT:
-            panels.lowerDisabled = true
-            panels.upperBitGroupLabel = Constant.bitGroupLabelTableRegisterUpper
-            panels.lowerBitGroupLabel = Constant.bitGroupLabelTableRegisterLower
-            panels.upper = panels.idt.shadow.limit
-            panels.lower = panels.idt.shadow.base
-        case .CR0:
-            break
-        case .CR2:
-            break
-        case .CR3:
-            break
+            newState = .USD
         default:
             break  // exhaustive
         }
 
-        update(withState: .UPR)
+        /// memory panel
+        panels.selectedMemoryAddress = nil
+
+        update(withState: newState)
     }
 
     private func eaUpxLdm() throws {
@@ -364,17 +407,20 @@ class Fsm: ObservableObject {
 
         /// inspector panel
         panels.selectedInspectorField = nil
+        panels.upperDisabled = true
         panels.upperBitLabel = nil
         panels.upperBitGroupLabel = Constant.bitGroupLabelMemoryUpdate
         panels.upper = panels.selectedMemoryAddress ?? 0xDEADC0DE
+        panels.upperInputDigits = 8
+        panels.lowerDisabled = false
         panels.lowerBitLabel = nil
         panels.lower = DWord(device.mem[panels.upper])
-        panels.numberOfInputDigits = 2  // update memory (UPM) is byte-wise
+        panels.lowerInputDigits = 2  // update memory (UPM) is byte-wise
 
         update(withState: .UPM)
     }
 
-    private func eaUpmSbl() throws {
+    private func eaUpmSbm() throws {
         let panels = eaParam.peek() as! Panels
         let device = eaParam.peek(.lastButOne) as! Device
 
@@ -405,10 +451,10 @@ class Fsm: ObservableObject {
         let device = eaParam.peek(.lastButOne) as! Device
 
         /// inspector panel
-        panels.numberOfInputDigits = 2  // update memory (UPM) is byte-wise
         panels.upperDisabled = true
         panels.upperBitGroupLabel = Constant.bitGroupLabelMemoryUpdate
         panels.lowerDisabled = false
+        panels.lowerInputDigits = 2  // update memory (UPM) is byte-wise
 
         /// memory panel
         panels.scrollToMemoryAddress = Int(firstAddressAfterReset)

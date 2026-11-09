@@ -11,7 +11,7 @@ struct BinaryDisplay<T>: View where T: FixedWidthInteger {
             ForEach((0..<T.bitWidth).reversed(), id: \.self) { bit in
                 VStack {
                     RoundedRectangle(cornerRadius: 1)
-                        .fill(value & (1 << bit) != 0 ? Color.primary : Color(.systemGray6))
+                        .fill(value & (1 << bit) != 0 ? .primary : Color(.systemGray6))
                         .fixedSize(horizontal: false, vertical: true)
                         .contentShape(Rectangle())
                         .onTapGesture {

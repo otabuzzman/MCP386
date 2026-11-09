@@ -65,16 +65,16 @@ struct BitGroupLabel: View {
 #Preview {
     VStack {
         Group {
-            BitGroupLabel(label: [])
-                .background(Color.orange.opacity(0.1))
-            BitGroupLabel(label: ["DWord"])
-                .background(Color.orange.opacity(0.1))
-            BitGroupLabel(label: ["Word", "Word"])
-                .background(Color.orange.opacity(0.1))
-            BitGroupLabel(label: ["Byte", "Word", "Byte"])
-                .background(Color.orange.opacity(0.1))
-            BitGroupLabel(label: ["Byte", "", "Byte"])
-                .background(Color.orange.opacity(0.1))
+            BitGroupLabel(label: [], lineColor: .primary)
+                .background(.orange.opacity(0.1))
+            BitGroupLabel(label: ["DWord"], lineColor: .primary)
+                .background(.orange.opacity(0.1))
+            BitGroupLabel(label: ["Word", "Word"], lineColor: .primary)
+                .background(.orange.opacity(0.1))
+            BitGroupLabel(label: ["Byte", "Word", "Byte"], lineColor: .primary)
+                .background(.orange.opacity(0.1))
+            BitGroupLabel(label: ["Byte", "", "Byte"], lineColor: .primary)
+                .background(.orange.opacity(0.1))
         }
         .frame(height: 24)
     }

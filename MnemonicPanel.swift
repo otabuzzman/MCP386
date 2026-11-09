@@ -14,7 +14,14 @@ struct MnemonicPanel: View {
 
     var body: some View {
         HStack {
-            Spacer()
+            Button {
+                try? appFsm.transition(event: .MNN)
+            } label: {
+                Image(systemName: "text.redaction")  // "sdram"
+                    .resizable()
+                    .foregroundStyle(.orange)
+                    .frame(width: Constant.mnemonicNextButtonSize, height: Constant.mnemonicNextButtonSize)
+            }
             Text(panels.instruction.mnemonic)
                 .font(
                     .system(size: Constant.mnemonicFontSize)
@@ -25,14 +32,7 @@ struct MnemonicPanel: View {
                     RoundedRectangle(cornerRadius: 4)
                         .stroke(.orange)
                 )
-            Button {
-                try? appFsm.transition(event: .MNN)
-            } label: {
-                Image(systemName: "text.page")
-                    .resizable()
-                    .foregroundStyle(.orange)
-                    .frame(width: Constant.mnemonicNextButtonWidth, height: Constant.mnemonicNextButtonHeight)
-            }
+            Spacer()
             Button {
                 try? appFsm.transition(event: .MEX)
             } label: {
@@ -63,7 +63,7 @@ func disassemble(address: DWord, _ panels: Panels, _ device: Device) -> Instruct
     ) & 0x80000000 == 0
     return zyan_status ? (address, instruction.mnemonic, Int(instruction.info.length)) : (0, "inv", 1)
     #else
-    return (0, "n/a", 1)
+    return (address, "n/a", 1)
     #endif  // canImport(Zydis)
 }
 

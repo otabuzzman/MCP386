@@ -26,7 +26,7 @@ struct CompoundDisplay<T>: View where T: FixedWidthInteger {
                             .foregroundStyle(Color(.systemGray6))
                         /// the actual digit
                         Text(digit)
-                            .foregroundStyle(Color.primary)
+                            .foregroundStyle(.primary)
                     }
                     /// interactive 4-bit binary indicator
                     if bitIndicatorControl != .omit {
@@ -36,7 +36,7 @@ struct CompoundDisplay<T>: View where T: FixedWidthInteger {
                                 
                                 VStack(spacing: 0) {
                                     RoundedRectangle(cornerRadius: 1)
-                                        .fill(isBitSet ? Color.primary : Color(.systemGray6))
+                                        .fill(isBitSet ? .primary : Color(.systemGray6))
                                         .frame(
                                             width: max(12, 0.14 * size),
                                             height: max(8, min(12, 0.14 * size))
