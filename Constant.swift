@@ -155,7 +155,8 @@ struct Constant {
     static let bitGroupLabelDescriptorLower: [String] = ["base", "limit"]
     static let bitGroupLabelTableRegisterUpper: [String] = ["", "limit"]
     static let bitGroupLabelTableRegisterLower: [String] = ["base address"]
-    static let bitGroupLabelMemoryUpdate: [String] = ["physical address"]
+    static let bitGroupLabelMemoryAddress: [String] = ["physical address"]
+    static let bitGroupLabelMemoryElement: [String] = ["", "", "byte"]
     static let bitGroupLabelPageTableEntry: [String] = ["PTE"]
     static let bitGroupLabelPageDirectoryEntry: [String] = ["PDE"]
 }

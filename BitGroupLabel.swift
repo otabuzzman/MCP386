@@ -18,7 +18,7 @@ struct BitGroupLabel: View {
 
     var body: some View {
         GeometryReader { geometry in
-            let frameWidth = geometry.size.width - 2 * lineWidth
+            let frameWidth = geometry.size.width
            
             ZStack {
                 switch label.count {
@@ -29,7 +29,7 @@ struct BitGroupLabel: View {
                     Text(label[0])
                         .frame(width: groupWidth)
                 case 2:
-                    let groupWidth = frameWidth / 2
+                    let groupWidth = (frameWidth - lineWidth) / 2
 
                     outerDelimiter
                     HStack(spacing: 0) {
@@ -48,7 +48,7 @@ struct BitGroupLabel: View {
                             .frame(width: groupWidth)
                         innerDelimiter
                         Text(label[1])
-                            .frame(width: 2 * (groupWidth + lineWidth))
+                            .frame(width: 2 * groupWidth)
                         innerDelimiter
                         Text(label[2])
                             .frame(width: groupWidth)

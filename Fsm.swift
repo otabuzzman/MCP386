@@ -21,7 +21,7 @@ extension FsmState: CustomStringConvertible {
         case .USD:
             return "USD"  // update segment descriptor
         case .UMR:
-            return "UMR"  // update memory control register
+            return "UMR"  // update memory management register
         }
     }
 }
@@ -409,11 +409,12 @@ class Fsm: ObservableObject {
         panels.selectedInspectorField = nil
         panels.upperDisabled = true
         panels.upperBitLabel = nil
-        panels.upperBitGroupLabel = Constant.bitGroupLabelMemoryUpdate
+        panels.upperBitGroupLabel = Constant.bitGroupLabelMemoryAddress
         panels.upper = panels.selectedMemoryAddress ?? 0xDEADC0DE
         panels.upperInputDigits = 8
         panels.lowerDisabled = false
         panels.lowerBitLabel = nil
+        panels.upperBitGroupLabel = Constant.bitGroupLabelMemoryElement
         panels.lower = DWord(device.mem[panels.upper])
         panels.lowerInputDigits = 2  // update memory (UPM) is byte-wise
 
@@ -428,7 +429,7 @@ class Fsm: ObservableObject {
 
         /// inspector panel
         panels.upper = panels.upper + 1
-        panels.upperBitGroupLabel = Constant.bitGroupLabelMemoryUpdate
+        panels.upperBitGroupLabel = Constant.bitGroupLabelMemoryAddress
         panels.lower = DWord(device.mem[panels.upper])
 
         /// memory panel
@@ -451,12 +452,20 @@ class Fsm: ObservableObject {
         let device = eaParam.peek(.lastButOne) as! Device
 
         /// inspector panel
+        panels.selectedInspectorField = nil
         panels.upperDisabled = true
-        panels.upperBitGroupLabel = Constant.bitGroupLabelMemoryUpdate
+        panels.upperBitLabel = nil
+        panels.upperBitGroupLabel = Constant.bitGroupLabelMemoryAddress
+        panels.upper = firstAddressAfterReset
+        panels.upperInputDigits = 8
         panels.lowerDisabled = false
+        panels.lowerBitLabel = nil
+        panels.lowerBitGroupLabel = Constant.bitGroupLabelMemoryElement
+        panels.lower = DWord(device.mem[panels.upper])
         panels.lowerInputDigits = 2  // update memory (UPM) is byte-wise
 
         /// memory panel
+        panels.selectedMemoryAddress = firstAddressAfterReset
         panels.scrollToMemoryAddress = Int(firstAddressAfterReset)
 
         /// mnemonic panel
