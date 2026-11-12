@@ -9,6 +9,12 @@ extension MemoryIO<DWord> {
             self.register(bank: RAMBank<A>(), at: addr)
         }
     }
+    func load(_ url: URL, at address: DWord) throws {
+        let data = try Data(contentsOf: url)
+        for (offset, byte) in data.enumerated() {
+            self[address + DWord(offset)] = Byte(byte)
+        }
+    }
     func load(_ text: String, at address: DWord) throws {
         let data: Data
         if let file = Bundle.main.url(forResource: text, withExtension: "") {

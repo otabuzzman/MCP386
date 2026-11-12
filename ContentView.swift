@@ -2,9 +2,6 @@ import SwiftUI
 
 import Free86
 
-/// hack to run code once after app start
-fileprivate var started = false
-
 struct ContentView: View {
     @EnvironmentObject var appFsm: Fsm
     @Environment(Device.self) var device
@@ -16,12 +13,6 @@ struct ContentView: View {
     }
     @State var thisVisibleFraction: CGFloat = 0  // 0: hidden, 1: visible
     @State var pastVisibleFraction: CGFloat = 0
-
-    // init() {
-    //     appFsm.push(parameter: device)  // crashes app
-    //     appFsm.push(parameter: panels)
-    //     try? appFsm.transition(event: .INT)
-    // }
 
     var body: some View {
         @Bindable var panels = panels
@@ -37,14 +28,6 @@ struct ContentView: View {
             .gesture(moveRegisters)
         }
         .clipped(antialiased: true)
-        .onAppear {
-            /// hack to run code once after app start
-            if started { return }
-            defer { started = true }
-            appFsm.push(parameter: device)  // crashes app in init()
-            appFsm.push(parameter: panels)
-            try? appFsm.transition(event: .INT)
-        }
     }
 
     private var registersPanel: some View {

@@ -103,9 +103,9 @@ class Fsm: ObservableObject {
         /* OFF */ [eaOffInt, eaOffFnt, eaReject, eaReject, eaReject, eaReject, eaReject, eaReject],
         /* UPM */ [eaReject, eaReject, eaUpmSbm, eaUpxLdm, eaUpxLdr, eaReject, eaUpxMnn, eaUpxMex],
         /* UGR */ [eaReject, eaReject, eaUprSbm, eaUpxLdm, eaUpxLdr, eaReject, eaUpxMnn, eaUpxMex],
-        /* USS */ [eaReject, eaReject, eaReject, eaReject, eaReject, eaUpxLdr, eaReject, eaReject],
-        /* USD */ [eaReject, eaReject, eaReject, eaReject, eaUpxLdr, eaUsdSld, eaReject, eaReject],
-        /* UMR */ [eaReject, eaReject, eaReject, eaReject, eaUpxLdr, eaReject, eaReject, eaReject]
+        /* USS */ [eaReject, eaReject, eaReject, eaUpxLdm, eaReject, eaUpxLdr, eaUpxMnn, eaUpxMex],
+        /* USD */ [eaReject, eaReject, eaReject, eaUpxLdm, eaUpxLdr, eaUsdSld, eaUpxMnn, eaUpxMex],
+        /* UMR */ [eaReject, eaReject, eaReject, eaUpxLdm, eaUpxLdr, eaReject, eaUpxMnn, eaUpxMex]
     ]
 
     private var hState = FsmHState()

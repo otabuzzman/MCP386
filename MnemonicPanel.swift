@@ -14,13 +14,16 @@ struct MnemonicPanel: View {
 
     var body: some View {
         HStack {
+            BinFilePicker { url in
+                try? device.mem.load(url, at: panels.upper)
+            }
             Button {
                 try? appFsm.transition(event: .MNN)
             } label: {
                 Image(systemName: "text.redaction")  // "sdram"
                     .resizable()
                     .foregroundStyle(.orange)
-                    .frame(width: Constant.mnemonicNextButtonSize, height: Constant.mnemonicNextButtonSize)
+                    .frame(width: Constant.mnemonicButtonSize, height: Constant.mnemonicButtonSize)
             }
             Text(panels.instruction.mnemonic)
                 .font(

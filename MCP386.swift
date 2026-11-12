@@ -1,6 +1,9 @@
 import SwiftUI
 import Foundation
 
+/// hack to run code once after app start
+fileprivate var started = false
+
 @main
 struct MCP386: App {
     @StateObject var appFsm = Fsm(startWithState: .OFF)
@@ -9,6 +12,9 @@ struct MCP386: App {
 
     init() {
         UserDefaults.standard.registerDefaultsFromPlist()
+        // appFsm.push(parameter: device)  // crashes app
+        // appFsm.push(parameter: panels)
+        // try? appFsm.transition(event: .INT)
     }
 
     var body: some Scene {
@@ -17,6 +23,14 @@ struct MCP386: App {
                 .environmentObject(appFsm)
                 .environment(device)
                 .environment(panels)
+                .onAppear {
+                    /// hack to run code once after app start
+                    if started { return }
+                    defer { started = true }
+                    appFsm.push(parameter: device)  // crashes app in init()
+                    appFsm.push(parameter: panels)
+                    try? appFsm.transition(event: .INT)
+                }
         }
     }
 }
