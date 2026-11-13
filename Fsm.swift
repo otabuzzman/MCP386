@@ -28,7 +28,7 @@ extension FsmState: CustomStringConvertible {
 
 /// app-specific events
 enum FsmEvent: Int {
-    case INT, FNT, SBM, LDM, LDR, SLD, MNN, MEX
+    case INT, FNT, SBM, LDM, LDR, SLD, MNN, MEX, BFL
 }
 
 extension FsmEvent: CustomStringConvertible {
@@ -50,6 +50,8 @@ extension FsmEvent: CustomStringConvertible {
             return "MNN"  // next instruction in memory
         case .MEX:
             return "MEX"  // execute instruction at EIP
+        case .BFL:
+            return "BFL"  // bin file load at upper
         }
     }
 }
@@ -99,13 +101,13 @@ class Fsm: ObservableObject {
     /// app-specific event/ action table. EaTable maps an event in the current state
     /// on an action yielding another (not necessarily different) state.
     private lazy var eaTable: EaTable = [
-        /* S/E     INT       FNT       SBM       LDM       LDR       SLD       MNN       MEX     */
-        /* OFF */ [eaOffInt, eaOffFnt, eaReject, eaReject, eaReject, eaReject, eaReject, eaReject],
-        /* UPM */ [eaReject, eaReject, eaUpmSbm, eaUpxLdm, eaUpxLdr, eaReject, eaUpxMnn, eaUpxMex],
-        /* UGR */ [eaReject, eaReject, eaUprSbm, eaUpxLdm, eaUpxLdr, eaReject, eaUpxMnn, eaUpxMex],
-        /* USS */ [eaReject, eaReject, eaReject, eaUpxLdm, eaReject, eaUpxLdr, eaUpxMnn, eaUpxMex],
-        /* USD */ [eaReject, eaReject, eaReject, eaUpxLdm, eaUpxLdr, eaUsdSld, eaUpxMnn, eaUpxMex],
-        /* UMR */ [eaReject, eaReject, eaReject, eaUpxLdm, eaUpxLdr, eaReject, eaUpxMnn, eaUpxMex]
+        /* S/E     INT       FNT       SBM       LDM       LDR       SLD       MNN       MEX       BFL     */
+        /* OFF */ [eaOffInt, eaOffFnt, eaReject, eaReject, eaReject, eaReject, eaReject, eaReject, eaReject],
+        /* UPM */ [eaReject, eaReject, eaUpmSbm, eaUpxLdm, eaUpxLdr, eaReject, eaUpxMnn, eaUpxMex, eaReject],
+        /* UGR */ [eaReject, eaReject, eaUprSbm, eaUpxLdm, eaUpxLdr, eaReject, eaUpxMnn, eaUpxMex, eaReject],
+        /* USS */ [eaReject, eaReject, eaReject, eaUpxLdm, eaUpxLdr, eaUpxLdr, eaUpxMnn, eaUpxMex, eaReject],
+        /* USD */ [eaReject, eaReject, eaReject, eaUpxLdm, eaUpxLdr, eaUsdSld, eaUpxMnn, eaUpxMex, eaReject],
+        /* UMR */ [eaReject, eaReject, eaReject, eaUpxLdm, eaUpxLdr, eaReject, eaUpxMnn, eaUpxMex, eaReject]
     ]
 
     private var hState = FsmHState()
