@@ -58,7 +58,7 @@ struct InspectorPanel: View {
         .padding(.top, 8)
         .selectable(value: .lower, selected: $panels.selectedInspectorField, action: { _ in fieldInFocus = .lower })
         .disabled(panels.lowerDisabled)
-        BinaryDisplay(value: .constant(device.cpu.eflags), label: Constant.bitLabelExtendedFlagsRegister)
+        BinaryDisplay(value: .constant(panels.eflags), label: Constant.bitLabelExtendedFlagsRegister)
             .font(Font.system(size: 11, weight: .regular))
             .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
     }

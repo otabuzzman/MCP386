@@ -1,26 +1,15 @@
 import SwiftUI
 
 struct Constant {
-    @MainActor static var mnemonicExecuteButtonSize: CGFloat {
+    @MainActor static var mnemonicButtonSize: Font {
         #if os(iOS)
         if UIDevice.current.userInterfaceIdiom == .pad {
-            return 38.0
+            return .largeTitle
         } else {
-            return 30.0
+            return .title2
         }
         #else
-        return 38.0
-        #endif
-    }
-    @MainActor static var mnemonicButtonSize: CGFloat {
-        #if os(iOS)
-        if UIDevice.current.userInterfaceIdiom == .pad {
-            return 32.0
-        } else {
-            return 24.0
-        }
-        #else
-        return 32.0
+        return .title2
         #endif
     }
     @MainActor static var mnemonicFontSize: CGFloat {

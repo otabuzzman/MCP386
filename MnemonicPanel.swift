@@ -21,9 +21,8 @@ struct MnemonicPanel: View {
                 try? appFsm.transition(event: .MNN)
             } label: {
                 Image(systemName: "text.redaction")  // "sdram"
-                    .resizable()
                     .foregroundStyle(.orange)
-                    .frame(width: Constant.mnemonicButtonSize, height: Constant.mnemonicButtonSize)
+                    .font(Constant.mnemonicButtonSize)
             }
             Text(panels.instruction.mnemonic)
                 .font(
@@ -40,9 +39,8 @@ struct MnemonicPanel: View {
                 try? appFsm.transition(event: .MEX)
             } label: {
                 Image(systemName: "cpu")
-                    .resizable()
                     .foregroundStyle(.orange)
-                    .frame(width: Constant.mnemonicExecuteButtonSize, height: Constant.mnemonicExecuteButtonSize)
+                    .font(Constant.mnemonicButtonSize)
             }
         }
     }

@@ -136,7 +136,7 @@ func updateRegistersPanel(_ panels: Panels, _ device: Device, _ field: Registers
         case .EDI:
             panels.edi = device.cpu.regs[.EDI]
         case .EFLAGS:
-            panels.eflags = device.cpu.eflags
+            panels.eflags = device.cpu.compileEflags()
         case .EIP:
             panels.eip = device.cpu.eip
         case .ES:

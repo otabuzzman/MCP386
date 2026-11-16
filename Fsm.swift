@@ -28,7 +28,7 @@ extension FsmState: CustomStringConvertible {
 
 /// app-specific events
 enum FsmEvent: Int {
-    case INT, FNT, SBM, LDM, LDR, SLD, MNN, MEX, BFL
+    case INT, FNT, SBM, LDM, LDR, SLD, MNN, MEX
 }
 
 extension FsmEvent: CustomStringConvertible {
@@ -50,8 +50,6 @@ extension FsmEvent: CustomStringConvertible {
             return "MNN"  // next instruction in memory
         case .MEX:
             return "MEX"  // execute instruction at EIP
-        case .BFL:
-            return "BFL"  // bin file load at upper
         }
     }
 }
@@ -101,14 +99,17 @@ class Fsm: ObservableObject {
     /// app-specific event/ action table. EaTable maps an event in the current state
     /// on an action yielding another (not necessarily different) state.
     private lazy var eaTable: EaTable = [
-        /* S/E     INT       FNT       SBM       LDM       LDR       SLD       MNN       MEX       BFL     */
-        /* OFF */ [eaOffInt, eaOffFnt, eaReject, eaReject, eaReject, eaReject, eaReject, eaReject, eaReject],
-        /* UPM */ [eaReject, eaReject, eaUpmSbm, eaUpxLdm, eaUpxLdr, eaReject, eaUpxMnn, eaUpxMex, eaReject],
-        /* UGR */ [eaReject, eaReject, eaUprSbm, eaUpxLdm, eaUpxLdr, eaReject, eaUpxMnn, eaUpxMex, eaReject],
-        /* USS */ [eaReject, eaReject, eaReject, eaUpxLdm, eaUpxLdr, eaUpxLdr, eaUpxMnn, eaUpxMex, eaReject],
-        /* USD */ [eaReject, eaReject, eaReject, eaUpxLdm, eaUpxLdr, eaUsdSld, eaUpxMnn, eaUpxMex, eaReject],
-        /* UMR */ [eaReject, eaReject, eaReject, eaUpxLdm, eaUpxLdr, eaReject, eaUpxMnn, eaUpxMex, eaReject]
+        /* E/S     OFF       UPM       UGR       USS       USD       UMR */
+        /* INT */ [eaOffInt, eaReject, eaReject, eaReject, eaReject, eaReject],
+        /* FNT */ [eaOffFnt, eaReject, eaReject, eaReject, eaReject, eaReject],
+        /* SBM */ [eaReject, eaUpmSbm, eaUprSbm, eaReject, eaReject, eaReject],
+        /* LDM */ [eaReject, eaUpxLdm, eaUpxLdm, eaUpxLdm, eaUpxLdm, eaUpxLdm],
+        /* LDR */ [eaReject, eaUpxLdr, eaUpxLdr, eaUpxLdr, eaUpxLdr, eaUpxLdr],
+        /* SLD */ [eaReject, eaReject, eaReject, eaUpxLdr, eaUsdSld, eaReject],
+        /* MNN */ [eaReject, eaUpxMnn, eaUpxMnn, eaUpxMnn, eaUpxMnn, eaUpxMnn],
+        /* MEX */ [eaReject, eaUpxMex, eaUpxMex, eaUpxMex, eaUpxMex, eaUpxMex],
     ]
+
 
     private var hState = FsmHState()
     private var hEvent = FsmHEvent()
@@ -131,7 +132,7 @@ class Fsm: ObservableObject {
         }
 
         self.hEvent.push(event)
-        try eaTable[s][e]()
+        try eaTable[e][s]()
     }
 
     private func update(withState state: FsmState, noHistory: Bool = true) {
@@ -169,11 +170,7 @@ class Fsm: ObservableObject {
         if device.cpu.is32Bit {
             address = panels.cs.shadow.base + panels.eip
             if device.cpu.cr0.isPagingEnabled {
-                do {
-                    address = try device.cpu.tlbLookup(linear: address, writable: false)
-                } catch {
-                    throw error
-                }
+                address = try device.cpu.tlbLookup(linear: address, writable: false)
             }
         } else {  // is16Bit
             address = DWord(panels.cs.selector) << 4 + panels.eip

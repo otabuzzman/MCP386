@@ -17,7 +17,7 @@ struct SelectableModifier<T: Identifiable & Equatable>: ViewModifier {
             .padding(4)
             .background(
                 RoundedRectangle(cornerRadius: 4)
-                    .stroke(equality(value, selected.wrappedValue) ? .accentColor : .clear)
+                    .stroke(equality(value, selected.wrappedValue) ? Color.accentColor : .clear)
             )
             .onTapGesture {
                 if equality(value, selected.wrappedValue) {

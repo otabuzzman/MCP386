@@ -11,9 +11,8 @@ struct BinFilePicker: View {
             binFilePicker = true
         } label: {
             Image(systemName: "folder")
-                .resizable()
                 .foregroundStyle(.orange)
-                .frame(width: Constant.mnemonicButtonSize, height: Constant.mnemonicButtonSize)
+                .font(Constant.mnemonicButtonSize)
         }
         .fileImporter(
             isPresented: $binFilePicker,
