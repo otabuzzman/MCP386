@@ -281,6 +281,9 @@ class Fsm: ObservableObject {
         panels.lowerDisabled = false
         panels.lowerInputDigits = 8
 
+        /// memory panel
+        panels.selectedMemoryAddress = nil
+
         switch panels.selectedRegisterField {
         case .EAX:
             panels.lowerBitGroupLabel = Constant.bitGroupLabelEAX
@@ -306,6 +309,26 @@ class Fsm: ObservableObject {
         case .EDI:
             panels.lowerBitGroupLabel = Constant.bitGroupLabelEDI
             panels.lower = panels.edi
+        case .EIP:
+            /// registers panel
+            panels.selectedRegisterField = nil
+            /// inspector panel
+            panels.selectedInspectorField = nil
+            panels.upperDisabled = true
+            panels.upperBitLabel = nil
+            panels.upperBitGroupLabel = Constant.bitGroupLabelMemoryAddress
+            let address = try translate(segment: panels.cs, offset: panels.eip)
+            panels.upper = address
+            panels.upperInputDigits = 8
+            panels.lowerDisabled = false
+            panels.lowerBitLabel = nil
+            panels.lowerBitGroupLabel = Constant.bitGroupLabelMemoryElement
+            panels.lower = DWord(device.mem[address])
+            panels.lowerInputDigits = 2  // update memory (UPM) is byte-wise
+            /// memory panel
+            panels.selectedMemoryAddress = address
+            panels.scrollToMemoryAddress = Int(address)
+            newState = .UPM
         case .ES:
             panels.upperDisabled = false
             panels.upperBitLabel = Constant.bitLabelDataSegmentDescriptor
@@ -392,9 +415,6 @@ class Fsm: ObservableObject {
         default:
             break  // exhaustive
         }
-
-        /// memory panel
-        panels.selectedMemoryAddress = nil
 
         update(withState: newState)
     }

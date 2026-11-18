@@ -93,8 +93,7 @@ struct RegistersPanel: View {
                 DSEG7Display(value: panels.eax, size: Constant.elementFontSize)
                     .selectable(value: .EAX, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
                 DSEG7Display(value: panels.eip, size: Constant.elementFontSize)
-                    .padding(4)
-                    .disabled(true)
+                    .selectable(value: .EIP, selected: $panels.selectedRegisterField, action: { _ in transition() })
             }
         }
     }
