@@ -35,10 +35,14 @@ struct MnemonicPanel: View {
             Button {
                 try? appFsm.transition(event: .MEX)
             } label: {
-                Image(systemName: "play")
+                Image(systemName: "playpause")
                     .foregroundStyle(.orange)
                     .font(Constant.controlButtonSize)
             }
+        }
+        .onKeyPress(.return) {
+            try? appFsm.transition(event: .SBM)
+            return .handled
         }
     }
 }

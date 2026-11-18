@@ -31,16 +31,16 @@ extension FsmState: CustomStringConvertible {
 
 /// app-specific events
 enum FsmEvent: Int {
-    case INT, FNT, SBM, LDM, LDR, SLD, MNN, MEX
+    case INI, FNI, SBM, LDM, LDR, SLD, MNN, MEX, RST, NMI, INT
 }
 
 extension FsmEvent: CustomStringConvertible {
     var description: String {
         switch self {
-        case .INT:
-            return "INT"  // initialize app
-        case .FNT:
-            return "FNT"  // finish initialization
+        case .INI:
+            return "INI"  // initialize app
+        case .FNI:
+            return "FNI"  // finish initialization
         case .SBM:
             return "SBM"  // submit
         case .LDM:
@@ -53,6 +53,12 @@ extension FsmEvent: CustomStringConvertible {
             return "MNN"  // next instruction in memory
         case .MEX:
             return "MEX"  // execute instruction at EIP
+        case .RST:
+            return "RST"  // reset
+        case .NMI:
+            return "NMI"
+        case .INT:
+            return "INT"  // interrupt
         }
     }
 }
@@ -102,15 +108,18 @@ class Fsm: ObservableObject {
     /// app-specific event/ action table. EaTable maps an event in the current state
     /// on an action yielding another (not necessarily different) state.
     private lazy var eaTable: EaTable = [
-        /* E/S     OFF       UPM       UGR       USS       USD       UMR */
-        /* INT */ [eaOffInt, eaReject, eaReject, eaReject, eaReject, eaReject],
-        /* FNT */ [eaOffFnt, eaReject, eaReject, eaReject, eaReject, eaReject],
+        /* E/S     OFF       UPM       UGR       USS       USD       UMR     */
+        /* INI */ [eaOffIni, eaReject, eaReject, eaReject, eaReject, eaReject],
+        /* FNI */ [eaOffFni, eaReject, eaReject, eaReject, eaReject, eaReject],
         /* SBM */ [eaReject, eaUpmSbm, eaUprSbm, eaReject, eaReject, eaReject],
         /* LDM */ [eaReject, eaUpxLdm, eaUpxLdm, eaUpxLdm, eaUpxLdm, eaUpxLdm],
         /* LDR */ [eaReject, eaUpxLdr, eaUpxLdr, eaUpxLdr, eaUpxLdr, eaUpxLdr],
         /* SLD */ [eaReject, eaReject, eaReject, eaUpxLdr, eaUsdSld, eaReject],
         /* MNN */ [eaReject, eaUpxMnn, eaUpxMnn, eaUpxMnn, eaUpxMnn, eaUpxMnn],
         /* MEX */ [eaReject, eaUpxMex, eaUpxMex, eaUpxMex, eaUpxMex, eaUpxMex],
+        /* RST */ [eaReject, eaUpxRst, eaUpxRst, eaUpxRst, eaUpxRst, eaUpxRst],
+        /* NMI */ [eaReject, eaReject, eaReject, eaReject, eaReject, eaReject],
+        /* INT */ [eaReject, eaReject, eaReject, eaReject, eaReject, eaReject]
     ]
 
     private var hState = FsmHState()
@@ -160,6 +169,18 @@ class Fsm: ObservableObject {
     }
 
     /// app-specific actions
+    private func eaUpxRst() throws {
+        let panels = eaParam.peek() as! Panels
+        let device = eaParam.peek(.lastButOne) as! Device
+
+        device.cpu.reset()
+
+        /// registers panel
+        updateRegistersPanel(panels, device)
+
+        update(withState: hState.peek() as! FsmState)
+    }
+
     private func eaUpxMex() throws {
         let panels = eaParam.peek() as! Panels
         let device = eaParam.peek(.lastButOne) as! Device
@@ -325,6 +346,8 @@ class Fsm: ObservableObject {
             panels.lowerBitGroupLabel = Constant.bitGroupLabelMemoryElement
             panels.lower = DWord(device.mem[address])
             panels.lowerInputDigits = 2  // update memory (UPM) is byte-wise
+            /// mnemonic panel
+            panels.instruction = disassemble(address: address)
             /// memory panel
             panels.selectedMemoryAddress = address
             panels.scrollToMemoryAddress = Int(address)
@@ -470,7 +493,7 @@ class Fsm: ObservableObject {
         update(withState: .UPM)
     }
 
-    private func eaOffFnt() throws {
+    private func eaOffFni() throws {
         let firstAddressAfterReset = eaParam.pop() as! DWord
         let panels = eaParam.peek() as! Panels
         let device = eaParam.peek(.lastButOne) as! Device
@@ -485,46 +508,33 @@ class Fsm: ObservableObject {
         panels.lowerDisabled = false
         panels.lowerBitLabel = nil
         panels.lowerBitGroupLabel = Constant.bitGroupLabelMemoryElement
-        panels.lower = DWord(device.mem[panels.upper])
+        panels.lower = DWord(device.mem[firstAddressAfterReset])
         panels.lowerInputDigits = 2  // update memory (UPM) is byte-wise
+
+        /// mnemonic panel
+        panels.instruction = disassemble(address: firstAddressAfterReset)
 
         /// memory panel
         panels.selectedMemoryAddress = firstAddressAfterReset
         panels.scrollToMemoryAddress = Int(firstAddressAfterReset)
 
-        /// mnemonic panel
-        panels.instruction = disassemble(address: firstAddressAfterReset)
-
         update(withState: .UPM)
     }
 
-    private func eaOffInt() throws {
+    private func eaOffIni() throws {
         let panels = eaParam.peek() as! Panels
         let device = eaParam.peek(.lastButOne) as! Device
 
         device.cpu.reset()
 
-        /// registers panel
-        updateRegistersPanel(panels, device)
-
-        /// "After RESET, address lines A{31-20} are automatically asserted for instruction fetches.
-        /// This fact, together with the initial values of CS:IP, causes instruction execution to begin
-        /// at physical address FFFFFFF0H." (PM (1986), 10.2.3)
-        ///
-        /// the app treats address lines A{31-20} set to 0, and thus starts execution at FFFF0H.
-        let cs = DWord(device.cpu.segs[.CS].selector)
-        let ip = device.cpu.eip
-        let firstAddressAfterReset = cs << 4 + ip
-        let opcodeAtFirstAddress = device.mem[firstAddressAfterReset]
-
-        /// inspector panel
-        panels.upper = firstAddressAfterReset
-        panels.lower = DWord(opcodeAtFirstAddress)
-
         /// load sample machine code program
         try device.mem.load("bootstrap.bin",  at: 0x000f0000)
 
-        eaParam.push(firstAddressAfterReset)
+        /// registers panel
+        updateRegistersPanel(panels, device)
+
+        /// add instruction pointer to state for next event
+        eaParam.push(try translate(segment: panels.cs, offset: panels.eip))
 
         update(withState: .OFF)
     }

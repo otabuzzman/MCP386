@@ -29,7 +29,7 @@ struct MCP386: App {
                     defer { started = true }
                     appFsm.push(parameter: device)  // crashes app in init()
                     appFsm.push(parameter: panels)
-                    try? appFsm.transition(event: .INT)
+                    try? appFsm.transition(event: .INI)
                 }
         }
     }

@@ -21,6 +21,7 @@ struct MemoryPanel: View {
             }
             .padding(.trailing, 8)
             Button {
+                try? appFsm.transition(event: .RST)
             } label: {
                 Image(systemName: "arrow.trianglehead.counterclockwise")
                     .foregroundStyle(.orange)
