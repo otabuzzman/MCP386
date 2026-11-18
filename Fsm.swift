@@ -1,6 +1,9 @@
 import SwiftUI
 
 import Free86
+#if canImport(Zydis)
+import Zydis
+#endif
 
 /// app-specific states
 enum FsmState: Int {
@@ -110,7 +113,6 @@ class Fsm: ObservableObject {
         /* MEX */ [eaReject, eaUpxMex, eaUpxMex, eaUpxMex, eaUpxMex, eaUpxMex],
     ]
 
-
     private var hState = FsmHState()
     private var hEvent = FsmHEvent()
     private var eaParam = EaParam()
@@ -162,22 +164,22 @@ class Fsm: ObservableObject {
         let panels = eaParam.peek() as! Panels
         let device = eaParam.peek(.lastButOne) as! Device
 
-        /// registers panel
-        try Task.synchronous { try await execute(panels, device) }
-        updateRegistersPanel(panels, device)
-
-        var address: DWord
-        if device.cpu.is32Bit {
-            address = panels.cs.shadow.base + panels.eip
-            if device.cpu.cr0.isPagingEnabled {
-                address = try device.cpu.tlbLookup(linear: address, writable: false)
-            }
-        } else {  // is16Bit
-            address = DWord(panels.cs.selector) << 4 + panels.eip
+        do {
+            try Task.synchronous { try await device.cpu.fetchDecodeExecute(cycles: 1) }
+        } catch let exception as Interrupt {
+            panels.exception = exception
+        } catch let event as Free86.Event {
+            throw event
+        } catch {
+            throw error
         }
 
+        /// registers panel
+        updateRegistersPanel(panels, device)
+
         /// mnemonic panel
-        panels.instruction = disassemble(address: address, panels, device)
+        let address = try translate(segment: panels.cs, offset: panels.eip)
+        panels.instruction = disassemble(address: address)
 
         /// memory panel
         if !panels.visibleMemoryDWords.contains(Int(address + 4) / 4) {
@@ -193,7 +195,7 @@ class Fsm: ObservableObject {
 
         /// registers panel
         let address = panels.instruction.address + DWord(panels.instruction.length)
-        panels.instruction = disassemble(address: address, panels, device)
+        panels.instruction = disassemble(address: address)
 
         /// memory panel
         if !panels.visibleMemoryDWords.contains(Int(address + 4) / 4) {
@@ -413,7 +415,7 @@ class Fsm: ObservableObject {
         panels.upperInputDigits = 8
         panels.lowerDisabled = false
         panels.lowerBitLabel = nil
-        panels.upperBitGroupLabel = Constant.bitGroupLabelMemoryElement
+        panels.lowerBitGroupLabel = Constant.bitGroupLabelMemoryElement
         panels.lower = DWord(device.mem[panels.upper])
         panels.lowerInputDigits = 2  // update memory (UPM) is byte-wise
 
@@ -428,19 +430,22 @@ class Fsm: ObservableObject {
 
         /// inspector panel
         panels.upper = panels.upper + 1
-        panels.upperBitGroupLabel = Constant.bitGroupLabelMemoryAddress
         panels.lower = DWord(device.mem[panels.upper])
 
         /// memory panel
+        if !panels.visibleMemoryDWords.contains(Int(panels.upper + 4) / 4) {
+            panels.scrollToMemoryAddress = Int(panels.upper)
+        } else {
+            /// force list view refresh by scroll position update without visible effect.
+            /// scroll positions are byte addresses aligned to dwords through masking.
+            /// therefore, consecutive increments modulo-4 have no effect on the
+            /// scroll position, while each one changes the observable's state, thus
+            /// forcing a list refresh after each byte update.
+            let dWordMemoryAddress = panels.scrollToMemoryAddress & ~3
+            let incrementModuloFour = (panels.scrollToMemoryAddress + 1) & 3
+            panels.scrollToMemoryAddress = dWordMemoryAddress | incrementModuloFour
+        }
         panels.selectedMemoryAddress = panels.upper
-        /// force list view refresh by scroll position update without visible effect.
-        /// scroll positions are byte addresses aligned to dwords through masking.
-        /// therefore, consecutive increments modulo-4 have no effect on the
-        /// scroll position, while each one changes the observable's state, thus
-        /// forcing a list refresh after each byte update.
-        let dWordMemoryAddress = panels.scrollToMemoryAddress & ~3
-        let incrementModuloFour = (panels.scrollToMemoryAddress + 1) & 3
-        panels.scrollToMemoryAddress = dWordMemoryAddress | incrementModuloFour
 
         update(withState: .UPM)
     }
@@ -468,7 +473,7 @@ class Fsm: ObservableObject {
         panels.scrollToMemoryAddress = Int(firstAddressAfterReset)
 
         /// mnemonic panel
-        panels.instruction = disassemble(address: firstAddressAfterReset, panels, device)
+        panels.instruction = disassemble(address: firstAddressAfterReset)
 
         update(withState: .UPM)
     }
@@ -504,6 +509,55 @@ class Fsm: ObservableObject {
         update(withState: .OFF)
     }
     /// end of app-specific actions
+}
+
+extension Fsm {
+    func translate(segment: SegmentRegister, offset: DWord) throws -> DWord {
+        let panels = eaParam.peek() as! Panels
+        let device = eaParam.peek(.lastButOne) as! Device
+
+        var address: DWord
+        if device.cpu.is32Bit {
+            address = segment.shadow.base + panels.eip
+            if device.cpu.cr0.isPagingEnabled {
+                address = try translate(linear: address)
+            }
+        } else {  // is16Bit
+            address = DWord(panels.cs.selector) << 4 + panels.eip
+        }
+        return address
+    }
+
+    func translate(linear: DWord) throws -> DWord {
+        let device = eaParam.peek(.lastButOne) as! Device
+
+        return try device.cpu.tlbLookup(linear: linear, writable: false)
+    }
+
+    func disassemble(address: DWord) -> Instruction {
+        #if canImport(Zydis)
+        let panels = eaParam.peek() as! Panels
+        let device = eaParam.peek(.lastButOne) as! Device
+
+        let mode = device.cpu.is32Bit ?
+            ZYDIS_MACHINE_MODE_LONG_COMPAT_32 :
+            ZYDIS_MACHINE_MODE_REAL_16
+        var bytes = [ZyanU8](repeating: 0, count: 0x20).enumerated().map { offset, _ in
+            device.mem[Int(address + DWord(offset))]
+        }
+        var instruction = ZydisDisassembledInstruction()
+        let zyan_status = ZydisDisassembleIntel(
+            mode,
+            ZyanU64(address),
+            &bytes,
+            bytes.count,
+            &instruction
+        ) & 0x80000000 == 0
+        return zyan_status ? (address, instruction.mnemonic, Int(instruction.info.length)) : (0, "inv", 1)
+        #else
+        return (address, "n/a", 1)
+        #endif  // canImport(Zydis)
+    }
 }
 
 extension Free86 {

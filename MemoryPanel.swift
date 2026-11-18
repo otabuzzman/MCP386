@@ -16,6 +16,30 @@ struct MemoryPanel: View {
     var body: some View {
         @Bindable var panels = panels
         HStack(spacing: 0) {
+            BinFilePicker { url in
+                try? device.mem.load(url, at: panels.upper)
+            }
+            .padding(.trailing, 8)
+            Button {
+            } label: {
+                Image(systemName: "arrow.trianglehead.counterclockwise")
+                    .foregroundStyle(.orange)
+                    .font(Constant.controlButtonSize)
+            }
+            Button {
+            } label: {
+                Image(systemName: "bolt.trianglebadge.exclamationmark.fill")
+                    .foregroundStyle(.orange)
+                    .font(Constant.controlButtonSize)
+            }
+            .padding(.horizontal, 6)
+            Button {
+            } label: {
+                Image(systemName: "flag.fill")
+                    .foregroundStyle(.orange)
+                    .font(Constant.controlButtonSize)
+            }
+            .padding(.horizontal, 6)
             Spacer()
             ForEach(0..<4, id: \.self) { digit in
                 ZStack {

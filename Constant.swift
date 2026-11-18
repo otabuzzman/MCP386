@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct Constant {
-    @MainActor static var mnemonicButtonSize: Font {
+    @MainActor static var controlButtonSize: Font {
         #if os(iOS)
         if UIDevice.current.userInterfaceIdiom == .pad {
             return .largeTitle

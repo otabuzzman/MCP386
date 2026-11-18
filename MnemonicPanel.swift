@@ -14,15 +14,12 @@ struct MnemonicPanel: View {
 
     var body: some View {
         HStack {
-            BinFilePicker { url in
-                try? device.mem.load(url, at: panels.upper)
-            }
             Button {
                 try? appFsm.transition(event: .MNN)
             } label: {
-                Image(systemName: "text.redaction")  // "sdram"
+                Image(systemName: "book")  // "sdram"
                     .foregroundStyle(.orange)
-                    .font(Constant.mnemonicButtonSize)
+                    .font(Constant.controlButtonSize)
             }
             Text(panels.instruction.mnemonic)
                 .font(
@@ -38,34 +35,12 @@ struct MnemonicPanel: View {
             Button {
                 try? appFsm.transition(event: .MEX)
             } label: {
-                Image(systemName: "cpu")
+                Image(systemName: "play")
                     .foregroundStyle(.orange)
-                    .font(Constant.mnemonicButtonSize)
+                    .font(Constant.controlButtonSize)
             }
         }
     }
-}
-
-func disassemble(address: DWord, _ panels: Panels, _ device: Device) -> Instruction {
-    #if canImport(Zydis)
-    let mode = device.cpu.is32Bit ?
-        ZYDIS_MACHINE_MODE_LONG_COMPAT_32 :
-        ZYDIS_MACHINE_MODE_REAL_16
-    var bytes = [ZyanU8](repeating: 0, count: 0x20).enumerated().map { offset, _ in
-        device.mem[Int(address + DWord(offset))]
-    }
-    var instruction = ZydisDisassembledInstruction()
-    let zyan_status = ZydisDisassembleIntel(
-        mode,
-        ZyanU64(address),
-        &bytes,
-        bytes.count,
-        &instruction
-    ) & 0x80000000 == 0
-    return zyan_status ? (address, instruction.mnemonic, Int(instruction.info.length)) : (0, "inv", 1)
-    #else
-    return (address, "n/a", 1)
-    #endif  // canImport(Zydis)
 }
 
 #if canImport(Zydis)
@@ -81,21 +56,6 @@ extension ZydisDisassembledInstruction {
     }
 }
 #endif // canImport(Zydi)
-
-func execute(_ panels: Panels, _ device: Device) async throws {
-    do {
-        try await device.cpu.fetchDecodeExecute(cycles: 1)
-        if device.cpu.halted {
-            return
-        }
-    } catch let exception as Interrupt {
-        panels.exception = exception
-    } catch let event as Free86.Event {
-        return
-    } catch {
-        throw error
-    }
-}
 
 #Preview {
     @Previewable @State var device = Device()
