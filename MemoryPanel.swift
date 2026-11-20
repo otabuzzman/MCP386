@@ -42,8 +42,8 @@ struct MemoryPanel: View {
                     .foregroundStyle(.orange)
                     .font(Constant.controlButtonSize)
             }
-            Image(systemName: "circle.fill")
-                .foregroundStyle(panels.error ? .red : panels.event ? .yellow : Color(.systemGray6))
+            Image(systemName: "bell.fill")
+                .foregroundStyle((panels.error ? .red : panels.event ? .yellow : Color(.systemGray4)).opacity(0.36))
                 .font(Constant.controlButtonSize)
             Spacer()
             ForEach(0..<4, id: \.self) { digit in

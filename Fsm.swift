@@ -111,7 +111,7 @@ class Fsm: ObservableObject {
         /* E/S     OFF       UPM       UGR       USS       USD       UMR     */
         /* INI */ [eaOffIni, eaReject, eaReject, eaReject, eaReject, eaReject],
         /* FNI */ [eaOffFni, eaReject, eaReject, eaReject, eaReject, eaReject],
-        /* SBM */ [eaReject, eaUpmSbm, eaUprSbm, eaReject, eaReject, eaReject],
+        /* SBM */ [eaReject, eaUpmSbm, eaReject, eaReject, eaReject, eaReject],
         /* LDM */ [eaReject, eaUpxLdm, eaUpxLdm, eaUpxLdm, eaUpxLdm, eaUpxLdm],
         /* LDR */ [eaReject, eaUpxLdr, eaUpxLdr, eaUpxLdr, eaUpxLdr, eaUpxLdr],
         /* SLD */ [eaReject, eaReject, eaReject, eaUpxLdr, eaUsdSld, eaReject],
@@ -207,6 +207,7 @@ class Fsm: ObservableObject {
 
         do {
             try Task.synchronous { try await device.cpu.fetchDecodeExecute(cycles: 1) }
+            panels.event = device.cpu.halted  // kind of non-existent Event.endOnHalt
         } catch let exception as Interrupt {
             panels.exception = exception
         } catch let event as Free86.Event {
@@ -214,15 +215,9 @@ class Fsm: ObservableObject {
             case .endOnReset:
                 panels.reset = false
             default:
-                if trace {
-                    print("caught event : \(event)")
-                }
                 panels.event = true
             }
         } catch {
-            if trace {
-                print("caught error : \(error)")
-            }
             panels.error = true
         }
 

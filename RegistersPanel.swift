@@ -18,6 +18,11 @@ struct RegistersPanel: View {
             .font(Font.system(size: 11, weight: .regular))
             .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
             .padding(4)
+            .overlay(alignment: .trailing) {
+                Text("CR0")
+                    .monospaced()
+                    .alignmentGuide(.trailing) { d in d[.leading] - 16 }
+            }
             .disabled(true)
         HStack {
             VStack(alignment: .leading, spacing: 0) {  // top left column
@@ -49,25 +54,6 @@ struct RegistersPanel: View {
                             .selectable(value: .TR, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
                     }
                 }
-            }
-            Spacer()
-            VStack(alignment: .trailing, spacing: 0) {  // top right column
-                DSEG7Display(value: panels.gs.selector, size: Constant.elementFontSize)
-                    .selectable(value: .GS, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
-                DSEG7Display(value: panels.fs.selector, size: Constant.elementFontSize)
-                    .selectable(value: .FS, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
-                DSEG7Display(value: panels.ds.selector, size: Constant.elementFontSize)
-                    .selectable(value: .DS, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
-                DSEG7Display(value: panels.ss.selector, size: Constant.elementFontSize)
-                    .selectable(value: .SS, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
-                DSEG7Display(value: panels.cs.selector, size: Constant.elementFontSize)
-                    .selectable(value: .CS, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
-                DSEG7Display(value: panels.es.selector, size: Constant.elementFontSize)
-                    .selectable(value: .ES, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
-            }
-        }
-        HStack {
-            VStack(alignment: .leading, spacing: 0) {  // bottom left column
                 DSEG7Display(value: panels.esi, size: Constant.elementFontSize)
                     .selectable(value: .ESI, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
                 DSEG7Display(value: panels.edi, size: Constant.elementFontSize)
@@ -82,8 +68,54 @@ struct RegistersPanel: View {
                 DSEG7Display(value: panels.esp, size: Constant.elementFontSize)
                     .selectable(value: .ESP, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
             }
+            VStack(alignment: .leading, spacing: 0) {
+                Group {
+                    Text("CR3")
+                    Text("CR2")
+                    Text("IDT")
+                    Text("GDT")
+                    Text("LDT")
+                    Text("TR")
+                    Text("ESI")
+                    Text("EDI")
+                    Text("E/X")
+                    Text("EBP")
+                    Text("ESP")
+                }
+                .monospaced()
+                .padding(6)
+            }
             Spacer()
-            VStack(alignment: .trailing, spacing: 0) {  // bottom right column
+            VStack(alignment: .trailing, spacing: 0) {
+                Group {
+                    Text("GS")
+                    Text("FS")
+                    Text("DS")
+                    Text("SS")
+                    Text("CS")
+                    Text("ES")
+                    Text("EBX")
+                    Text("EDX")
+                    Text("ECX")
+                    Text("EAX")
+                    Text("EIP")
+                }
+                .monospaced()
+                .padding(6)
+            }
+            VStack(alignment: .trailing, spacing: 0) {  // top right column
+                DSEG7Display(value: panels.gs.selector, size: Constant.elementFontSize)
+                    .selectable(value: .GS, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
+                DSEG7Display(value: panels.fs.selector, size: Constant.elementFontSize)
+                    .selectable(value: .FS, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
+                DSEG7Display(value: panels.ds.selector, size: Constant.elementFontSize)
+                    .selectable(value: .DS, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
+                DSEG7Display(value: panels.ss.selector, size: Constant.elementFontSize)
+                    .selectable(value: .SS, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
+                DSEG7Display(value: panels.cs.selector, size: Constant.elementFontSize)
+                    .selectable(value: .CS, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
+                DSEG7Display(value: panels.es.selector, size: Constant.elementFontSize)
+                    .selectable(value: .ES, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
                 DSEG7Display(value: panels.ebx, size: Constant.elementFontSize)
                     .selectable(value: .EBX, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
                 DSEG7Display(value: panels.edx, size: Constant.elementFontSize)

@@ -21,17 +21,19 @@ struct MnemonicPanel: View {
                     .foregroundStyle(.orange)
                     .font(Constant.controlButtonSize)
             }
-            Text(panels.instruction.mnemonic)
-                .font(
-                    .system(size: Constant.mnemonicFontSize)
-                    .monospaced()
-                )
-                .padding(4)
-                .background(
-                    RoundedRectangle(cornerRadius: 4)
-                        .stroke(.orange)
-                )
-            Spacer()
+            HStack {
+                Text(panels.instruction.mnemonic)
+                    .font(
+                        .system(size: Constant.mnemonicFontSize)
+                        .monospaced()
+                    )
+                Spacer()
+            }
+            .padding(4)
+            .background(
+                RoundedRectangle(cornerRadius: 4)
+                    .stroke(.orange)
+            )
             Button {
                 try? appFsm.transition(event: .MEX)
             } label: {
@@ -39,10 +41,6 @@ struct MnemonicPanel: View {
                     .foregroundStyle(.orange)
                     .font(Constant.controlButtonSize)
             }
-        }
-        .onKeyPress(.return) {
-            try? appFsm.transition(event: .SBM)
-            return .handled
         }
     }
 }
