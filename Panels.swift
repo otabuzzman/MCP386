@@ -59,4 +59,8 @@ class Panels {
     var selectedMemoryAddress: DWord?
     var scrollToMemoryAddress = 0
     var visibleMemoryDWords = 0..<1
+    // auxilliarx CPU states
+    var reset = false
+    var event = false
+    var error = false
 }

@@ -19,28 +19,32 @@ struct MemoryPanel: View {
             BinFilePicker { url in
                 try? device.mem.load(url, at: panels.upper)
             }
-            .padding(.trailing, 8)
             Button {
                 try? appFsm.transition(event: .RST)
             } label: {
                 Image(systemName: "arrow.trianglehead.counterclockwise")
                     .foregroundStyle(.orange)
+                    .opacity(panels.reset ? 0.5 : 1.0)
                     .font(Constant.controlButtonSize)
             }
+            .disabled(panels.reset)
             Button {
+                try? appFsm.transition(event: .NMI)
             } label: {
                 Image(systemName: "bolt.trianglebadge.exclamationmark.fill")
                     .foregroundStyle(.orange)
                     .font(Constant.controlButtonSize)
             }
-            .padding(.horizontal, 6)
             Button {
+                try? appFsm.transition(event: .INT)
             } label: {
                 Image(systemName: "flag.fill")
                     .foregroundStyle(.orange)
                     .font(Constant.controlButtonSize)
             }
-            .padding(.horizontal, 6)
+            Image(systemName: "circle.fill")
+                .foregroundStyle(panels.error ? .red : panels.event ? .yellow : Color(.systemGray6))
+                .font(Constant.controlButtonSize)
             Spacer()
             ForEach(0..<4, id: \.self) { digit in
                 ZStack {

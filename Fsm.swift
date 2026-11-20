@@ -118,8 +118,8 @@ class Fsm: ObservableObject {
         /* MNN */ [eaReject, eaUpxMnn, eaUpxMnn, eaUpxMnn, eaUpxMnn, eaUpxMnn],
         /* MEX */ [eaReject, eaUpxMex, eaUpxMex, eaUpxMex, eaUpxMex, eaUpxMex],
         /* RST */ [eaReject, eaUpxRst, eaUpxRst, eaUpxRst, eaUpxRst, eaUpxRst],
-        /* NMI */ [eaReject, eaReject, eaReject, eaReject, eaReject, eaReject],
-        /* INT */ [eaReject, eaReject, eaReject, eaReject, eaReject, eaReject]
+        /* NMI */ [eaReject, eaUpxNmi, eaUpxNmi, eaUpxNmi, eaUpxNmi, eaUpxNmi],
+        /* INT */ [eaReject, eaUpxInt, eaUpxInt, eaUpxInt, eaUpxInt, eaUpxInt]
     ]
 
     private var hState = FsmHState()
@@ -169,14 +169,34 @@ class Fsm: ObservableObject {
     }
 
     /// app-specific actions
+    private func eaUpxInt() throws {
+        let panels = eaParam.peek() as! Panels
+        let device = eaParam.peek(.lastButOne) as! Device
+
+        let id = Byte(panels.lower & 0xff)
+        try Task.synchronous { try await device.cpu.INTR.trigger(id) }
+
+        update(withState: hState.peek() as! FsmState)
+    }
+
+    private func eaUpxNmi() throws {
+        let device = eaParam.peek(.lastButOne) as! Device
+
+        try Task.synchronous { try await device.cpu.NMI.trigger(true) }
+
+        update(withState: hState.peek() as! FsmState)
+    }
+
     private func eaUpxRst() throws {
         let panels = eaParam.peek() as! Panels
         let device = eaParam.peek(.lastButOne) as! Device
 
-        device.cpu.reset()
+        try Task.synchronous { try await device.cpu.RESET.trigger(true) }
 
-        /// registers panel
-        updateRegistersPanel(panels, device)
+        /// memory panel
+        panels.reset = true
+        panels.event = false
+        panels.error = false
 
         update(withState: hState.peek() as! FsmState)
     }
@@ -190,9 +210,20 @@ class Fsm: ObservableObject {
         } catch let exception as Interrupt {
             panels.exception = exception
         } catch let event as Free86.Event {
-            throw event
+            switch event {
+            case .endOnReset:
+                panels.reset = false
+            default:
+                if trace {
+                    print("caught event : \(event)")
+                }
+                panels.event = true
+            }
         } catch {
-            throw error
+            if trace {
+                print("caught error : \(error)")
+            }
+            panels.error = true
         }
 
         /// registers panel
