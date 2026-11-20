@@ -18,7 +18,7 @@ struct MnemonicPanel: View {
                 try? appFsm.transition(event: .MNN)
             } label: {
                 Image(systemName: "book")  // "sdram"
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Color.accentColor)
                     .font(Constant.controlButtonSize)
             }
             HStack {
@@ -32,13 +32,13 @@ struct MnemonicPanel: View {
             .padding(4)
             .background(
                 RoundedRectangle(cornerRadius: 4)
-                    .stroke(.orange)
+                    .fill(.orange.opacity(0.04))
             )
             Button {
                 try? appFsm.transition(event: .MEX)
             } label: {
                 Image(systemName: "playpause")
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Color.accentColor)
                     .font(Constant.controlButtonSize)
             }
         }

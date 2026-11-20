@@ -542,7 +542,7 @@ class Fsm: ObservableObject {
 
         /// memory panel
         panels.selectedMemoryAddress = firstAddressAfterReset
-        panels.scrollToMemoryAddress = Int(firstAddressAfterReset)
+        panels.scrollToMemoryAddress = Int(firstAddressAfterReset) - 4
 
         update(withState: .UPM)
     }

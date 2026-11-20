@@ -7,10 +7,10 @@ struct MemoryPanel: View {
     @Environment(Device.self) var device
     @Environment(Panels.self) var panels
 
-    private func isByteOfInstruction(at address: Int) -> Bool {
+    private func isByteOfInstruction(at address: Int) -> Color {
         let instructionAddressOffset = address - Int(panels.instruction.address)
-        guard instructionAddressOffset >= 0 else { return false }
-        return instructionAddressOffset < panels.instruction.length
+        guard instructionAddressOffset >= 0 else { return .clear }
+        return instructionAddressOffset < panels.instruction.length ? .orange.opacity(0.08) : .clear
     }
 
     var body: some View {
@@ -23,7 +23,7 @@ struct MemoryPanel: View {
                 try? appFsm.transition(event: .RST)
             } label: {
                 Image(systemName: "arrow.trianglehead.counterclockwise")
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Color.accentColor)
                     .opacity(panels.reset ? 0.5 : 1.0)
                     .font(Constant.controlButtonSize)
             }
@@ -32,14 +32,14 @@ struct MemoryPanel: View {
                 try? appFsm.transition(event: .NMI)
             } label: {
                 Image(systemName: "bolt.trianglebadge.exclamationmark.fill")
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Color.accentColor)
                     .font(Constant.controlButtonSize)
             }
             Button {
                 try? appFsm.transition(event: .INT)
             } label: {
                 Image(systemName: "flag.fill")
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Color.accentColor)
                     .font(Constant.controlButtonSize)
             }
             Image(systemName: "bell.fill")
@@ -81,7 +81,7 @@ struct MemoryPanel: View {
                         }
                         .background(
                             RoundedRectangle(cornerRadius: 4)
-                                .stroke(isByteOfInstruction(at: address + byte) ? .orange : .clear, lineWidth: 1)
+                                .fill(isByteOfInstruction(at: address + byte))
                         )
                     }
                 }

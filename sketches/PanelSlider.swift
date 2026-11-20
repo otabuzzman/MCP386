@@ -76,7 +76,7 @@ private struct UpperPanel: View {
         .padding()
         .frame(maxWidth: .infinity)
         .frame(height: 220)
-        .background(.orange)
+        .background(Color.accentColor)
         .foregroundStyle(.white)
     }
 }
