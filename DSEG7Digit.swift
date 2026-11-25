@@ -2,7 +2,6 @@ import SwiftUI
 
 struct DSEG7Digit: View {
     var value: Int
-    var size: Double
 
     var body: some View {
         ZStack {
@@ -12,7 +11,6 @@ struct DSEG7Digit: View {
             /// the actual digit
             Text("\("0123456789ABCDEF"[Int(value & 0xf)])")
         }
-        .font(.custom("DSEG7Classic-Regular", size: size))
     }
 }
 
@@ -23,5 +21,6 @@ extension String {
 }
 
 #Preview {
-    DSEG7Digit(value: 94, size: 96)
+    DSEG7Digit(value: 94)
+        .font(.inspectorField)
 }

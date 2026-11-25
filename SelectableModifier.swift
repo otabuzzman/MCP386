@@ -6,7 +6,7 @@ extension DWord: Identifiable {
     public var id: Self { self }
 }
 
-struct SelectableModifier<T: Identifiable & Equatable>: ViewModifier {
+private struct SelectableModifier<T: Identifiable & Equatable>: ViewModifier {
     let value: T
     let selected: Binding<T?>
     var equality: (T, T?) -> Bool

@@ -7,6 +7,9 @@ struct MemoryPanel: View {
     @Environment(Device.self) var device
     @Environment(Panels.self) var panels
 
+    @Environment(\.horizontalSizeClass) var sizeClass
+    @Environment(\.typography) var typography
+
     private func isByteOfInstruction(at address: Int) -> Color {
         let instructionAddressOffset = address - Int(panels.instruction.address)
         guard instructionAddressOffset >= 0 else { return .clear }
@@ -24,33 +27,33 @@ struct MemoryPanel: View {
             } label: {
                 Image(systemName: "arrow.trianglehead.counterclockwise")
                     .foregroundStyle(Color.accentColor)
-                    .opacity(panels.reset ? 0.5 : 1.0)
-                    .font(Constant.controlButtonSize)
+                    .font(.controlButton)
             }
-            .disabled(panels.reset)
             Button {
                 try? appFsm.transition(event: .NMI)
             } label: {
                 Image(systemName: "bolt.trianglebadge.exclamationmark.fill")
                     .foregroundStyle(Color.accentColor)
-                    .font(Constant.controlButtonSize)
+                    .font(.controlButton)
             }
             Button {
                 try? appFsm.transition(event: .INT)
             } label: {
                 Image(systemName: "flag.fill")
                     .foregroundStyle(Color.accentColor)
-                    .font(Constant.controlButtonSize)
+                    .font(.controlButton)
             }
             Image(systemName: "bell.fill")
                 .foregroundStyle((panels.error ? .red : panels.event ? .yellow : Color(.systemGray4)).opacity(0.36))
-                .font(Constant.controlButtonSize)
+                .font(.controlButton)
             Spacer()
             ForEach(0..<4, id: \.self) { digit in
                 ZStack {
-                    DSEG7Display<Byte>(value: 8, size: Constant.elementFontSize)
+                    DSEG7Display<Byte>(value: 8)
+                        .font(.memoryBytes)
                         .opacity(0)
                     Text("+\(digit)")
+                        .font(.registerName)
                 }
             }
         }
@@ -59,23 +62,31 @@ struct MemoryPanel: View {
             itemsPerRow: 4,  // DWord
             visibleRows: $panels.visibleMemoryDWords,
             startWithItem: panels.scrollToMemoryAddress,
-            rowHeight: 32
+            rowHeight: typography.memoryBytes + 8
         ) { address, dword in
             HStack {
                 Text(String(format: "#%08X", address))
-                    .font(
-                        .system(size: Constant.addressFontSize)
-                        .monospaced()
-                    )
+                    .font(.memoryAddress)
                 Spacer()
+                HStack(spacing: 0) {
+                    ForEach(0..<4) { byte in
+                        let char = Character(Unicode.Scalar(dword[byte]))
+                        Text((char.asciiValue ?? 0 > 31) ? String(char) : ".")
+                    }
+                    .font(.memoryAddress)
+                }
+                .padding(.horizontal, 8)
+                .padding(.trailing, sizeClass == .compact ? 8 : 18)
                 HStack(spacing: 0) {
                     ForEach(0..<4) { byte in
                         Group {
                             if let selectedAddress = panels.selectedMemoryAddress {
-                                DSEG7Display<Byte>(value: dword[byte], size: Constant.elementFontSize)
+                                DSEG7Display<Byte>(value: dword[byte])
+                                    .font(.memoryBytes)
                                     .foregroundStyle(selectedAddress == address + byte ? Color.accentColor : Color.primary)
                             } else {
-                                DSEG7Display<Byte>(value: dword[byte], size: Constant.elementFontSize)
+                                DSEG7Display<Byte>(value: dword[byte])
+                                    .font(.memoryBytes)
                                     .foregroundStyle(.primary)
                             }
                         }

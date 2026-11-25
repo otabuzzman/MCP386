@@ -7,6 +7,9 @@ struct RegistersPanel: View {
     @Environment(Device.self) var device
     @Environment(Panels.self) var panels
 
+    @Environment(\.horizontalSizeClass) var sizeClass
+    @Environment(\.typography) var typography
+
     private func transition(_ event: FsmEvent = .LDR) {
         try? appFsm.transition(event: event)
     }
@@ -15,119 +18,212 @@ struct RegistersPanel: View {
         @Bindable var panels = panels
         Color.clear.frame(height: 32)  // pragma to prevent scroll on top
         BinaryDisplay(value: .constant(panels.cr0), label: Constant.bitLabelCR0)
-            .font(Font.system(size: 11, weight: .regular))
-            .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
+            .font(.registerBits)
+            .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * typography.inspectorField)
             .padding(4)
-            .overlay(alignment: .trailing) {
+            .overlay(alignment: sizeClass == .compact ? .top : .trailing) {
                 Text("CR0")
-                    .monospaced()
-                    .alignmentGuide(.trailing) { d in d[.leading] - 16 }
+                    .font(sizeClass == .compact ? .registerBits : .registerName)
+                    .alignmentGuide(.trailing) { d in
+                        d[.leading] - 16
+                    }
+                    .alignmentGuide(.top) { d in
+                        d[.top] + 8
+                    }
             }
             .disabled(true)
-        HStack {
-            VStack(alignment: .leading, spacing: 0) {  // top left column
-                DSEG7Display(value: panels.cr3, size: Constant.elementFontSize)
-                    .padding(4)
-                    .disabled(true)
-                DSEG7Display(value: panels.cr2, size: Constant.elementFontSize)
-                    .padding(4)
-                    .disabled(true)
-                HStack {
-                    DSEG7Display(value: panels.idt.shadow.base, size: Constant.elementFontSize)
-                    DSEG7Display(value: Word(panels.idt.shadow.limit), size: Constant.elementFontSize)
-                }
-                .selectable(value: .IDT, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
-                HStack {
-                    DSEG7Display(value: panels.gdt.shadow.base, size: Constant.elementFontSize)
-                    DSEG7Display(value: Word(panels.gdt.shadow.limit), size: Constant.elementFontSize)
-                }
-                .selectable(value: .GDT, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
-                ZStack(alignment: .trailing) {
-                    /// invisible view to stretch ZStack to required DWord width
-                    DSEG7Display<DWord>(value: 0, size: Constant.elementFontSize)
-                        .padding(4)
-                        .opacity(0)
-                    VStack(spacing: 0) {
-                        DSEG7Display(value: panels.ldt.selector, size: Constant.elementFontSize)
-                            .selectable(value: .LDT, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
-                        DSEG7Display(value: panels.tr.selector, size: Constant.elementFontSize)
-                            .selectable(value: .TR, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: 0) {  // top left column
+                    HStack(spacing: 0) {
+                        Text("CR3")
+                            .font(.registerName)
+                        DSEG7Display(value: panels.cr3)
+                            .padding(4)
+                            .disabled(true)
+                    }
+                    HStack(spacing: 0) {
+                        Text("CR2")
+                            .font(.registerName)
+                        DSEG7Display(value: panels.cr2)
+                            .padding(4)
+                            .disabled(true)
+                    }
+                    HStack(spacing: 0) {
+                        Text("IDT")
+                            .font(.registerName)
+                        HStack {
+                            DSEG7Display(value: panels.idt.shadow.base)
+                            DSEG7Display(value: Word(panels.idt.shadow.limit))
+                        }
+                        .selectable(value: .IDT, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
+                    }
+                    HStack(spacing: 0) {
+                        Text("GDT")
+                            .font(.registerName)
+                        HStack {
+                            DSEG7Display(value: panels.gdt.shadow.base)
+                            DSEG7Display(value: Word(panels.gdt.shadow.limit))
+                        }
+                        .selectable(value: .GDT, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
+                    }
+                    HStack(spacing: 0) {
+                        Text("LDT")
+                            .font(.registerName)
+                        ZStack(alignment: .trailing) {
+                            /// invisible view to stretch ZStack to required DWord width
+                            DSEG7Display<DWord>(value: 0)
+                                .padding(4)
+                                .opacity(0)
+                                .overlay {
+                                    HStack(spacing: 0) {
+                                        Spacer()
+                                        DSEG7Display(value: panels.ldt.selector)
+                                            .selectable(value: .LDT, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
+                                    }
+                                }
+                        }
+                    }
+                    HStack(spacing: 0) {
+                        Text("TR ")
+                            .font(.registerName)
+                        ZStack(alignment: .trailing) {
+                            /// invisible view to stretch ZStack to required DWord width
+                            DSEG7Display<DWord>(value: 0)
+                                .padding(4)
+                                .opacity(0)
+                                .overlay {
+                                    HStack(spacing: 0) {
+                                        Spacer()
+                                        DSEG7Display(value: panels.tr.selector)
+                                            .selectable(value: .TR, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
+                                    }
+                                }
+                        }
                     }
                 }
-                DSEG7Display(value: panels.esi, size: Constant.elementFontSize)
-                    .selectable(value: .ESI, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
-                DSEG7Display(value: panels.edi, size: Constant.elementFontSize)
-                    .selectable(value: .EDI, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
-                HStack {
-                    DSEG7Display(value: panels.exception.errorCode, size: Constant.elementFontSize)
-                    DSEG7Display(value: panels.exception.id, size: Constant.elementFontSize)
+                .font(.register)
+                Spacer()
+                VStack(alignment: .trailing, spacing: 0) {  // top right column
+                    HStack(spacing: 0) {
+                        DSEG7Display(value: panels.gs.selector)
+                            .selectable(value: .GS, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
+                        Text(" GS")
+                            .font(.registerName)
+                    }
+                    HStack(spacing: 0) {
+                        DSEG7Display(value: panels.fs.selector)
+                            .selectable(value: .FS, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
+                        Text(" FS")
+                            .font(.registerName)
+                    }
+                    HStack(spacing: 0) {
+                        DSEG7Display(value: panels.ds.selector)
+                            .selectable(value: .DS, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
+                        Text(" DS")
+                            .font(.registerName)
+                    }
+                    HStack(spacing: 0) {
+                        DSEG7Display(value: panels.ss.selector)
+                            .selectable(value: .SS, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
+                        Text(" SS")
+                            .font(.registerName)
+                    }
+                    HStack(spacing: 0) {
+                        DSEG7Display(value: panels.cs.selector)
+                            .selectable(value: .CS, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
+                        Text(" CS")
+                            .font(.registerName)
+                    }
+                    HStack(spacing: 0) {
+                        DSEG7Display(value: panels.es.selector)
+                            .selectable(value: .ES, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
+                        Text(" ES")
+                            .font(.registerName)
+                    }
                 }
-                .padding(4)
-                DSEG7Display(value: panels.ebp, size: Constant.elementFontSize)
-                    .selectable(value: .EBP, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
-                DSEG7Display(value: panels.esp, size: Constant.elementFontSize)
-                    .selectable(value: .ESP, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
             }
-            VStack(alignment: .leading, spacing: 0) {
-                Group {
-                    Text("CR3")
-                    Text("CR2")
-                    Text("IDT")
-                    Text("GDT")
-                    Text("LDT")
-                    Text("TR")
-                    Text("ESI")
-                    Text("EDI")
-                    Text("E/X")
-                    Text("EBP")
-                    Text("ESP")
+            HStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: 0) {  // bottom left column
+                    HStack(spacing: 0) {
+                        Text("ESI")
+                            .font(.registerName)
+                        DSEG7Display(value: panels.esi)
+                            .selectable(value: .ESI, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
+                    }
+                    HStack(spacing: 0) {
+                        Text("EDI")
+                            .font(.registerName)
+                        DSEG7Display(value: panels.edi)
+                            .selectable(value: .EDI, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
+                    }
+                    HStack(spacing: 0) {
+                        Text("E/X")
+                            .font(.registerName)
+                        ZStack(alignment: .leading) {
+                            /// invisible view to stretch ZStack to required DWord width
+                            DSEG7Display<DWord>(value: 0)
+                                .padding(4)
+                                .opacity(0)
+                                .overlay {
+                                    HStack(spacing: 0) {
+                                        DSEG7Display(value: Word(panels.exception.errorCode & 0xffff))
+                                        Spacer()
+                                        DSEG7Display(value: panels.exception.id)
+                                    }
+                                    .padding(4)
+                                }
+                        }
+                    }
+                    HStack(spacing: 0) {
+                        Text("EBP")
+                            .font(.registerName)
+                        DSEG7Display(value: panels.ebp)
+                            .selectable(value: .EBP, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
+                    }
+                    HStack(spacing: 0) {
+                        Text("ESP")
+                            .font(.registerName)
+                        DSEG7Display(value: panels.esp)
+                            .selectable(value: .ESP, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
+                    }
                 }
-                .monospaced()
-                .padding(6)
-            }
-            Spacer()
-            VStack(alignment: .trailing, spacing: 0) {
-                Group {
-                    Text("GS")
-                    Text("FS")
-                    Text("DS")
-                    Text("SS")
-                    Text("CS")
-                    Text("ES")
-                    Text("EBX")
-                    Text("EDX")
-                    Text("ECX")
-                    Text("EAX")
-                    Text("EIP")
+                Spacer()
+                VStack(alignment: .trailing, spacing: 0) {  // bottom right column
+                    HStack(spacing: 0) {
+                        DSEG7Display(value: panels.ebx)
+                            .selectable(value: .EBX, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
+                        Text("EBX")
+                            .font(.registerName)
+                    }
+                    HStack(spacing: 0) {
+                        DSEG7Display(value: panels.edx)
+                            .selectable(value: .EDX, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
+                        Text("EDX")
+                            .font(.registerName)
+                    }
+                    HStack(spacing: 0) {
+                        DSEG7Display(value: panels.ecx)
+                            .selectable(value: .ECX, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
+                        Text("ECX")
+                            .font(.registerName)
+                    }
+                    HStack(spacing: 0) {
+                        DSEG7Display(value: panels.eax)
+                            .selectable(value: .EAX, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
+                        Text("EAX")
+                            .font(.registerName)
+                    }
+                    HStack(spacing: 0) {
+                        DSEG7Display(value: panels.eip)
+                            .selectable(value: .EIP, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
+                        Text("EIP")
+                            .font(.registerName)
+                    }
                 }
-                .monospaced()
-                .padding(6)
-            }
-            VStack(alignment: .trailing, spacing: 0) {  // top right column
-                DSEG7Display(value: panels.gs.selector, size: Constant.elementFontSize)
-                    .selectable(value: .GS, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
-                DSEG7Display(value: panels.fs.selector, size: Constant.elementFontSize)
-                    .selectable(value: .FS, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
-                DSEG7Display(value: panels.ds.selector, size: Constant.elementFontSize)
-                    .selectable(value: .DS, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
-                DSEG7Display(value: panels.ss.selector, size: Constant.elementFontSize)
-                    .selectable(value: .SS, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
-                DSEG7Display(value: panels.cs.selector, size: Constant.elementFontSize)
-                    .selectable(value: .CS, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
-                DSEG7Display(value: panels.es.selector, size: Constant.elementFontSize)
-                    .selectable(value: .ES, selected: $panels.selectedRegisterField, action: { transition($0 ? .LDR : .SLD) })
-                DSEG7Display(value: panels.ebx, size: Constant.elementFontSize)
-                    .selectable(value: .EBX, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
-                DSEG7Display(value: panels.edx, size: Constant.elementFontSize)
-                    .selectable(value: .EDX, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
-                DSEG7Display(value: panels.ecx, size: Constant.elementFontSize)
-                    .selectable(value: .ECX, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
-                DSEG7Display(value: panels.eax, size: Constant.elementFontSize)
-                    .selectable(value: .EAX, selected: $panels.selectedRegisterField, action: { if $0 { transition() } })
-                DSEG7Display(value: panels.eip, size: Constant.elementFontSize)
-                    .selectable(value: .EIP, selected: $panels.selectedRegisterField, action: { _ in transition() })
             }
         }
+        .font(.register)
     }
 }
 

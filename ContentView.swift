@@ -7,12 +7,16 @@ struct ContentView: View {
     @Environment(Device.self) var device
     @Environment(Panels.self) var panels
 
+    @Environment(\.horizontalSizeClass) var sizeClass
+
     @State var registersHeight: CGFloat = 0
     var registersOffset: CGFloat {
         -registersHeight + registersHeight * thisVisibleFraction
     }
     @State var thisVisibleFraction: CGFloat = 0  // 0: hidden, 1: visible
     @State var pastVisibleFraction: CGFloat = 0
+
+    @State private var width: CGFloat = 834
 
     var body: some View {
         @Bindable var panels = panels
@@ -21,6 +25,7 @@ struct ContentView: View {
                 registersPanel
                 InspectorPanel()
                 MnemonicPanel()
+                    .padding(.vertical, 8)
                 MemoryPanel()
             }
             .frame(height: geometry.size.height - registersOffset)
@@ -28,6 +33,14 @@ struct ContentView: View {
             .gesture(moveRegisters)
         }
         .clipped(antialiased: true)
+        .padding(.horizontal, sizeClass == .compact ? 4 : 12)
+        /// measure container width and store in environment
+        .environment(\.typography, .forWidth(width))
+        .onGeometryChange(for: CGFloat.self) {
+            $0.size.width
+        } action: {
+            width = $0
+        }
     }
 
     private var registersPanel: some View {

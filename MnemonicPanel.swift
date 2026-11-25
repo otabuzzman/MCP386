@@ -19,14 +19,11 @@ struct MnemonicPanel: View {
             } label: {
                 Image(systemName: "book")  // "sdram"
                     .foregroundStyle(Color.accentColor)
-                    .font(Constant.controlButtonSize)
+                    .font(.controlButton)
             }
             HStack {
                 Text(panels.instruction.mnemonic)
-                    .font(
-                        .system(size: Constant.mnemonicFontSize)
-                        .monospaced()
-                    )
+                    .font(.mnemonic)
                 Spacer()
             }
             .padding(4)
@@ -39,7 +36,7 @@ struct MnemonicPanel: View {
             } label: {
                 Image(systemName: "playpause")
                     .foregroundStyle(Color.accentColor)
-                    .font(Constant.controlButtonSize)
+                    .font(.controlButton)
             }
         }
     }

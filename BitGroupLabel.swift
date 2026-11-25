@@ -57,7 +57,6 @@ struct BitGroupLabel: View {
                     EmptyView()
                 }
             }
-            .monospaced()
         }
     }
 }

@@ -226,7 +226,7 @@ struct ScrollToTopDisabler: UIViewRepresentable {
             HStack(spacing: 0) {
                 ForEach(items, id: \.self) { item in
                     Text("\(String(format: "%02X", item))")
-                        .font(Font.body.monospacedDigit())
+                        .font(.body.monospacedDigit())
                 }
             }
         }

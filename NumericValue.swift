@@ -53,7 +53,7 @@ struct NumericValue<T, F, V>: View where T: FixedWidthInteger, F: Hashable, V: V
     @Previewable @FocusState var focused: Bool
     NumericValue(value: $value, radix: 16, focused: $focused, equals: true) {
         Text(String(value, radix: 16).uppercased())
-            .font(.system(size: 96))
+            .font(.inspectorField)
             .padding(12)
             .background(
                 RoundedRectangle(cornerRadius: 12)

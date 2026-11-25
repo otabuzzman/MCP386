@@ -9,10 +9,14 @@ struct InspectorPanel: View {
 
     @FocusState var fieldInFocus: InspectorPanel.Field?
 
+    @Environment(\.horizontalSizeClass) var sizeClass
+    @Environment(\.typography) var typography
+
     private var upperNumberValue: some View {
         @Bindable var panels = panels
         return NumericValue(value: $panels.upper, radix: 16, focused: $fieldInFocus, equals: .upper) {
-            DSEG7Display(value: panels.upper, size: Constant.displayFontSize)
+            DSEG7Display(value: panels.upper)
+                .font(.inspectorField)
         } customInputFilter: {
             return String($0.suffix(panels.upperInputDigits))
         } onSubmitPerform: {
@@ -22,7 +26,8 @@ struct InspectorPanel: View {
     private var lowerNumberValue: some View {
         @Bindable var panels = panels
         return NumericValue(value: $panels.lower, radix: 16, focused: $fieldInFocus, equals: .lower) {
-            DSEG7Display(value: panels.lower, size: Constant.displayFontSize)
+            DSEG7Display(value: panels.lower)
+                .font(.inspectorField)
         } customInputFilter: {
             return String($0.suffix(panels.lowerInputDigits))
         } onSubmitPerform: {
@@ -35,10 +40,11 @@ struct InspectorPanel: View {
         VStack {
             upperNumberValue
             BinaryDisplay(value: $panels.upper, label: panels.upperBitLabel)
-                .font(Font.system(size: 11, weight: .regular))
-                .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
+                .font(.registerBits)
+                .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * typography.inspectorField)
                 .overlay(content: {
                     BitGroupLabel(label: panels.upperBitGroupLabel)
+                        .font(.registerBits)
                         .padding(.top, 12)
                 })
         }
@@ -48,10 +54,11 @@ struct InspectorPanel: View {
         VStack {
             lowerNumberValue
             BinaryDisplay(value: $panels.lower, label: panels.lowerBitLabel)
-                .font(Font.system(size: 11, weight: .regular))
-                .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
+                .font(.registerBits)
+                .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * typography.inspectorField)
                 .overlay(content: {
                     BitGroupLabel(label: panels.lowerBitGroupLabel)
+                        .font(.registerBits)
                         .padding(.top, 12)
                 })
         }
@@ -59,13 +66,19 @@ struct InspectorPanel: View {
         .selectable(value: .lower, selected: $panels.selectedInspectorField, action: { _ in fieldInFocus = .lower })
         .disabled(panels.lowerDisabled)
         BinaryDisplay(value: .constant(panels.eflags), label: Constant.bitLabelExtendedFlagsRegister)
-            .font(Font.system(size: 11, weight: .regular))
-            .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * Constant.displayFontSize)
-            .overlay(alignment: .trailing) {
+            .font(.registerBits)
+            .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * typography.inspectorField)
+            .overlay(alignment: sizeClass == .compact ? .top : .trailing) {
                 Text("EFLAGS")
-                    .monospaced()
-                    .alignmentGuide(.trailing) { d in d[.leading] - 16 }
+                    .font(sizeClass == .compact ? .registerBits : .registerName)
+                    .alignmentGuide(.trailing) { d in
+                        d[.leading] - 16
+                    }
+                    .alignmentGuide(.top) { d in
+                        d[.top] + 12
+                    }
             }
+            .padding(.top, 8)
     }
 }
 

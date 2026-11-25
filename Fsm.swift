@@ -191,10 +191,16 @@ class Fsm: ObservableObject {
         let panels = eaParam.peek() as! Panels
         let device = eaParam.peek(.lastButOne) as! Device
 
-        try Task.synchronous { try await device.cpu.RESET.trigger(true) }
+        try Task.synchronous {
+            try await device.cpu.RESET.trigger(true)
+            try? await device.cpu.fetchDecodeExecute(cycles: 1)
+        }
+
+        /// registers panel
+        updateRegistersPanel(panels, device)
+        panels.exception = Interrupt(0)
 
         /// memory panel
-        panels.reset = true
         panels.event = false
         panels.error = false
 
@@ -213,7 +219,7 @@ class Fsm: ObservableObject {
         } catch let event as Free86.Event {
             switch event {
             case .endOnReset:
-                panels.reset = false
+                break
             default:
                 panels.event = true
             }

@@ -12,7 +12,7 @@ struct BinFilePicker: View {
         } label: {
             Image(systemName: "folder")
                 .foregroundStyle(Color.accentColor)
-                .font(Constant.controlButtonSize)
+                .font(.controlButton)
         }
         .fileImporter(
             isPresented: $binFilePicker,
