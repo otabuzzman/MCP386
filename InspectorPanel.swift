@@ -68,17 +68,17 @@ struct InspectorPanel: View {
         BinaryDisplay(value: .constant(panels.eflags), label: Constant.bitLabelExtendedFlagsRegister)
             .font(.registerBits)
             .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * typography.inspectorField)
+            .padding(4)
             .overlay(alignment: sizeClass == .compact ? .top : .trailing) {
                 Text("EFLAGS")
                     .font(sizeClass == .compact ? .registerBits : .registerName)
+                    .alignmentGuide(.top) { d in
+                        d[.top] + 8
+                    }
                     .alignmentGuide(.trailing) { d in
                         d[.leading] - 16
                     }
-                    .alignmentGuide(.top) { d in
-                        d[.top] + 12
-                    }
             }
-            .padding(.top, 8)
     }
 }
 

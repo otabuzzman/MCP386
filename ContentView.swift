@@ -9,12 +9,12 @@ struct ContentView: View {
 
     @Environment(\.horizontalSizeClass) var sizeClass
 
-    @State var registersHeight: CGFloat = 0
+    @State private var registersHeight: CGFloat = 0
     var registersOffset: CGFloat {
         -registersHeight + registersHeight * thisVisibleFraction
     }
-    @State var thisVisibleFraction: CGFloat = 0  // 0: hidden, 1: visible
-    @State var pastVisibleFraction: CGFloat = 0
+    @State private var thisVisibleFraction: CGFloat = 0  // 0: hidden, 1: visible
+    @State private var pastVisibleFraction: CGFloat = 0
 
     @State private var width: CGFloat = 834
 

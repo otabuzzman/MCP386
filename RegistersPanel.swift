@@ -24,14 +24,13 @@ struct RegistersPanel: View {
             .overlay(alignment: sizeClass == .compact ? .top : .trailing) {
                 Text("CR0")
                     .font(sizeClass == .compact ? .registerBits : .registerName)
-                    .alignmentGuide(.trailing) { d in
-                        d[.leading] - 16
-                    }
                     .alignmentGuide(.top) { d in
                         d[.top] + 8
                     }
+                    .alignmentGuide(.trailing) { d in
+                        d[.leading] - 16
+                    }
             }
-            .disabled(true)
         VStack(spacing: 0) {
             HStack(spacing: 0) {
                 VStack(alignment: .leading, spacing: 0) {  // top left column

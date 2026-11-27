@@ -3,7 +3,7 @@ import SwiftUI
 struct CompoundDisplay<T>: View where T: FixedWidthInteger {
     @Binding var digits: String
     var size: Double
-    var bitIndicatorLabel: [Int:String]?
+    var bitIndicatorLabel: [Int: String]?
     var bitIndicatorControl: BitIndicatorControl = .show
 
     private let totalNumberOfDigits = MemoryLayout<T>.size * 2

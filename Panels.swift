@@ -41,12 +41,12 @@ class Panels {
     /// inspector panel
     var selectedInspectorField: InspectorPanel.Field?
     var upper: DWord = 0
-    var upperBitLabel: [Int:String]?
+    var upperBitLabel: [Int: String]?
     var upperBitGroupLabel: [String] = []
     var upperDisabled = true
     var upperInputDigits = 8  // DWord
     var lower: DWord = 0
-    var lowerBitLabel: [Int:String]?
+    var lowerBitLabel: [Int: String]?
     var lowerBitGroupLabel: [String] = []
     var lowerDisabled = true
     var lowerInputDigits = 8  // DWord

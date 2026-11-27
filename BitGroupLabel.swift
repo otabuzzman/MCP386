@@ -11,8 +11,10 @@ struct BitGroupLabel: View {
     private var outerDelimiter: some View {
         HStack(spacing: 0) {
             innerDelimiter
+                .offset(x: -lineWidth)
             Spacer()
             innerDelimiter
+                .offset(x: lineWidth)
         }
     }
 

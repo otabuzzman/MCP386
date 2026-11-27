@@ -6,9 +6,9 @@ fileprivate var started = false
 
 @main
 struct MCP386: App {
-    @StateObject var appFsm = Fsm(startWithState: .OFF)
-    @State var device = Device()
-    @State var panels = Panels()
+    @StateObject private var appFsm = Fsm(startWithState: .OFF)
+    @State private var device = Device()
+    @State private var panels = Panels()
 
     init() {
         UserDefaults.standard.registerDefaultsFromPlist()
