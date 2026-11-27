@@ -244,7 +244,6 @@ class Fsm: ObservableObject {
 
     private func eaUpxMnn() throws {
         let panels = eaParam.peek() as! Panels
-        let device = eaParam.peek(.lastButOne) as! Device
 
         /// registers panel
         let address = panels.instruction.address + DWord(panels.instruction.length)
@@ -284,7 +283,6 @@ class Fsm: ObservableObject {
 
     private func eaUsdSld() throws {
         let panels = eaParam.peek() as! Panels
-        let device = eaParam.peek(.lastButOne) as! Device
 
         /// inspector panel
         panels.selectedInspectorField = nil
@@ -597,7 +595,6 @@ extension Fsm {
 
     func disassemble(address: DWord) -> Instruction {
         #if canImport(Zydis)
-        let panels = eaParam.peek() as! Panels
         let device = eaParam.peek(.lastButOne) as! Device
 
         let mode = device.cpu.is32Bit ?

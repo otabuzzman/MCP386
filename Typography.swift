@@ -10,7 +10,7 @@ import SwiftUI
 // | memoryChars      |         38 |       46 |            20 |         19 |             18 |
 // | mnemonic         |         28 |       34 |            15 |         14 |             13 |
 // | register         |         34 |       41 |            18 |         17 |             16 |
-// | registerName     |         22 |       27 |            12 |         12 |             12 |
+// | registerName     |         20 |       27 |            12 |         12 |             12 |
 // | registerBits     |         11 |       13 |             8 |          8 |              8 |
 // | controlButton    |         34 |       41 |            18 |         17 |             16 |
 // +------------------+------------+----------+---------------+------------+----------------+
@@ -39,7 +39,7 @@ struct Typography: Equatable {
             return Typography(
                 inspectorField: 96, memoryAddress: 38, memoryBytes: 34,
                 memoryChars: 38, mnemonic: 28, register: 34,
-                registerName: 22, registerBits: 11,
+                registerName: 20, registerBits: 11,
                 controlButton: 34
             )
         case 425..<600:  // iPhone 16 Plus, 16/17/18 Pro Max (430-440pt)
