@@ -223,6 +223,7 @@ struct RegistersPanel: View {
             }
         }
         .font(.register)
+        .padding(.bottom, 8)
     }
 }
 

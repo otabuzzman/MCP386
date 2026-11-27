@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct BitGroupLabel: View {
-    let label: [String]
+    let label: [(Int, String)]
     var lineWidth: CGFloat = 2
     var lineColor = Color(.systemGray6)
 
@@ -11,52 +11,28 @@ struct BitGroupLabel: View {
     private var outerDelimiter: some View {
         HStack(spacing: 0) {
             innerDelimiter
-                .offset(x: -lineWidth)
             Spacer()
             innerDelimiter
-                .offset(x: lineWidth)
         }
     }
 
     var body: some View {
         GeometryReader { geometry in
-            let frameWidth = geometry.size.width
-           
-            ZStack {
-                switch label.count {
-                case 1:
-                    let groupWidth = frameWidth
+            let bitWidth = geometry.size.width / 32
 
-                    outerDelimiter
-                    Text(label[0])
-                        .frame(width: groupWidth)
-                case 2:
-                    let groupWidth = (frameWidth - lineWidth) / 2
-
-                    outerDelimiter
-                    HStack(spacing: 0) {
-                        Text(label[0])
-                            .frame(width: groupWidth)
-                        innerDelimiter
-                        Text(label[1])
-                            .frame(width: groupWidth)
+            switch label.count {
+            case 0:
+                EmptyView()
+            default:
+                outerDelimiter
+                HStack(alignment: .top, spacing: 0) {
+                    ForEach(0..<label.count, id: \.self) { l in
+                        Text(label[l].1)
+                            .frame(width: CGFloat(label[l].0) * bitWidth - lineWidth)
+                        if label.count - 1 > l {
+                            innerDelimiter
+                        }
                     }
-                case 3:
-                    let groupWidth = (frameWidth - 2 * lineWidth) / 4
-                   
-                    outerDelimiter
-                    HStack(spacing: 0) {
-                        Text(label[0])
-                            .frame(width: groupWidth)
-                        innerDelimiter
-                        Text(label[1])
-                            .frame(width: 2 * groupWidth)
-                        innerDelimiter
-                        Text(label[2])
-                            .frame(width: groupWidth)
-                    }
-                default:
-                    EmptyView()
                 }
             }
         }
@@ -68,13 +44,13 @@ struct BitGroupLabel: View {
         Group {
             BitGroupLabel(label: [], lineColor: .primary)
                 .background(.orange.opacity(0.1))
-            BitGroupLabel(label: ["DWord"], lineColor: .primary)
+            BitGroupLabel(label: [(32, "DWord")], lineColor: .primary)
                 .background(.orange.opacity(0.1))
-            BitGroupLabel(label: ["Word", "Word"], lineColor: .primary)
+            BitGroupLabel(label: [(16, "Word"), (16, "Word")], lineColor: .primary)
                 .background(.orange.opacity(0.1))
-            BitGroupLabel(label: ["Byte", "Word", "Byte"], lineColor: .primary)
+            BitGroupLabel(label: [(8, "Byte"), (16, "Word"), (8, "Byte")], lineColor: .primary)
                 .background(.orange.opacity(0.1))
-            BitGroupLabel(label: ["Byte", "", "Byte"], lineColor: .primary)
+            BitGroupLabel(label: [(8, "Byte"), (16, " "), (8, "Byte")], lineColor: .primary)
                 .background(.orange.opacity(0.1))
         }
         .frame(height: 24)

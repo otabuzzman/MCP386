@@ -17,14 +17,15 @@ struct BinaryDisplay<T: FixedWidthInteger>: View {
                             value ^= 1 << bit
                         }
                     let compactDefaultLabel = bit == 0 ? "0" : bit % 8 == 0 ? "." : " "
-                    let compactLabel = label?[bit] ?? compactDefaultLabel
+                    let compactLabel = label?.count ?? 0 > 0 ? label?[bit] ?? " " : compactDefaultLabel
                     let regularDefaultLabel = bit % 8 == 0 ? "\(bit)" : " "
-                    let regularLabel = label?[bit] ?? regularDefaultLabel
+                    let regularLabel = label?.count ?? 0 > 0 ? label?[bit] ?? " " : regularDefaultLabel
                     Text(label == nil ? " " : sizeClass == .compact ? compactLabel : regularLabel)
                 }
                 .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .padding(.horizontal, 2)
     }
 
     private var overlappingBitLabel: [Int: Bool] {

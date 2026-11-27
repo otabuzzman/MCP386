@@ -7,13 +7,9 @@ struct Constant {
         2: "US",
         5: "A",
         6: "D",
-        12: "pa",  // 12-31
         ]
     static let bitLabelSelector: [Int: String] = [
-        0: "r",
-        1: "r",
         2: "TI",
-        3: "i",  // 3-15
         ]
     static let bitLabelExtendedFlagsRegister: [Int: String] = [
         0: "CF",
@@ -41,15 +37,8 @@ struct Constant {
         8: "A",
         9: "R",
         10: "C",
-        11: "t",
         12: "S",
-        13: "d",
-        14: "d",
         15: "P",
-        16: "l",
-        17: "l",
-        18: "l",
-        19: "l",
         22: "D",
         23: "G",
         ]
@@ -57,48 +46,33 @@ struct Constant {
         8: "A",
         9: "W",
         10: "E",
-        11: "t",
         12: "S",
-        13: "d",
-        14: "d",
         15: "P",
-        16: "l",
-        17: "l",
-        18: "l",
-        19: "l",
         22: "D",
         23: "G",
         ]
     static let bitLabelSystemSegmentDescriptor: [Int: String] = [
-        8: "t",
-        9: "t",
-        10: "t",
-        11: "t",
         12: "S",
-        13: "d",
-        14: "d",
         15: "P",
-        16: "l",
-        17: "l",
-        18: "l",
-        19: "l",
         22: "D",
         23: "G",
         ]
-    static let bitGroupLabelEAX: [String] = ["EAX"]
-    static let bitGroupLabelECX: [String] = ["ECX"]
-    static let bitGroupLabelEDX: [String] = ["EDX"]
-    static let bitGroupLabelEBX: [String] = ["EBX"]
-    static let bitGroupLabelESP: [String] = ["ESP"]
-    static let bitGroupLabelEBP: [String] = ["EBP"]
-    static let bitGroupLabelESI: [String] = ["ESI"]
-    static let bitGroupLabelEDI: [String] = ["EDI"]
-    static let bitGroupLabelDescriptorUpper: [String] = ["base", " ", "base"]
-    static let bitGroupLabelDescriptorLower: [String] = ["base", "limit"]
-    static let bitGroupLabelTableRegisterUpper: [String] = [" ", "limit"]
-    static let bitGroupLabelTableRegisterLower: [String] = ["base address"]
-    static let bitGroupLabelMemoryAddress: [String] = ["physical address"]
-    static let bitGroupLabelMemoryElement: [String] = [" ", " ", "byte"]
-    static let bitGroupLabelPageTableEntry: [String] = ["PTE"]
-    static let bitGroupLabelPageDirectoryEntry: [String] = ["PDE"]
+    static let bitGroupLabelEAX: [(Int, String)] = [(32, "EAX")]
+    static let bitGroupLabelECX: [(Int, String)] = [(32, "ECX")]
+    static let bitGroupLabelEDX: [(Int, String)] = [(32, "EDX")]
+    static let bitGroupLabelEBX: [(Int, String)] = [(32, "EBX")]
+    static let bitGroupLabelESP: [(Int, String)] = [(32, "ESP")]
+    static let bitGroupLabelEBP: [(Int, String)] = [(32, "EBP")]
+    static let bitGroupLabelESI: [(Int, String)] = [(32, "ESI")]
+    static let bitGroupLabelEDI: [(Int, String)] = [(32, "EDI")]
+    static let bitGroupLabelPDE: [(Int, String)] = [(32, "PDE")]
+    static let bitGroupLabelPTE: [(Int, String)] = [(32, "PTE")]
+    static let bitGroupLabelDescriptorUpper: [(Int, String)] = [(8, "base"), (4, " "), (4, "limit"), (1, " "), (2, "dpl"), (5, " "), (8, "base")]
+    static let bitGroupLabelDescriptorLower: [(Int, String)] = [(16, "base"), (16, "limit")]
+    static let bitGroupLabelTableRegisterUpper: [(Int, String)] = [(16, " "), (16, "limit")]
+    static let bitGroupLabelTableRegisterLower: [(Int, String)] = [(32, "base address")]
+    static let bitGroupLabelMemoryAddress: [(Int, String)] = [(32, "physical address")]
+    static let bitGroupLabelMemoryElement: [(Int, String)] = [(8, " "), (16, " "), (8, "byte")]
+    static let bitGroupLabelPageTableEntry: [(Int, String)] = [(20, "page address"), (12, " ")]
+    static let bitGroupLabelSelector: [(Int, String)] = [(16, " "), (13, "index"), (1, " "), (2, "rpl")]
 }

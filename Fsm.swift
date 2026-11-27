@@ -290,7 +290,7 @@ class Fsm: ObservableObject {
         panels.selectedInspectorField = nil
         panels.upperDisabled = true
         panels.lowerBitLabel = Constant.bitLabelSelector
-        panels.lowerBitGroupLabel = []
+        panels.lowerBitGroupLabel = Constant.bitGroupLabelSelector
         panels.lowerInputDigits = 4
 
         switch panels.selectedRegisterField {

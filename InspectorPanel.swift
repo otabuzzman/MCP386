@@ -48,7 +48,6 @@ struct InspectorPanel: View {
                         .padding(.top, 12)
                 })
         }
-        .padding(.top, 8)
         .selectable(value: .upper, selected: $panels.selectedInspectorField, action: { _ in fieldInFocus = .upper })
         .disabled(panels.upperDisabled)
         VStack {
@@ -62,7 +61,6 @@ struct InspectorPanel: View {
                         .padding(.top, 12)
                 })
         }
-        .padding(.top, 8)
         .selectable(value: .lower, selected: $panels.selectedInspectorField, action: { _ in fieldInFocus = .lower })
         .disabled(panels.lowerDisabled)
         BinaryDisplay(value: .constant(panels.eflags), label: Constant.bitLabelExtendedFlagsRegister)
