@@ -67,6 +67,11 @@ struct InspectorPanel: View {
             .font(.registerBits)
             .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * typography.inspectorField)
             .padding(4)
+            .overlay(content: {
+                BitGroupLabel(label: Constant.bitGroupLabelExtendedFlagsRegister)
+                    .font(.registerBits)
+                    .padding(.top, 18)
+            })
             .overlay(alignment: sizeClass == .compact ? .top : .trailing) {
                 Text("EFLAGS")
                     .font(sizeClass == .compact ? .registerBits : .registerName)

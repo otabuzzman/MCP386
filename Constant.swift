@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct Constant {
+    @Environment(\.horizontalSizeClass) var sizeClass
+
     static let bitLabelPageTableEntry: [Int: String] = [
         0: "P",
         1: "RW",
@@ -65,14 +67,20 @@ struct Constant {
     static let bitGroupLabelEBP: [(Int, String)] = [(32, "EBP")]
     static let bitGroupLabelESI: [(Int, String)] = [(32, "ESI")]
     static let bitGroupLabelEDI: [(Int, String)] = [(32, "EDI")]
+
+    static let bitGroupLabelExtendedFlagsRegister: [(Int, String)] = [(18, " "), (2, "iopl"), (12, " ")]
+
     static let bitGroupLabelPDE: [(Int, String)] = [(32, "PDE")]
     static let bitGroupLabelPTE: [(Int, String)] = [(32, "PTE")]
+    static let bitGroupLabelPageTableEntry: [(Int, String)] = [(20, "page address"), (12, " ")]
+
+    static let bitGroupLabelSelector: [(Int, String)] = [(16, " "), (13, "index"), (1, " "), (2, "rpl")]
     static let bitGroupLabelDescriptorUpper: [(Int, String)] = [(8, "base"), (4, " "), (4, "limit"), (1, " "), (2, "dpl"), (5, " "), (8, "base")]
     static let bitGroupLabelDescriptorLower: [(Int, String)] = [(16, "base"), (16, "limit")]
+
     static let bitGroupLabelTableRegisterUpper: [(Int, String)] = [(16, " "), (16, "limit")]
     static let bitGroupLabelTableRegisterLower: [(Int, String)] = [(32, "base address")]
+
     static let bitGroupLabelMemoryAddress: [(Int, String)] = [(32, "physical address")]
     static let bitGroupLabelMemoryElement: [(Int, String)] = [(8, " "), (16, " "), (8, "byte")]
-    static let bitGroupLabelPageTableEntry: [(Int, String)] = [(20, "page address"), (12, " ")]
-    static let bitGroupLabelSelector: [(Int, String)] = [(16, " "), (13, "index"), (1, " "), (2, "rpl")]
 }

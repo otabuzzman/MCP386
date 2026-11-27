@@ -28,6 +28,7 @@ struct BitGroupLabel: View {
                 HStack(alignment: .top, spacing: 0) {
                     ForEach(0..<label.count, id: \.self) { l in
                         Text(label[l].1)
+                            .lineLimit(1)
                             .frame(width: CGFloat(label[l].0) * bitWidth - lineWidth)
                         if label.count - 1 > l {
                             innerDelimiter

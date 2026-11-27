@@ -452,8 +452,7 @@ class Fsm: ObservableObject {
             panels.upperDisabled = false
             let upper = panels.ldt.shadow.upper
             let lower = panels.ldt.shadow.lower
-            let type = SegmentDescriptor(upper, lower).isDataSegment
-            panels.upperBitLabel = type ? Constant.bitLabelDataSegmentDescriptor : Constant.bitLabelCodeSegmentDescriptor
+            panels.upperBitLabel = Constant.bitLabelSystemSegmentDescriptor
             panels.upperBitGroupLabel = Constant.bitGroupLabelDescriptorUpper
             panels.lowerBitGroupLabel = Constant.bitGroupLabelDescriptorLower
             panels.upper = upper
