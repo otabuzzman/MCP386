@@ -1,32 +1,43 @@
 import SwiftUI
 
-struct BinaryDisplay<T>: View where T: FixedWidthInteger {
+struct BinaryDisplay<T: FixedWidthInteger>: View {
     @Binding var value: T
-    var label: [Int:String]?
+    var label: [Int: String]?
 
-    @Environment(\.horizontalSizeClass) var horizontalSizeClass
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(alignment: .top, spacing: 4) {
             ForEach((0..<T.bitWidth).reversed(), id: \.self) { bit in
                 VStack {
                     RoundedRectangle(cornerRadius: 1)
                         .fill(value & (1 << bit) != 0 ? .primary : Color(.systemGray6))
-                        .fixedSize(horizontal: false, vertical: true)
                         .contentShape(Rectangle())
                         .onTapGesture {
                             value ^= 1 << bit
                         }
-                    if horizontalSizeClass == .compact {
-                        Text(label == nil ? " " : bit == 0 ? "0" : bit % 8 == 0 ? "." : " ")
-                            .monospaced()
-                    } else {
-                        Text(label == nil ? " " : label?[bit] ?? (bit % 8 == 0 ? "\(bit)" : " "))
-                            .monospaced()
-                    }
+                    let compactDefaultLabel = bit == 0 ? "0" : bit % 8 == 0 ? "." : " "
+                    let compactLabel = label?[bit] ?? compactDefaultLabel
+                    let regularDefaultLabel = bit % 8 == 0 ? "\(bit)" : " "
+                    let regularLabel = label?[bit] ?? regularDefaultLabel
+                    Text(label == nil ? " " : sizeClass == .compact ? compactLabel : regularLabel)
                 }
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
+    }
+
+    private var overlappingBitLabel: [Int: Bool] {
+        var overlapping: [Int: Bool] = [:]
+        var previousKey: Int?
+        for k in (label?.keys.sorted() ?? []) {
+            let isPreviousOverlapping = previousKey.map {
+                k == $0 + 1 && overlapping[$0] == false
+            } ?? false
+            overlapping[k] = isPreviousOverlapping ? true : false
+            previousKey = k
+        }
+        return overlapping
     }
 }
 
@@ -34,3 +45,4 @@ struct BinaryDisplay<T>: View where T: FixedWidthInteger {
     @Previewable @State var value: UInt16 = 0x55aa
     BinaryDisplay(value: $value, label: [15: "15"])
 }
+
