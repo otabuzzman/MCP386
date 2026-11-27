@@ -66,7 +66,7 @@ struct InspectorPanel: View {
         BinaryDisplay(value: .constant(panels.eflags), label: Constant.bitLabelExtendedFlagsRegister)
             .font(.registerBits)
             .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * typography.inspectorField)
-            .padding(4)
+            .padding(.vertical, 4)
             .overlay(content: {
                 BitGroupLabel(label: Constant.bitGroupLabelExtendedFlagsRegister)
                     .font(.registerBits)
