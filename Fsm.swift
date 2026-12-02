@@ -216,7 +216,7 @@ class Fsm: ObservableObject {
             panels.event = device.cpu.halted  // kind of non-existent Event.endOnHalt
         } catch let exception as Interrupt {
             panels.exception = exception
-        } catch let event as Free86.Event {
+        } catch let event as Free86<CustomIO<DWord, DWord>>.Event {
             switch event {
             case .endOnReset:
                 break
