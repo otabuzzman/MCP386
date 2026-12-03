@@ -1,17 +1,30 @@
 import SwiftUI
 import Foundation
 
+import Free86
+
 /// hack to run code once after app start
 fileprivate var started = false
 
 @main
 struct MCP386: App {
     @StateObject private var appFsm = Fsm(startWithState: .OFF)
-    @State private var device = Device()
-    @State private var panels = Panels()
+    @State private var device: Device
+    @State private var panels: Panels
 
     init() {
+        let panels = Panels()
+
+        let io = CustomIO<DWord, DWord>(
+            rdAnyPortAddress: { address in return .zero },
+            wrAnyPortAddress: { address, element in }
+        )
+
+        _panels = State(initialValue: panels)
+        _device = State(initialValue: Device(io: io))
+
         UserDefaults.standard.registerDefaultsFromPlist()
+
         // appFsm.push(parameter: device)  // crashes app
         // appFsm.push(parameter: panels)
         // try? appFsm.transition(event: .INT)

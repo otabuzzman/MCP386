@@ -7,8 +7,7 @@ class Device {
     let mem: MemoryIO<DWord>
     var cpu: Free86<CustomIO<DWord, DWord>>
 
-    init() {
-        let io = CustomIO<DWord, DWord>()
+    init(io: CustomIO<DWord, DWord>? = nil) {
         mem = MemoryIO<DWord>(capacity: 16 * 1024 * 1024)  // 16 MB
         cpu = Free86(memory: mem, io: io)
     }
@@ -18,17 +17,18 @@ class CustomIO<A: PhysicalAddress, E: FixedWidthInteger & UnsignedInteger>: Isol
     typealias Address = A
     typealias Element = E
 
-    var mapping: [A: AnyIOPort]
+    var mapping: [A: AnyIOPort] = [:]
 
-    init() { mapping = [:] }
+    private let rd: (A) -> E
+    private let wr: (A, E) -> Void
+
+    init(rdAnyPortAddress: @escaping (A) -> E, wrAnyPortAddress: @escaping (A, E) -> Void) {
+        rd = rdAnyPortAddress
+        wr = wrAnyPortAddress
+    }
 
     subscript (address: A) -> Element {
-        get {
-            print(String(format: "Ix%08X : 0", address as! CVarArg))
-            return .zero
-        }
-        set {
-            print(String(format: "0x%08X : %08X", address as! CVarArg, newValue as! CVarArg))
-        }
+        get { rd(address) }
+        set { wr(address, newValue) }
     }
 }
