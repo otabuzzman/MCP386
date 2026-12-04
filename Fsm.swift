@@ -211,6 +211,9 @@ class Fsm: ObservableObject {
         let panels = eaParam.peek() as! Panels
         let device = eaParam.peek(.lastButOne) as! Device
 
+        /// load IO register if next instruction is IO input
+        device.ior = (nil, panels.lower)
+
         do {
             try Task.synchronous { try await device.cpu.fetchDecodeExecute(cycles: 1) }
             panels.event = device.cpu.halted  // kind of non-existent Event.endOnHalt
@@ -229,6 +232,12 @@ class Fsm: ObservableObject {
 
         /// registers panel
         updateRegistersPanel(panels, device)
+
+        /// inspector panel
+        if let ior = device.ior, let address = ior.0 {
+            panels.upper = address
+            panels.lower = ior.1
+        }
 
         /// mnemonic panel
         let address = try translate(segment: panels.cs, offset: panels.eip)
