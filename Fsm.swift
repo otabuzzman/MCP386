@@ -234,7 +234,8 @@ class Fsm: ObservableObject {
         updateRegistersPanel(panels, device)
 
         /// inspector panel
-        if let ior = device.ior, let address = ior.0 {
+        let ior = device.ior
+        if let address = ior.0 {
             panels.upper = address
             panels.lower = ior.1
         }

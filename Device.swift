@@ -8,23 +8,14 @@ class Device {
     var cpu: Free86<CustomIO<DWord, DWord>>!  // safe to force-unwrap
 
     /// IO register
-    private var _ior: (DWord?, DWord)?
-    var ior: (DWord?, DWord)? {
-        get {
-            let ior = _ior
-            _ior = nil
-            return ior
-        }
-        set { _ior = newValue }
-    }
+    var ior: (DWord?, DWord) = (nil, 0)
 
     init(io: CustomIO<DWord, DWord>? = nil) {
         mem = MemoryIO<DWord>(capacity: 16 * 1024 * 1024)  // 16 MB
         let io = CustomIO<DWord, DWord>(
             rdAnyPortAddress: { [weak self] address in
                 guard
-                    let self = self,
-                    let ior = self.ior
+                    let self = self
                 else { return .zero }
                 let element = ior.1
                 self.ior = (address, element)
