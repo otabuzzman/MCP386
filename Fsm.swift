@@ -238,6 +238,8 @@ class Fsm: ObservableObject {
         if let address = ior.0 {
             panels.upper = address
             panels.lower = ior.1
+            panels.upperBitGroupLabel = Constant.bitGroupLabelIOAddress
+            panels.lowerBitGroupLabel = Constant.bitGroupLabelIOElement
         }
 
         /// mnemonic panel
@@ -625,6 +627,14 @@ extension Fsm {
         #else
         return (address, "n/a", 1)
         #endif  // canImport(Zydis)
+    }
+}
+
+extension Fsm {
+    /// kind of meta-state for controlling UI behavior.
+    enum Context {
+        case none
+        case IO
     }
 }
 

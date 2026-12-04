@@ -83,4 +83,7 @@ struct Constant {
 
     static let bitGroupLabelMemoryAddress: [(Int, String)] = [(32, "physical address")]
     static let bitGroupLabelMemoryElement: [(Int, String)] = [(8, " "), (16, " "), (8, "byte")]
+
+    static let bitGroupLabelIOAddress: [(Int, String)] = [(32, "IO port address")]
+    static let bitGroupLabelIOElement: [(Int, String)] = [(16, "dword"), (8, "word"), (8, "byte")]
 }
