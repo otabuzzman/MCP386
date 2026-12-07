@@ -14,9 +14,7 @@ class Device {
         mem = MemoryIO<DWord>(capacity: 16 * 1024 * 1024)  // 16 MB
         let io = CustomIO<DWord, DWord>(
             rdAnyPortAddress: { [weak self] address in
-                guard
-                    let self = self
-                else { return .zero }
+                guard let self = self else { return .zero }
                 let element = ior.1
                 self.ior = (address, element)
                 return element

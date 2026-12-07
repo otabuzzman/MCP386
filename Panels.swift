@@ -63,7 +63,4 @@ class Panels {
     var reset = false
     var event = false
     var error = false
-
-    /// auxilliary UI state
-    var context: Fsm.Context = .none
 }

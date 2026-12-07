@@ -248,7 +248,7 @@ class Fsm: ObservableObject {
 
         /// memory panel
         if !panels.visibleMemoryDWords.contains(Int(address + 4) / 4) {
-            panels.scrollToMemoryAddress = Int(address)
+            panels.scrollToMemoryAddress = Int(address) - 4
         }
 
         update(withState: hState.peek() as! FsmState)
@@ -263,7 +263,7 @@ class Fsm: ObservableObject {
 
         /// memory panel
         if !panels.visibleMemoryDWords.contains(Int(address + 4) / 4) {
-            panels.scrollToMemoryAddress = Int(address)
+            panels.scrollToMemoryAddress = Int(address) - 4
         }
 
         update(withState: hState.peek() as! FsmState)
@@ -392,7 +392,7 @@ class Fsm: ObservableObject {
             panels.instruction = disassemble(address: address)
             /// memory panel
             panels.selectedMemoryAddress = address
-            panels.scrollToMemoryAddress = Int(address)
+            panels.scrollToMemoryAddress = Int(address) - 4
             newState = .UPM
         case .ES:
             panels.upperDisabled = false
@@ -518,7 +518,7 @@ class Fsm: ObservableObject {
 
         /// memory panel
         if !panels.visibleMemoryDWords.contains(Int(panels.upper + 4) / 4) {
-            panels.scrollToMemoryAddress = Int(panels.upper)
+            panels.scrollToMemoryAddress = Int(panels.upper) - 4
         } else {
             /// force list view refresh by scroll position update without visible effect.
             /// scroll positions are byte addresses aligned to dwords through masking.
@@ -627,14 +627,6 @@ extension Fsm {
         #else
         return (address, "n/a", 1)
         #endif  // canImport(Zydis)
-    }
-}
-
-extension Fsm {
-    /// kind of meta-state for controlling UI behavior.
-    enum Context {
-        case none
-        case IO
     }
 }
 
