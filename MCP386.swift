@@ -9,10 +9,28 @@ fileprivate var started = false
 @main
 struct MCP386: App {
     @StateObject private var appFsm = Fsm(startWithState: .OFF)
-    @State private var device = Device()
-    @State private var panels = Panels()
+    @State private var device: Device
+    @State private var panels: Panels
 
     init() {
+        let panels = Panels()
+        let device = Device(io: CustomIO<DWord, DWord>(
+            rdAnyPortAddress: { address in
+                panels.upperBitGroupLabel = Constant.bitGroupLabelIOAddress
+                panels.lowerBitGroupLabel = Constant.bitGroupLabelIOElement
+                panels.upper = address
+                return panels.lower
+            },
+            wrAnyPortAddress: { address, element in
+                panels.upperBitGroupLabel = Constant.bitGroupLabelIOAddress
+                panels.lowerBitGroupLabel = Constant.bitGroupLabelIOElement
+                panels.upper = address
+                panels.lower = element
+            }
+        ))
+        self.device = device
+        self.panels = panels
+
         UserDefaults.standard.registerDefaultsFromPlist()
         // appFsm.push(parameter: device)  // crashes app
         // appFsm.push(parameter: panels)
