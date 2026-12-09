@@ -1,9 +1,13 @@
 # MCP386
 
-An 80386 emulator app for iPadOS to write machine code programs for real mode and protected mode. Programming in machine code is to be taken literally, as one must enter opcodes and data byte by byte. Hardcore - strictly for nerds.
+An 80386 emulator app for iPadOS and iOS to write machine code programs. Byte by byte. Strictly for nerds.
 
-The two large 8-digit displays, *upper* and *lower*, form the inspector panel. Upon launching the app, upper shows the instruction pointer, while lower displays the stored byte. Tap lower to select and enter opcodes and data bytes. Confirm each entry by pressing the enter key. The address in upper will increment automatically.
+The display is made up of various panels: the Registers, the Inspector, the Mnemonic, and the Memory panel (in top-down order). The Registers panel automatically scrolls across the top of the screen after startup. A drag-down gesture on Inspector puts it back in view.
 
-Drag down inspector to put the registers panel in view.
+The two large 8-digit displays, *upper* and *lower*, form the Inspector panel. Upon launching the app, upper shows the first instruction's physical address, while lower displays the stored byte. Tap lower to select and enter opcodes and data bytes. Confirm each entry by pressing the enter key. The address in upper will increment automatically.
 
-Below the inspector panel is the mnemonic panel. Tap the button on the right edge of the panel to execute the opcode at the current instruction pointer. Tap on the EIP register on the registers panel to update the displayed mnemonic after bytes entry. Mnemonics are in Intel’s assembly syntax. The button at the left edge of the mnemonic panel steps to the next opcode without executing.
+Below Inspector is the Mnemonic panel. It shows the mnemonic (Intel assembly syntax) of the instruction at the current instruction's address. The button on the right side of the panel executes the current instruction, and eventually updates the current instruction's address to point at the next instruction to be executed. The button on the left updates the panel with the next instruction in memory without changing the current instruction's address.
+
+The buttons between the Mnemonic and Memory panels are for loading user-defined programs and for issuing RESET, NMI, and maskable interrupts (INTRs). Load addresses for programs and interrupt vectors are expected in upper or lower of Inspector. Select any segement register and tap on upper or lower for input.
+
+After startup, a simple machine program is stored in memory. It switches the processor to protected mode and allows to get familiar with the various controls.

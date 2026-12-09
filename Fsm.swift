@@ -211,7 +211,7 @@ class Fsm: ObservableObject {
         let panels = eaParam.peek() as! Panels
         let device = eaParam.peek(.lastButOne) as! Device
 
-        /// load IO register if next instruction is IO input
+        /// reset IO register if next instruction is IO input
         device.ior = (nil, panels.lower)
 
         do {
