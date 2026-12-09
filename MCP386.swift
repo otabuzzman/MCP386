@@ -16,7 +16,7 @@ struct MCP386: App {
         UserDefaults.standard.registerDefaultsFromPlist()
         // appFsm.push(parameter: device)  // crashes app
         // appFsm.push(parameter: panels)
-        // try? appFsm.transition(event: .INT)
+        // Task { try? await appFsm.transition(event: .INT) }
     }
 
     var body: some Scene {
@@ -31,7 +31,7 @@ struct MCP386: App {
                     defer { started = true }
                     appFsm.push(parameter: device)  // crashes app in init()
                     appFsm.push(parameter: panels)
-                    try? appFsm.transition(event: .INI)
+                    Task { try? await appFsm.transition(event: .INI) }
                 }
         }
     }

@@ -23,21 +23,21 @@ struct MemoryPanel: View {
                 try? device.mem.load(url, at: panels.upper)
             }
             Button {
-                try? appFsm.transition(event: .RST)
+                Task { try? await appFsm.transition(event: .RST) }
             } label: {
                 Image(systemName: "arrow.trianglehead.counterclockwise")
                     .foregroundStyle(Color.accentColor)
                     .font(.controlButton)
             }
             Button {
-                try? appFsm.transition(event: .NMI)
+                Task { try? await appFsm.transition(event: .NMI) }
             } label: {
                 Image(systemName: "bolt.trianglebadge.exclamationmark.fill")
                     .foregroundStyle(Color.accentColor)
                     .font(.controlButton)
             }
             Button {
-                try? appFsm.transition(event: .INT)
+                Task { try? await appFsm.transition(event: .INT) }
             } label: {
                 Image(systemName: "flag.fill")
                     .foregroundStyle(Color.accentColor)
@@ -102,7 +102,7 @@ struct MemoryPanel: View {
                 guard let rhs = rhs else { return false }
                 return lhs == rhs & ~3
             } action: { _ in
-                try? appFsm.transition(event: .LDM)
+                Task { try? await appFsm.transition(event: .LDM) }
             }
         }
         .onScrollPhaseChange {

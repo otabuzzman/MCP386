@@ -54,7 +54,7 @@ struct ContentView: View {
                         withAnimation(.default.delay(1)) {
                             registersHeight = geometry.size.height
                         } completion: {
-                            try? appFsm.transition(event: .FNI)
+                            Task { try? await appFsm.transition(event: .FNI) }
                         }
                     }
             }

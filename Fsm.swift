@@ -94,7 +94,6 @@ extension FsmError: LocalizedError {
     }
 }
 
-@MainActor
 class Fsm: ObservableObject {
 #if DEBUG
     private var trace = true
@@ -103,7 +102,7 @@ class Fsm: ObservableObject {
 #endif
 
     typealias EaTable = [[FsmAction]]
-    typealias FsmAction = () throws -> Void
+    typealias FsmAction = () async throws -> Void
 
     /// app-specific event/ action table. EaTable maps an event in the current state
     /// on an action yielding another (not necessarily different) state.
@@ -133,7 +132,7 @@ class Fsm: ObservableObject {
     func push(parameter: Any) { eaParam.push(parameter) }
     @discardableResult func pop() -> Any { eaParam.pop() }
 
-    func transition(event: FsmEvent) throws {
+    func transition(event: FsmEvent) async throws {
         let state = (hState.peek() as! FsmState)
         let s = state.rawValue
         let e = event.rawValue
@@ -143,7 +142,7 @@ class Fsm: ObservableObject {
         }
 
         self.hEvent.push(event)
-        try eaTable[e][s]()
+        try await eaTable[e][s]()
     }
 
     private func update(withState state: FsmState, noHistory: Bool = true) {
@@ -159,7 +158,7 @@ class Fsm: ObservableObject {
         }
     }
 
-    private func eaReject() throws {
+    private func eaReject() async throws {
         if trace {
             print("rejected : ", terminator: "")
         }
@@ -169,32 +168,30 @@ class Fsm: ObservableObject {
     }
 
     /// app-specific actions
-    private func eaUpxInt() throws {
+    private func eaUpxInt() async throws {
         let panels = eaParam.peek() as! Panels
         let device = eaParam.peek(.lastButOne) as! Device
 
         let id = Byte(panels.lower & 0xff)
-        try Task.synchronous { try await device.cpu.INTR.trigger(id) }
+        try await device.cpu.INTR.trigger(id)
 
         update(withState: hState.peek() as! FsmState)
     }
 
-    private func eaUpxNmi() throws {
+    private func eaUpxNmi() async throws {
         let device = eaParam.peek(.lastButOne) as! Device
 
-        try Task.synchronous { try await device.cpu.NMI.trigger(true) }
+        try await device.cpu.NMI.trigger(true)
 
         update(withState: hState.peek() as! FsmState)
     }
 
-    private func eaUpxRst() throws {
+    private func eaUpxRst() async throws {
         let panels = eaParam.peek() as! Panels
         let device = eaParam.peek(.lastButOne) as! Device
 
-        try Task.synchronous {
-            try await device.cpu.RESET.trigger(true)
-            try? await device.cpu.fetchDecodeExecute(cycles: 1)
-        }
+        try await device.cpu.RESET.trigger(true)
+        try? await device.cpu.fetchDecodeExecute(cycles: 1)
 
         /// registers panel
         updateRegistersPanel(panels, device)
@@ -207,7 +204,7 @@ class Fsm: ObservableObject {
         update(withState: hState.peek() as! FsmState)
     }
 
-    private func eaUpxMex() throws {
+    private func eaUpxMex() async throws {
         let panels = eaParam.peek() as! Panels
         let device = eaParam.peek(.lastButOne) as! Device
 
@@ -215,7 +212,7 @@ class Fsm: ObservableObject {
         device.ior = (nil, panels.lower)
 
         do {
-            try Task.synchronous { try await device.cpu.fetchDecodeExecute(cycles: 1) }
+            try await device.cpu.fetchDecodeExecute(cycles: 1)
             panels.event = device.cpu.halted  // kind of non-existent Event.endOnHalt
         } catch let exception as Interrupt {
             panels.exception = exception
@@ -254,7 +251,7 @@ class Fsm: ObservableObject {
         update(withState: hState.peek() as! FsmState)
     }
 
-    private func eaUpxMnn() throws {
+    private func eaUpxMnn() async throws {
         let panels = eaParam.peek() as! Panels
 
         /// registers panel
@@ -269,7 +266,7 @@ class Fsm: ObservableObject {
         update(withState: hState.peek() as! FsmState)
     }
 
-    private func eaUprSbm() throws {
+    private func eaUprSbm() async throws {
         let panels = eaParam.peek() as! Panels
         let device = eaParam.peek(.lastButOne) as! Device
 
@@ -293,7 +290,7 @@ class Fsm: ObservableObject {
         update(withState: hState.peek() as! FsmState)
     }
 
-    private func eaUsdSld() throws {
+    private func eaUsdSld() async throws {
         let panels = eaParam.peek() as! Panels
 
         /// inspector panel
@@ -327,7 +324,7 @@ class Fsm: ObservableObject {
         update(withState: .USS)
     }
 
-    private func eaUpxLdr() throws {
+    private func eaUpxLdr() async throws {
         let panels = eaParam.peek() as! Panels
         let device = eaParam.peek(.lastButOne) as! Device
 
@@ -483,7 +480,7 @@ class Fsm: ObservableObject {
         update(withState: newState)
     }
 
-    private func eaUpxLdm() throws {
+    private func eaUpxLdm() async throws {
         let panels = eaParam.peek() as! Panels
         let device = eaParam.peek(.lastButOne) as! Device
 
@@ -506,7 +503,7 @@ class Fsm: ObservableObject {
         update(withState: .UPM)
     }
 
-    private func eaUpmSbm() throws {
+    private func eaUpmSbm() async throws {
         let panels = eaParam.peek() as! Panels
         let device = eaParam.peek(.lastButOne) as! Device
 
@@ -534,7 +531,7 @@ class Fsm: ObservableObject {
         update(withState: .UPM)
     }
 
-    private func eaOffFni() throws {
+    private func eaOffFni() async throws {
         let firstAddressAfterReset = eaParam.pop() as! DWord
         let panels = eaParam.peek() as! Panels
         let device = eaParam.peek(.lastButOne) as! Device
@@ -562,7 +559,7 @@ class Fsm: ObservableObject {
         update(withState: .UPM)
     }
 
-    private func eaOffIni() throws {
+    private func eaOffIni() async throws {
         let panels = eaParam.peek() as! Panels
         let device = eaParam.peek(.lastButOne) as! Device
 
@@ -642,24 +639,5 @@ extension Free86 {
 extension SegmentDescriptor {
     init(_ upper: DWord, _ lower: DWord) {
         self.init(QWord(upper << 32) | QWord(lower))
-    }
-}
-
-extension Task where Failure == Error {
-    static func synchronous(priority: TaskPriority? = nil, operation: @escaping @Sendable () async throws -> Success) throws -> Success {
-        let semaphore = DispatchSemaphore(value: 0)
-        var result: Result<Success, Error>!
-
-        _ = Task<Void, Never>(priority: priority) {
-            do {
-                let value = try await operation()
-                result = .success(value)
-            } catch {
-                result = .failure(error)
-            }
-            semaphore.signal()
-        }
-        semaphore.wait()
-        return try result.get()
     }
 }

@@ -11,7 +11,7 @@ struct RegistersPanel: View {
     @Environment(\.typography) var typography
 
     private func transition(_ event: FsmEvent = .LDR) {
-        try? appFsm.transition(event: event)
+        Task { try? await appFsm.transition(event: event) }
     }
 
     var body: some View {

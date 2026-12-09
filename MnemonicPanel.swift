@@ -15,7 +15,7 @@ struct MnemonicPanel: View {
     var body: some View {
         HStack {
             Button {
-                try? appFsm.transition(event: .MNN)
+                Task { try? await appFsm.transition(event: .MNN) }
             } label: {
                 Image(systemName: "book")  // "sdram"
                     .foregroundStyle(Color.accentColor)
@@ -32,7 +32,7 @@ struct MnemonicPanel: View {
                     .fill(.orange.opacity(0.04))
             )
             Button {
-                try? appFsm.transition(event: .MEX)
+                Task { try? await appFsm.transition(event: .MEX) }
             } label: {
                 Image(systemName: "playpause")
                     .foregroundStyle(Color.accentColor)

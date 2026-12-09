@@ -20,7 +20,7 @@ struct InspectorPanel: View {
         } customInputFilter: {
             return String($0.suffix(panels.upperInputDigits))
         } onSubmitPerform: {
-            try? appFsm.transition(event: .SBM)
+            Task { try? await appFsm.transition(event: .SBM) }
         }
     }
     private var lowerNumberValue: some View {
@@ -31,7 +31,7 @@ struct InspectorPanel: View {
         } customInputFilter: {
             return String($0.suffix(panels.lowerInputDigits))
         } onSubmitPerform: {
-            try? appFsm.transition(event: .SBM)
+            Task { try? await appFsm.transition(event: .SBM) }
         }
     }
 
