@@ -109,7 +109,8 @@ private struct FontModifier: ViewModifier {
     let style: Typography.Style
 
     func body(content: Content) -> some View {
-        content.font(typography.font(for: style))
+        content
+            .font(typography.font(for: style))
     }
 }
 

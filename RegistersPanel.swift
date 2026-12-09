@@ -243,63 +243,6 @@ extension RegistersPanel {
     }
 }
 
-func updateRegistersPanel(_ panels: Panels, _ device: Device, _ field: RegistersPanel.Field? = nil) {
-    if let register = field {
-        switch register {
-        case .EAX:
-            panels.eax = device.cpu.regs[.EAX]
-        case .ECX:
-            panels.ecx = device.cpu.regs[.ECX]
-        case .EDX:
-            panels.edx = device.cpu.regs[.EDX]
-        case .EBX:
-            panels.ebx = device.cpu.regs[.EBX]
-        case .ESP:
-            panels.esp = device.cpu.regs[.ESP]
-        case .EBP:
-            panels.ebp = device.cpu.regs[.EBP]
-        case .ESI:
-            panels.esi = device.cpu.regs[.ESI]
-        case .EDI:
-            panels.edi = device.cpu.regs[.EDI]
-        case .EFLAGS:
-            panels.eflags = device.cpu.compileEflags()
-        case .EIP:
-            panels.eip = device.cpu.eip
-        case .ES:
-            panels.es = device.cpu.segs[.ES]
-        case .CS:
-            panels.cs = device.cpu.segs[.CS]
-        case .SS:
-            panels.ss = device.cpu.segs[.SS]
-        case .DS:
-            panels.ds = device.cpu.segs[.DS]
-        case .FS:
-            panels.fs = device.cpu.segs[.FS]
-        case .GS:
-            panels.gs = device.cpu.segs[.GS]
-        case .GDT:
-            panels.gdt = device.cpu.gdt
-        case .LDT:
-            panels.ldt = device.cpu.ldt
-        case .TR:
-            panels.tr = device.cpu.tr
-        case .IDT:
-            panels.idt = device.cpu.idt
-        case .CR0:
-            panels.cr0 = device.cpu.cr0
-        case .CR2:
-            panels.cr2 = device.cpu.cr2
-        case .CR3:
-            panels.cr3 = device.cpu.cr3
-        }
-    } else {
-        for field in RegistersPanel.Field.allCases {
-            updateRegistersPanel(panels, device, field)
-        }
-    }
-}
-
 #Preview {
     @Previewable @State var device = Device()
     @Previewable @State var panels = Panels()

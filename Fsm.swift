@@ -194,7 +194,7 @@ class Fsm: ObservableObject {
         try? await device.cpu.fetchDecodeExecute(cycles: 1)
 
         /// registers panel
-        updateRegistersPanel(panels, device)
+        updateRegistersPanel()
         panels.exception = Interrupt(0)
 
         /// memory panel
@@ -225,7 +225,7 @@ class Fsm: ObservableObject {
         }
 
         /// registers panel
-        updateRegistersPanel(panels, device)
+        updateRegistersPanel()
 
         /// mnemonic panel
         let address = try translate(segment: panels.cs, offset: panels.eip)
@@ -557,7 +557,7 @@ class Fsm: ObservableObject {
         try device.mem.load("bootstrap.bin",  at: 0x000f0000)
 
         /// registers panel
-        updateRegistersPanel(panels, device)
+        updateRegistersPanel()
 
         /// add instruction pointer to state for next event
         eaParam.push(try translate(segment: panels.cs, offset: panels.eip))
@@ -624,8 +624,64 @@ extension Free86 {
     }
 }
 
-extension SegmentDescriptor {
-    init(_ upper: DWord, _ lower: DWord) {
-        self.init(QWord(upper << 32) | QWord(lower))
+extension Fsm {
+    func updateRegistersPanel(field: RegistersPanel.Field? = nil) {
+        let panels = eaParam.peek() as! Panels
+        let device = eaParam.peek(.lastButOne) as! Device
+
+        if let register = field {
+            switch register {
+            case .EAX:
+                panels.eax = device.cpu.regs[.EAX]
+            case .ECX:
+                panels.ecx = device.cpu.regs[.ECX]
+            case .EDX:
+                panels.edx = device.cpu.regs[.EDX]
+            case .EBX:
+                panels.ebx = device.cpu.regs[.EBX]
+            case .ESP:
+                panels.esp = device.cpu.regs[.ESP]
+            case .EBP:
+                panels.ebp = device.cpu.regs[.EBP]
+            case .ESI:
+                panels.esi = device.cpu.regs[.ESI]
+            case .EDI:
+                panels.edi = device.cpu.regs[.EDI]
+            case .EFLAGS:
+                panels.eflags = device.cpu.compileEflags()
+            case .EIP:
+                panels.eip = device.cpu.eip
+            case .ES:
+                panels.es = device.cpu.segs[.ES]
+            case .CS:
+                panels.cs = device.cpu.segs[.CS]
+            case .SS:
+                panels.ss = device.cpu.segs[.SS]
+            case .DS:
+                panels.ds = device.cpu.segs[.DS]
+            case .FS:
+                panels.fs = device.cpu.segs[.FS]
+            case .GS:
+                panels.gs = device.cpu.segs[.GS]
+            case .GDT:
+                panels.gdt = device.cpu.gdt
+            case .LDT:
+                panels.ldt = device.cpu.ldt
+            case .TR:
+                panels.tr = device.cpu.tr
+            case .IDT:
+                panels.idt = device.cpu.idt
+            case .CR0:
+                panels.cr0 = device.cpu.cr0
+            case .CR2:
+                panels.cr2 = device.cpu.cr2
+            case .CR3:
+                panels.cr3 = device.cpu.cr3
+            }
+        } else {
+            for field in RegistersPanel.Field.allCases {
+                updateRegistersPanel(field: field)
+            }
+        }
     }
 }

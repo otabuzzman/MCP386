@@ -42,11 +42,11 @@ struct InspectorPanel: View {
             BinaryDisplay(value: $panels.upper, label: panels.upperBitLabel)
                 .font(.registerBits)
                 .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * typography.inspectorField)
-                .overlay(content: {
+                .overlay {
                     BitGroupLabel(label: panels.upperBitGroupLabel)
                         .font(.registerBits)
                         .padding(.top, 12)
-                })
+                }
         }
         .selectable(value: .upper, selected: $panels.selectedInspectorField, action: { _ in fieldInFocus = .upper })
         .disabled(panels.upperDisabled)
@@ -55,11 +55,11 @@ struct InspectorPanel: View {
             BinaryDisplay(value: $panels.lower, label: panels.lowerBitLabel)
                 .font(.registerBits)
                 .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * typography.inspectorField)
-                .overlay(content: {
+                .overlay {
                     BitGroupLabel(label: panels.lowerBitGroupLabel)
                         .font(.registerBits)
                         .padding(.top, 12)
-                })
+                }
         }
         .selectable(value: .lower, selected: $panels.selectedInspectorField, action: { _ in fieldInFocus = .lower })
         .disabled(panels.lowerDisabled)
@@ -67,11 +67,11 @@ struct InspectorPanel: View {
             .font(.registerBits)
             .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * typography.inspectorField)
             .padding(.vertical, 4)
-            .overlay(content: {
+            .overlay {
                 BitGroupLabel(label: Constant.bitGroupLabelExtendedFlagsRegister)
                     .font(.registerBits)
                     .padding(.top, 18)
-            })
+            }
             .overlay(alignment: sizeClass == .compact ? .top : .trailing) {
                 Text("EFLAGS")
                     .font(sizeClass == .compact ? .registerBits : .registerName)

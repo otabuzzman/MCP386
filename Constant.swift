@@ -1,8 +1,6 @@
 import SwiftUI
 
 struct Constant {
-    @Environment(\.horizontalSizeClass) var sizeClass
-
     static let bitLabelPageTableEntry: [Int: String] = [
         0: "P",
         1: "RW",

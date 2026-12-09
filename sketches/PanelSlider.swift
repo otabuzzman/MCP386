@@ -80,6 +80,7 @@ private struct UpperPanel: View {
         .foregroundStyle(.white)
     }
 }
+
 private struct LowerTitle: View {
     var body: some View {
         HStack {
@@ -94,6 +95,7 @@ private struct LowerTitle: View {
         .foregroundStyle(.white)
     }
 }
+
 private struct LowerItems: View {
     var body: some View {
         ScrollView {
