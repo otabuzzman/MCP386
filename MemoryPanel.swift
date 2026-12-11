@@ -7,7 +7,7 @@ struct MemoryPanel: View {
     @Environment(Device.self) var device
     @Environment(Panels.self) var panels
 
-    @Environment(\.horizontalSizeClass) var sizeClass
+    @Environment(\.globalLayoutBucket) var layoutBucket
     @Environment(\.typography) var typography
 
     private func isByteOfInstruction(at address: Int) -> Color {
@@ -76,7 +76,7 @@ struct MemoryPanel: View {
                     .font(.memoryAddress)
                 }
                 .padding(.horizontal, 8)
-                .padding(.trailing, sizeClass == .compact ? 8 : 18)
+                .padding(.trailing, layoutBucket == .compact ? 8 : 18)
                 HStack(spacing: 0) {
                     ForEach(0..<4) { byte in
                         Group {

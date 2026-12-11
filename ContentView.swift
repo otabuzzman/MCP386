@@ -7,7 +7,7 @@ struct ContentView: View {
     @Environment(Device.self) var device
     @Environment(Panels.self) var panels
 
-    @Environment(\.horizontalSizeClass) var sizeClass
+    @Environment(\.globalLayoutBucket) var layoutBucket
 
     @State private var registersHeight: CGFloat = 0
     var registersOffset: CGFloat {
@@ -33,9 +33,10 @@ struct ContentView: View {
             .gesture(moveRegisters)
         }
         .clipped(antialiased: true)
-        .padding(.horizontal, sizeClass == .compact ? 4 : 12)
+        .padding(.horizontal, layoutBucket == .compact ? 4 : 12)
         /// measure container width and store in environment
         .environment(\.typography, .forWidth(width))
+        .environment(\.globalLayoutBucket, GlobalLayoutBucket(width: width))
         .onGeometryChange(for: CGFloat.self) {
             $0.size.width
         } action: {
@@ -77,4 +78,29 @@ struct ContentView: View {
                 pastVisibleFraction = thisVisibleFraction
             }
     }
+}
+
+/// a kind of substitute for a finer size class
+enum GlobalLayoutBucket: Comparable, Equatable {
+    case impractical  // e.g. due to resizable apps
+    case compact  // comparable to size class
+    case semiRegular  // some compact, some regular (e.g. iPad mini)
+    case regular  // comparable to size class
+
+    init(width: CGFloat) {
+        switch width {
+        case ..<500:
+            self = .impractical
+        case ..<756:
+            self = .compact
+        case ..<800:
+            self = .semiRegular
+        default:
+            self = .regular
+        }
+    }
+}
+
+extension EnvironmentValues {
+    @Entry var globalLayoutBucket: GlobalLayoutBucket = .impractical
 }

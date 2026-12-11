@@ -4,7 +4,7 @@ struct BinaryDisplay<T: FixedWidthInteger>: View {
     @Binding var value: T
     var label: [Int: String]?
 
-    @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.globalLayoutBucket) private var layoutBucket
 
     var body: some View {
         HStack(alignment: .top, spacing: 4) {
@@ -20,7 +20,7 @@ struct BinaryDisplay<T: FixedWidthInteger>: View {
                     let compactLabel = label?.count ?? 0 > 0 ? label?[bit] ?? " " : compactDefaultLabel
                     let regularDefaultLabel = bit % 8 == 0 ? "\(bit)" : " "
                     let regularLabel = label?.count ?? 0 > 0 ? label?[bit] ?? " " : regularDefaultLabel
-                    Text(label == nil ? " " : sizeClass == .compact ? compactLabel : regularLabel)
+                    Text(label == nil ? " " : layoutBucket == .compact ? compactLabel : regularLabel)
                 }
                 .fixedSize(horizontal: false, vertical: true)
             }

@@ -7,7 +7,7 @@ struct RegistersPanel: View {
     @Environment(Device.self) var device
     @Environment(Panels.self) var panels
 
-    @Environment(\.horizontalSizeClass) var sizeClass
+    @Environment(\.globalLayoutBucket) var layoutBucket
     @Environment(\.typography) var typography
 
     private func transition(_ event: FsmEvent = .LDR) {
@@ -21,11 +21,11 @@ struct RegistersPanel: View {
             .font(.registerBits)
             .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * typography.inspectorField)
             .padding(4)
-            .overlay(alignment: sizeClass == .compact ? .top : .trailing) {
+            .overlay(alignment: layoutBucket < .regular ? .top : .trailing) {
                 Text("CR0")
-                    .font(sizeClass == .compact ? .registerBits : .registerName)
+                    .font(layoutBucket < .semiRegular ? .registerBits : .registerName)
                     .alignmentGuide(.top) { d in
-                        d[.top] + 8
+                        d[.top] + (layoutBucket < .semiRegular ? 8 : 22)
                     }
                     .alignmentGuide(.trailing) { d in
                         d[.leading] - 16

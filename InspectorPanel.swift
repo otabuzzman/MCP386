@@ -9,7 +9,7 @@ struct InspectorPanel: View {
 
     @FocusState var fieldInFocus: InspectorPanel.Field?
 
-    @Environment(\.horizontalSizeClass) var sizeClass
+    @Environment(\.globalLayoutBucket) var layoutBucket
     @Environment(\.typography) var typography
 
     private var upperNumberValue: some View {
@@ -72,11 +72,11 @@ struct InspectorPanel: View {
                     .font(.registerBits)
                     .padding(.top, 18)
             }
-            .overlay(alignment: sizeClass == .compact ? .top : .trailing) {
+            .overlay(alignment: layoutBucket < .regular ? .top : .trailing) {
                 Text("EFLAGS")
-                    .font(sizeClass == .compact ? .registerBits : .registerName)
+                    .font(layoutBucket < .regular ? .registerBits : .registerName)
                     .alignmentGuide(.top) { d in
-                        d[.top] + 8
+                        d[.top] + (layoutBucket < .semiRegular ? 8 : 12)
                     }
                     .alignmentGuide(.trailing) { d in
                         d[.leading] - 16
