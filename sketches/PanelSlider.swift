@@ -14,22 +14,22 @@ struct PanelSlider<Upper: View, Lower: View>: View {
     }
 
     var body: some View {
-        GeometryReader { geometry in
+        GeometryReader { proxy in
             VStack(spacing: 0) {
                 upper()
                     .background {
-                        GeometryReader { geometry in
+                        GeometryReader { proxy in
                             Color.clear
                                 .onAppear {
                                     withAnimation(.default.delay(1)) {
-                                        panelHeight = geometry.size.height
+                                        panelHeight = proxy.size.height
                                     }
                                 }
                         }
                     }
                 lower()
             }
-            .frame(height: geometry.size.height - panelOffset)
+            .frame(height: proxy.size.height - panelOffset)
             .offset(y: panelOffset)
             .gesture(panelDragGesture)
         }

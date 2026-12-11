@@ -99,8 +99,8 @@ struct LazyList<Items: RandomAccessCollection, Content: View>: View {
             }
             .onScrollGeometryChange(
                 for: Range<Int>.self,
-                of: { geometry in
-                    computeVisibleRowsRange(in: geometry.visibleRect)
+                of: { proxy in
+                    computeVisibleRowsRange(in: proxy.visibleRect)
                 },
                 action: { _, newValue in
                     visibleRows.wrappedValue = newValue

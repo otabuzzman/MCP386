@@ -17,8 +17,8 @@ struct BitGroupLabel: View {
     }
 
     var body: some View {
-        GeometryReader { geometry in
-            let bitWidth = geometry.size.width / 32
+        GeometryReader { proxy in
+            let bitWidth = proxy.size.width / 32
 
             switch label.count {
             case 0:
@@ -27,9 +27,10 @@ struct BitGroupLabel: View {
                 outerDelimiter
                 HStack(alignment: .top, spacing: 0) {
                     ForEach(0..<label.count, id: \.self) { l in
+                        let offset = l == 0 ? lineWidth / 2 : lineWidth
                         Text(label[l].1)
                             .lineLimit(1)
-                            .frame(width: CGFloat(label[l].0) * bitWidth - lineWidth)
+                            .frame(width: CGFloat(label[l].0) * bitWidth - offset)
                         if label.count - 1 > l {
                             innerDelimiter
                         }

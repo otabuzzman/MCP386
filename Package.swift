@@ -38,12 +38,14 @@ let package = Package(
         )
     ],
     dependencies: [
-        .package(url: "https://github.com/otabuzzman/Free86.git", "1.0.1"..<"2.0.0")
+        .package(url: "https://github.com/otabuzzman/Free86.git", "1.0.1"..<"2.0.0"),
+        .package(url: "https://github.com/vdshko/DebugFrame.git", "2.2.1"..<"3.0.0")
     ],
     targets: [
         .executableTarget(
             name: "AppModule",
             dependencies: [
+                "DebugFrame",
                 "Free86",
                 "Zydis"
             ],

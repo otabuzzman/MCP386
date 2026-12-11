@@ -20,7 +20,7 @@ struct ContentView: View {
 
     var body: some View {
         @Bindable var panels = panels
-        GeometryReader { geometry in
+        GeometryReader { proxy in
             VStack {
                 registersPanel
                 InspectorPanel()
@@ -28,7 +28,7 @@ struct ContentView: View {
                     .padding(.vertical, 8)
                 MemoryPanel()
             }
-            .frame(height: geometry.size.height - registersOffset)
+            .frame(height: proxy.size.height - registersOffset)
             .offset(y: registersOffset)
             .gesture(moveRegisters)
         }
@@ -48,11 +48,11 @@ struct ContentView: View {
             RegistersPanel()
         }
         .background {
-            GeometryReader { geometry in
+            GeometryReader { proxy in
                 Color.clear
                     .onAppear {
                         withAnimation(.default.delay(1)) {
-                            registersHeight = geometry.size.height
+                            registersHeight = proxy.size.height
                         } completion: {
                             Task { try? await appFsm.transition(event: .FNI) }
                         }
