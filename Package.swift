@@ -21,7 +21,7 @@ let package = Package(
             teamIdentifier: "28FV44657B",
             displayVersion: "1.0.1",
             bundleVersion: "1",
-            appIcon: .placeholder(icon: .note),
+            appIcon: .asset("AppIcon"),
             accentColor: .presetColor(.indigo),
             supportedDeviceFamilies: [
                 .pad,
