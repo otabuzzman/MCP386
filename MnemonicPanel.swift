@@ -31,13 +31,14 @@ struct MnemonicPanel: View {
                 RoundedRectangle(cornerRadius: 4)
                     .fill(.orange.opacity(0.04))
             )
-            Button {
-                Task { try? await appFsm.transition(event: .MEX) }
-            } label: {
-                Image(systemName: "playpause")
-                    .foregroundStyle(Color.accentColor)
-                    .font(.controlButton)
+            ExecutionButton { count in
+                let cycles = QWord(bitPattern: Int64(count))
+                Task {
+                    appFsm.push(parameter: cycles)
+                    try? await appFsm.transition(event: .MEX)
+                }
             }
+            .font(.controlButton)
         }
     }
 }

@@ -175,13 +175,20 @@ class Fsm: ObservableObject {
         let id = Byte(panels.lower & 0xff)
         try await device.cpu.INTR.trigger(id)
 
+        /// memory panel
+        panels.event = false
+
         update(withState: hState.peek() as! FsmState)
     }
 
     private func eaUpxNmi() async throws {
+        let panels = eaParam.peek() as! Panels
         let device = eaParam.peek(.lastButOne) as! Device
 
         try await device.cpu.NMI.trigger(true)
+
+        /// memory panel
+        panels.event = false
 
         update(withState: hState.peek() as! FsmState)
     }
@@ -205,12 +212,13 @@ class Fsm: ObservableObject {
     }
 
     private func eaUpxMex() async throws {
+        let cycles = eaParam.pop() as! QWord
         let panels = eaParam.peek() as! Panels
         let device = eaParam.peek(.lastButOne) as! Device
 
         do {
-            try await device.cpu.fetchDecodeExecute(cycles: 1)
-            panels.event = device.cpu.halted  // kind of non-existent Event.endOnHalt
+            try await device.cpu.fetchDecodeExecute(cycles: cycles)
+            panels.event = device.cpu.halted  // pseudo Event.endOnHalt
         } catch let exception as Interrupt {
             panels.exception = exception
         } catch let event as Free86<CustomIO<DWord, DWord>>.Event {
@@ -218,7 +226,7 @@ class Fsm: ObservableObject {
             case .endOnReset:
                 break
             default:
-                panels.event = true
+                panels.error = true
             }
         } catch {
             panels.error = true
