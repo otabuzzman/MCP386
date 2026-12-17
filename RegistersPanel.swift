@@ -21,11 +21,11 @@ struct RegistersPanel: View {
             .font(.registerBits)
             .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * typography.inspectorField)
             .padding(4)
-            .overlay(alignment: layoutBucket < .regular ? .top : .trailing) {
+            .overlay(alignment: layoutBucket < .regular ? .top : .topTrailing) {
                 Text("CR0")
                     .font(layoutBucket < .semiRegular ? .registerBits : .registerName)
                     .alignmentGuide(.top) { d in
-                        d[.top] + (layoutBucket < .semiRegular ? 8 : 22)
+                        d[.top] + (layoutBucket < .semiRegular ? 8 : layoutBucket < .regular ? 22 : 0)
                     }
                     .alignmentGuide(.trailing) { d in
                         d[.leading] - 16

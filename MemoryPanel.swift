@@ -39,7 +39,7 @@ struct MemoryPanel: View {
             Button {
                 Task { try? await appFsm.transition(event: .INT) }
             } label: {
-                Image(systemName: "flag.fill")
+                Image(systemName: "bolt.fill")
                     .foregroundStyle(Color.accentColor)
                     .font(.controlButton)
             }

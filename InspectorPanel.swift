@@ -72,11 +72,11 @@ struct InspectorPanel: View {
                     .font(.registerBits)
                     .padding(.top, 18)
             }
-            .overlay(alignment: layoutBucket < .regular ? .top : .trailing) {
+            .overlay(alignment: layoutBucket < .regular ? .top : .topTrailing) {
                 Text("EFLAGS")
                     .font(layoutBucket < .regular ? .registerBits : .registerName)
                     .alignmentGuide(.top) { d in
-                        d[.top] + (layoutBucket < .semiRegular ? 8 : 12)
+                        d[.top] + (layoutBucket < .semiRegular ? 8 : layoutBucket < .regular ? 12 : 0)
                     }
                     .alignmentGuide(.trailing) { d in
                         d[.leading] - 16
