@@ -225,7 +225,7 @@ class Fsm: ObservableObject {
             switch event {
             case .endOnReset:
                 break
-            default:
+            case .tripleFault:
                 panels.error = true
             }
         } catch {
