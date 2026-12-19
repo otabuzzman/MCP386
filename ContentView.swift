@@ -25,7 +25,6 @@ struct ContentView: View {
                 registersPanel
                 InspectorPanel()
                 MnemonicPanel()
-                    .padding(.top, 8)
                 MemoryPanel()
             }
             .frame(height: proxy.size.height - registersOffset)

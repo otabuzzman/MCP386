@@ -12,6 +12,8 @@ struct MnemonicPanel: View {
     @Environment(Device.self) var device
     @Environment(Panels.self) var panels
 
+    @Environment(\.globalLayoutBucket) private var layoutBucket
+
     var body: some View {
         HStack {
             Button {
@@ -40,6 +42,7 @@ struct MnemonicPanel: View {
             }
             .font(.controlButton)
         }
+        .padding(.top, layoutBucket < .semiRegular ? 2 : 8)
     }
 }
 
