@@ -54,6 +54,7 @@ class Panels {
     /// mnemonic panel
     //var instructionAddress: DWord = 0
     var instruction: Instruction = (0, "", 0)
+    var isExecuting = false
 
     /// memory panel
     var selectedMemoryAddress: DWord?

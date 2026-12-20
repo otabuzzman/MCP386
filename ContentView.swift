@@ -23,8 +23,11 @@ struct ContentView: View {
         GeometryReader { proxy in
             VStack {
                 registersPanel
+                    .disabled(panels.isExecuting)
                 InspectorPanel()
+                    .disabled(panels.isExecuting)
                 MnemonicPanel()
+                    .disabled(panels.isExecuting)
                 MemoryPanel()
             }
             .frame(height: proxy.size.height - registersOffset)

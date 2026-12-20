@@ -11,7 +11,6 @@ struct BinFilePicker: View {
             binFilePicker = true
         } label: {
             Image(systemName: "folder")
-                .foregroundStyle(Color.accentColor)
                 .font(.controlButton)
         }
         .fileImporter(

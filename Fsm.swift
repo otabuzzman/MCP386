@@ -198,13 +198,12 @@ class Fsm: ObservableObject {
         let device = eaParam.peek(.lastButOne) as! Device
 
         try await device.cpu.RESET.trigger(true)
-        try? await device.cpu.fetchDecodeExecute(cycles: 1)
 
         /// registers panel
-        updateRegistersPanel()
         panels.exception = Interrupt(0)
 
         /// memory panel
+        panels.reset = true
         panels.event = false
         panels.error = false
 
@@ -216,20 +215,28 @@ class Fsm: ObservableObject {
         let panels = eaParam.peek() as! Panels
         let device = eaParam.peek(.lastButOne) as! Device
 
+        if cycles > 1000 {  // 1M cycles requested
+            panels.isExecuting = true
+        }
+
         do {
             try await device.cpu.fetchDecodeExecute(cycles: cycles)
-            panels.event = device.cpu.halted  // pseudo Event.endOnHalt
+            panels.event = device.cpu.halted  // .endOnHalt
         } catch let exception as Interrupt {
             panels.exception = exception
         } catch let event as Free86<CustomIO<DWord, DWord>>.Event {
             switch event {
-            case .endOnReset:
-                break
             case .tripleFault:
                 panels.error = true
+            case .endOnReset:
+                panels.reset = false
             }
-        } catch {
-            panels.error = true
+        }
+
+        if cycles > 1000 {  // 1M cycles requested
+            /// give UI time to update in case fewer cycles executed than 1M
+            try? await Task.sleep(nanoseconds: 50_000_000)
+            panels.isExecuting = false
         }
 
         /// registers panel

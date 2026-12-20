@@ -20,7 +20,7 @@ struct MnemonicPanel: View {
                 Task { try? await appFsm.transition(event: .MNN) }
             } label: {
                 Image(systemName: "book")  // "sdram"
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(panels.isExecuting ? Color(.systemGray2) : Color.accentColor)
                     .font(.controlButton)
             }
             HStack {

@@ -22,27 +22,32 @@ struct MemoryPanel: View {
             BinFilePicker { url in
                 try? device.mem.load(url, at: panels.upper)
             }
+            .foregroundStyle(panels.isExecuting ? Color(.systemGray2) : Color.accentColor)
+            .disabled(panels.isExecuting)
             Button {
                 Task { try? await appFsm.transition(event: .RST) }
             } label: {
                 Image(systemName: "arrow.trianglehead.counterclockwise")
-                    .foregroundStyle(Color.accentColor)
                     .font(.controlButton)
             }
+            .foregroundStyle(panels.reset ? Color(.systemGray2) : Color.accentColor)
+            .disabled(panels.reset)
             Button {
                 Task { try? await appFsm.transition(event: .NMI) }
             } label: {
                 Image(systemName: "bolt.trianglebadge.exclamationmark.fill")
-                    .foregroundStyle(Color.accentColor)
                     .font(.controlButton)
             }
+            .foregroundStyle(panels.error || panels.reset ? Color(.systemGray2) : Color.accentColor)
+            .disabled(panels.error || panels.reset)
             Button {
                 Task { try? await appFsm.transition(event: .INT) }
             } label: {
                 Image(systemName: "bolt.fill")
-                    .foregroundStyle(Color.accentColor)
                     .font(.controlButton)
             }
+            .foregroundStyle(panels.error || panels.reset ? Color(.systemGray2) : Color.accentColor)
+            .disabled(panels.error || panels.reset)
             Image(systemName: "bell.fill")
                 .foregroundStyle((panels.error ? .red : panels.event ? .yellow : Color(.systemGray4)).opacity(0.36))
                 .font(.controlButton)
@@ -109,6 +114,7 @@ struct MemoryPanel: View {
             guard $0 == .interacting, $1 == .idle else { return }  // manual scrolling
             panels.scrollToMemoryAddress = panels.visibleMemoryDWords.lowerBound * 4
         }
+        .disabled(panels.isExecuting)
     }
 }
 
