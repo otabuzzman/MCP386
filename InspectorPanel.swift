@@ -18,7 +18,7 @@ struct InspectorPanel: View {
             DSEG7Display(value: panels.upper)
                 .font(.inspectorField)
         } customInputFilter: {
-            return String($0.suffix(panels.upperInputDigits))
+            String($0.suffix(panels.upperInputDigits))
         } onSubmitPerform: {
             Task { try? await appFsm.transition(event: .SBM) }
         }
@@ -29,7 +29,7 @@ struct InspectorPanel: View {
             DSEG7Display(value: panels.lower)
                 .font(.inspectorField)
         } customInputFilter: {
-            return String($0.suffix(panels.lowerInputDigits))
+            String($0.suffix(panels.lowerInputDigits))
         } onSubmitPerform: {
             Task { try? await appFsm.transition(event: .SBM) }
         }

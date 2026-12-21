@@ -21,8 +21,8 @@ struct NumericValue<T, F, V>: View where T: FixedWidthInteger, F: Hashable, V: V
                 .keyboardType(.asciiCapable)
                 .autocorrectionDisabled()
                 .focused(focused, equals: equals)
-                .opacity(0)
-                .frame(width: 0, height: 0)
+                .opacity(0.01)
+                .frame(width: 1, height: 1)
             focusControlOverlay()
         }
         .onChange(of: input) { _, newValue in
