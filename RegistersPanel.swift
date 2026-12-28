@@ -3,6 +3,8 @@ import SwiftUI
 import Free86
 
 struct RegistersPanel: View {
+    let fieldInFocus: FocusState<InspectorPanel.Field?>.Binding
+
     @EnvironmentObject var appFsm: Fsm
     @Environment(Device.self) var device
     @Environment(Panels.self) var panels
@@ -11,6 +13,7 @@ struct RegistersPanel: View {
     @Environment(\.typography) var typography
 
     private func transition(_ event: FsmEvent = .LDR) {
+        fieldInFocus.wrappedValue = nil
         Task { try? await appFsm.transition(event: event) }
     }
 
@@ -240,7 +243,8 @@ extension RegistersPanel {
 #Preview {
     @Previewable @State var device = Device()
     @Previewable @State var panels = Panels()
-    RegistersPanel()
+    @FocusState var fieldInFocus: InspectorPanel.Field?
+    RegistersPanel(fieldInFocus: $fieldInFocus)
         .environment(device)
         .environment(panels)
 }

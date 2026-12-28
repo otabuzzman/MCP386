@@ -3,18 +3,18 @@ import SwiftUI
 import Free86
 
 struct InspectorPanel: View {
+    let fieldInFocus: FocusState<InspectorPanel.Field?>.Binding
+
     @EnvironmentObject var appFsm: Fsm
     @Environment(Device.self) var device
     @Environment(Panels.self) var panels
-
-    @FocusState var fieldInFocus: InspectorPanel.Field?
 
     @Environment(\.globalLayoutBucket) var layoutBucket
     @Environment(\.typography) var typography
 
     private var upperNumberValue: some View {
         @Bindable var panels = panels
-        return NumericValue(value: $panels.upper, radix: 16, focused: $fieldInFocus, equals: .upper) {
+        return NumericValue(value: $panels.upper, radix: 16, focused: fieldInFocus, equals: .upper) {
             DSEG7Display(value: panels.upper)
                 .font(.inspectorField)
         } customInputFilter: {
@@ -25,7 +25,7 @@ struct InspectorPanel: View {
     }
     private var lowerNumberValue: some View {
         @Bindable var panels = panels
-        return NumericValue(value: $panels.lower, radix: 16, focused: $fieldInFocus, equals: .lower) {
+        return NumericValue(value: $panels.lower, radix: 16, focused: fieldInFocus, equals: .lower) {
             DSEG7Display(value: panels.lower)
                 .font(.inspectorField)
         } customInputFilter: {
@@ -48,7 +48,7 @@ struct InspectorPanel: View {
                         .padding(.top, 12)
                 }
         }
-        .selectable(value: .upper, selected: $panels.selectedInspectorField, action: { _ in fieldInFocus = .upper })
+        .selectable(value: .upper, selected: $panels.selectedInspectorField, action: { _ in fieldInFocus.wrappedValue = .upper })
         .disabled(panels.upperDisabled)
         VStack {
             lowerNumberValue
@@ -61,7 +61,7 @@ struct InspectorPanel: View {
                         .padding(.top, 12)
                 }
         }
-        .selectable(value: .lower, selected: $panels.selectedInspectorField, action: { _ in fieldInFocus = .lower })
+        .selectable(value: .lower, selected: $panels.selectedInspectorField, action: { _ in fieldInFocus.wrappedValue = .lower })
         .disabled(panels.lowerDisabled)
         BinaryDisplay(value: .constant(panels.eflags), label: Constant.bitLabelExtendedFlagsRegister)
             .font(.registerBits)
@@ -87,7 +87,8 @@ extension InspectorPanel {
     @Previewable @StateObject var appFsm = Fsm(startWithState: .OFF)
     @Previewable @State var device = Device()
     @Previewable @State var panels = Panels()
-    InspectorPanel()
+    @FocusState var fieldInFocus: InspectorPanel.Field?
+    InspectorPanel(fieldInFocus: $fieldInFocus)
         .environmentObject(appFsm)
         .environment(device)
         .environment(panels)

@@ -18,13 +18,15 @@ struct ContentView: View {
 
     @State private var width: CGFloat = 834
 
+    @FocusState var inspectorFieldInFocus: InspectorPanel.Field?
+
     var body: some View {
         @Bindable var panels = panels
         GeometryReader { proxy in
             VStack {
                 registersPanel
                     .disabled(panels.isExecuting)
-                InspectorPanel()
+                InspectorPanel(fieldInFocus: $inspectorFieldInFocus)
                     .disabled(panels.isExecuting)
                 MnemonicPanel()
                     .disabled(panels.isExecuting)
@@ -48,7 +50,7 @@ struct ContentView: View {
 
     private var registersPanel: some View {
         VStack(spacing: 0) {
-            RegistersPanel()
+            RegistersPanel(fieldInFocus: $inspectorFieldInFocus)
         }
         .background {
             GeometryReader { proxy in
