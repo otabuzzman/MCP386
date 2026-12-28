@@ -66,6 +66,8 @@ struct Constant {
     static let bitGroupLabelESI: [(Int, String)] = [(32, "ESI")]
     static let bitGroupLabelEDI: [(Int, String)] = [(32, "EDI")]
 
+    static let bitGroupLabelCR0: [(Int, String)] = [(32, "CR0")]
+
     static let bitGroupLabelExtendedFlagsRegister: [(Int, String)] = [(18, " "), (2, "iopl"), (12, " ")]
 
     static let bitGroupLabelPDE: [(Int, String)] = [(32, "PDE")]

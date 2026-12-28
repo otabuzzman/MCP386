@@ -20,16 +20,10 @@ struct RegistersPanel: View {
         BinaryDisplay(value: .constant(panels.cr0), label: Constant.bitLabelCR0)
             .font(.registerBits)
             .frame(width: CGFloat(MemoryLayout<DWord>.size) * 1.62 * typography.inspectorField)
-            .padding(4)
-            .overlay(alignment: layoutBucket < .regular ? .top : .topTrailing) {
-                Text("CR0")
-                    .font(layoutBucket < .semiRegular ? .registerBits : .registerName)
-                    .alignmentGuide(.top) { d in
-                        d[.top] + (layoutBucket < .semiRegular ? 8 : layoutBucket < .regular ? 22 : 0)
-                    }
-                    .alignmentGuide(.trailing) { d in
-                        d[.leading] - 16
-                    }
+            .overlay {
+                BitGroupLabel(label: Constant.bitGroupLabelCR0)
+                    .font(.registerBits)
+                    .padding(.top, 12)
             }
         VStack(spacing: 0) {
             HStack(spacing: 0) {
