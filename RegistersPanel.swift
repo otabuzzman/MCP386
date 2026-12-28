@@ -220,7 +220,7 @@ struct RegistersPanel: View {
             }
         }
         .font(.register)
-        .padding(.bottom, 8)
+        .padding(.top, 8)
     }
 }
 
