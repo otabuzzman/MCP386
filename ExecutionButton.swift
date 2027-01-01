@@ -28,7 +28,7 @@ enum ExecutionCount: Int, Identifiable, CaseIterable {
 struct ExecutionButton: View {
     var action: (Int) -> Void
 
-    @AppStorage("lastExecutionCount") private var executionCount: ExecutionCount = .one
+    @AppStorage("executionCount") private var executionCount: ExecutionCount = .one
 
     var body: some View {
         Menu {
