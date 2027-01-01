@@ -264,6 +264,15 @@ class Fsm: ObservableObject {
         /// memory panel
         if !panels.visibleMemoryDWords.contains(Int(address + 4) / 4) {
             panels.scrollToMemoryAddress = Int(address) - 4
+        } else {
+            /// force list view refresh by scroll position update without visible effect.
+            /// scroll positions are byte addresses aligned to dwords through masking.
+            /// therefore, consecutive increments modulo-4 have no effect on the
+            /// scroll position, while each one changes the observable's state, thus
+            /// forcing a list refresh after each byte update.
+            let dWordMemoryAddress = panels.scrollToMemoryAddress & ~3
+            let incrementModuloFour = (panels.scrollToMemoryAddress + 1) & 3
+            panels.scrollToMemoryAddress = dWordMemoryAddress | incrementModuloFour
         }
 
         update(withState: hState.peek() as! FsmState)
